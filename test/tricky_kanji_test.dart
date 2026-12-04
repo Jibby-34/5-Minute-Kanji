@@ -278,22 +278,31 @@ void main() {
     expect((await progress.getSchedule('a'))!.incorrectCount, 3);
   });
 
-  test('the list wash and Learning filter include tricky kanji', () async {
+  test('the list wash and Tricky filter include tricky kanji', () async {
     expect(AppColors.trickyWash, isNot(AppColors.learningWash));
     final progress = MemoryProgressRepository(
       schedules: {
         'a': reviewed('a', incorrect: 4).copyWith(trickyAtStudyDay: 4),
         'b': reviewed('b'),
+        'c': CardSchedule.fresh('c', now),
       },
     );
     final controller = KanjiListController(
-      kanjiRepository: FakeKanjiRepository([testCard('a'), testCard('b')]),
+      kanjiRepository: FakeKanjiRepository([
+        testCard('a'),
+        testCard('b'),
+        testCard('c'),
+      ]),
       progressRepository: progress,
     );
     await controller.load();
     expect(controller.items[0].status, KanjiProgressStatus.tricky);
+    controller.setStatusFilter(KanjiListStatusFilter.tricky);
+    expect(controller.visibleItems.map((item) => item.card.id), ['a']);
     controller.setStatusFilter(KanjiListStatusFilter.learning);
-    expect(controller.visibleItems.map((item) => item.card.id), ['a', 'b']);
+    expect(controller.visibleItems.map((item) => item.card.id), ['b']);
+    controller.setStatusFilter(KanjiListStatusFilter.unlearned);
+    expect(controller.visibleItems.map((item) => item.card.id), ['c']);
   });
 
   testWidgets('detail shows an info note with days until return', (

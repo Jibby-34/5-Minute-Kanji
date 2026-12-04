@@ -257,22 +257,26 @@ class _KanjiListView extends StatelessWidget {
                 ),
                 SizedBox(
                   height: 40,
-                  child: ListView.separated(
+                  child: SingleChildScrollView(
+                    key: const Key('kanji-list-status-filters'),
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 24),
-                    itemCount: KanjiListStatusFilter.values.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final filter = KanjiListStatusFilter.values[index];
-                      return Align(
-                        alignment: Alignment.center,
-                        child: _SelectableChip(
-                          label: filter.label,
-                          selected: filter == controller.statusFilter,
-                          onTap: () => controller.setStatusFilter(filter),
-                        ),
-                      );
-                    },
+                    child: Row(
+                      children: [
+                        for (final filter in KanjiListStatusFilter.values) ...[
+                          if (filter != KanjiListStatusFilter.values.first)
+                            const SizedBox(width: 8),
+                          Align(
+                            alignment: Alignment.center,
+                            child: _SelectableChip(
+                              label: filter.label,
+                              selected: filter == controller.statusFilter,
+                              onTap: () => controller.setStatusFilter(filter),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
                 Padding(

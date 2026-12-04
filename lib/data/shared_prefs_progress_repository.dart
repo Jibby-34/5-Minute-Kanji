@@ -22,6 +22,10 @@ class SharedPrefsProgressRepository implements ProgressRepository {
   _ProgressBlob _blob = const _ProgressBlob();
   bool _loaded = false;
 
+  /// Lives only in this process. A relaunch is no longer inside the sitting.
+  @override
+  DateTime? openSessionStudyDate;
+
   Future<void> _ensureLoaded() async {
     if (_loaded) return;
     _blob = _readBlob();

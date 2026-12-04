@@ -54,6 +54,23 @@ void main() {
       expect(clock.totalAt(later), const Duration(minutes: 4, seconds: 5));
     });
 
+    test('an open sitting keeps the whole stretch on the day it started', () {
+      final late = DateTime(2026, 9, 2, 3, 50);
+      final clock =
+          DailyReviewClock(
+              startedAt: late,
+              startOfDay: startOfDay,
+              sessionStudyDay: DateTime(2026, 9, 1),
+            )
+            ..accrued = const Duration(minutes: 5)
+            ..accruedDay = DateTime(2026, 9, 1);
+
+      expect(
+        clock.totalAt(DateTime(2026, 9, 2, 4, 10)),
+        const Duration(minutes: 25),
+      );
+    });
+
     test('a new study day drops yesterday and keeps time after 4:00 AM', () {
       final late = DateTime(2026, 9, 2, 3, 50);
       final clock = clockAt(late)

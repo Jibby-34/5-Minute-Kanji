@@ -55,6 +55,16 @@ abstract class ProgressRepository {
 
   Future<void> saveDailySessionPlan(DailySessionPlan plan);
 
+  /// Study day of a sitting that is still open. Null once that sitting is left.
+  ///
+  /// Not stored. While this is set, workload reads keep this day so a sitting
+  /// that crosses the boundary can be finished as the day it started. Clearing
+  /// it, including when the sitting is left unfinished, lets the next read use
+  /// the real day.
+  DateTime? get openSessionStudyDate;
+
+  set openSessionStudyDate(DateTime? value);
+
   Future<PlacementProgress> getPlacement();
 
   Future<void> savePlacement(PlacementProgress placement);

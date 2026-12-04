@@ -6,17 +6,26 @@ import '../core/models/start_of_day.dart';
 /// [accrued] is time already saved from earlier sittings. This sitting adds
 /// only the stretches when the clock is running, so time in the background
 /// does not count. A new study day drops the previous total.
+///
+/// [sessionStudyDay] keeps an open sitting on the day it started. Time after
+/// the next boundary still counts toward that day until the sitting is left.
 class DailyReviewClock {
   DailyReviewClock({
     required DateTime startedAt,
     required this.startOfDay,
     this.accrued = Duration.zero,
     this.accruedDay,
+    this.sessionStudyDay,
   }) : _openStart = startedAt;
 
   StartOfDay startOfDay;
   Duration accrued;
   DateTime? accruedDay;
+
+  /// Calendar date of the study day this open sitting belongs to.
+  ///
+  /// Null between sittings, so a later sitting starts on the real day.
+  DateTime? sessionStudyDay;
 
   final List<(DateTime, DateTime)> _closed = [];
   DateTime? _openStart;
@@ -56,15 +65,22 @@ class DailyReviewClock {
   Duration _accruedOn(DateTime now) {
     final day = accruedDay;
     if (day == null || accrued <= Duration.zero) return Duration.zero;
-    if (calendarDay(day) != startOfDay.studyDate(now)) return Duration.zero;
+    final current = sessionStudyDay ?? startOfDay.studyDate(now);
+    if (calendarDay(day) != calendarDay(current)) return Duration.zero;
     return accrued;
   }
 
   Duration _overlap(DateTime start, DateTime end, DateTime now) {
-    final dayStart = startOfDay.startOfStudyDay(now);
-    final dayEnd = startOfDay.startOfNextStudyDay(now);
+    final pinned = sessionStudyDay;
+    final dayStart = pinned == null
+        ? startOfDay.startOfStudyDay(now)
+        : startOfDay.startOfStudyDate(pinned);
+    // An open sitting keeps the minutes after the boundary. The next sitting
+    // does not, so its total stops where the new study day begins.
+    final dayEnd = pinned == null ? startOfDay.startOfNextStudyDay(now) : null;
     final from = start.isBefore(dayStart) ? dayStart : start;
-    final to = end.isAfter(dayEnd) ? dayEnd : end;
+    var to = end;
+    if (dayEnd != null && to.isAfter(dayEnd)) to = dayEnd;
     if (!to.isAfter(from)) return Duration.zero;
     return to.difference(from);
   }

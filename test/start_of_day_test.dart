@@ -29,6 +29,17 @@ void main() {
     expect(late.studyDate(DateTime(2026, 9, 9, 6, 30)), DateTime(2026, 9, 9));
   });
 
+  test('a study date at midnight opens on that date, not the day before', () {
+    expect(
+      start.startOfStudyDate(DateTime(2026, 9, 9)),
+      DateTime(2026, 9, 9, 4),
+    );
+    expect(
+      start.startOfStudyDay(DateTime(2026, 9, 9)),
+      DateTime(2026, 9, 8, 4),
+    );
+  });
+
   test('start of next study day is the configured clock time', () {
     expect(
       start.startOfNextStudyDay(DateTime(2026, 9, 8, 22)),

@@ -100,6 +100,9 @@ class MemoryProgressRepository implements ProgressRepository {
   bool shakeUndoHintSeen = false;
 
   @override
+  DateTime? openSessionStudyDate;
+
+  @override
   Future<Map<String, CardSchedule>> getSchedules() async =>
       Map.unmodifiable(schedules);
 

@@ -75,12 +75,16 @@ enum KanjiListOrdering {
 /// Learning-status filter for the list. Uses [KanjiProgressStatus], not tile color.
 enum KanjiListStatusFilter {
   all,
+  unlearned,
   learning,
+  tricky,
   mastered;
 
   String get label => switch (this) {
     KanjiListStatusFilter.all => 'All',
+    KanjiListStatusFilter.unlearned => 'Unlearned',
     KanjiListStatusFilter.learning => 'Learning',
+    KanjiListStatusFilter.tricky => 'Tricky',
     KanjiListStatusFilter.mastered => 'Mastered',
   };
 }
@@ -120,9 +124,10 @@ bool kanjiMatchesStatus(
 ) {
   return switch (filter) {
     KanjiListStatusFilter.all => true,
-    KanjiListStatusFilter.learning =>
-      status == KanjiProgressStatus.learning ||
-          status == KanjiProgressStatus.tricky,
+    KanjiListStatusFilter.unlearned =>
+      status == KanjiProgressStatus.notEncountered,
+    KanjiListStatusFilter.learning => status == KanjiProgressStatus.learning,
+    KanjiListStatusFilter.tricky => status == KanjiProgressStatus.tricky,
     KanjiListStatusFilter.mastered => status == KanjiProgressStatus.mastered,
   };
 }

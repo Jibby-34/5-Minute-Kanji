@@ -136,6 +136,11 @@ class ReviewController extends ChangeNotifier {
   bool _deferredReviewTimeSave = false;
   Future<void> _reviewTimeWrites = Future<void>.value();
   StartOfDay _startOfDay = StartOfDay.defaults;
+
+  /// Study day this sitting started on. Stays put when the clock crosses the
+  /// boundary, so the queue and the day's totals can be finished as that day.
+  /// Cleared when the sitting is left, finished or not.
+  DateTime? _sessionStudyDate;
   final List<_AnswerUndo> _undo = [];
   bool _shakeHintLoaded = false;
   bool _shakeHintSeen = false;
@@ -186,11 +191,15 @@ class ReviewController extends ChangeNotifier {
     if (_disposed && !_deferredReviewTimeSave) return;
     _startOfDay = settings.startOfDay;
     reviewClock.startOfDay = _startOfDay;
+    if (!_disposed) _pinSessionStudyDay();
 
     final stored = await progressRepository.getDailyReviewTime();
     if (_reviewTimeReady) return;
     if (_disposed && !_deferredReviewTimeSave) return;
-    final normalized = stored.forDay(clock(), startOfDay: _startOfDay);
+    final normalized = stored.forDay(
+      _onSessionDay(clock()),
+      startOfDay: _startOfDay,
+    );
     reviewClock.accrued = normalized.duration;
     reviewClock.accruedDay = normalized.date;
     _reviewTimeReady = true;
@@ -278,7 +287,7 @@ class ReviewController extends ChangeNotifier {
     _deferredReviewTimeSave = false;
     final now = at ?? clock();
     final snapshot = DailyReviewTime(
-      date: _startOfDay.studyDate(now),
+      date: _startOfDay.studyDate(_onSessionDay(now)),
       duration: reviewClock.totalAt(now),
     );
     final run = _reviewTimeWrites.then(
@@ -292,12 +301,44 @@ class ReviewController extends ChangeNotifier {
     final settings = await progressRepository.getSettings();
     _startOfDay = settings.startOfDay;
     reviewClock.startOfDay = _startOfDay;
+    if (!_disposed) _pinSessionStudyDay();
     return _startOfDay;
+  }
+
+  /// Keeps this sitting on the study day of [ReviewSession.startTime].
+  ///
+  /// Later answers, the daily totals, and the frozen queue all read that day.
+  /// [dispose] drops the hold so the next visit uses the real day.
+  void _pinSessionStudyDay() {
+    _sessionStudyDate ??= _startOfDay.studyDate(session.startTime);
+    reviewClock.sessionStudyDay = _sessionStudyDate;
+    progressRepository.openSessionStudyDate = _sessionStudyDate;
+  }
+
+  /// [now] when it is still this sitting's study day, otherwise the last
+  /// instant of that day. Scheduling timestamps stay on the real clock.
+  DateTime _onSessionDay(DateTime now) {
+    final pinned = _sessionStudyDate;
+    if (pinned == null) return now;
+    final open = _startOfDay.startOfStudyDate(pinned);
+    if (_startOfDay.isSameStudyDay(now, open)) return now;
+    final end = _startOfDay.startOfStudyDate(addCalendarDays(pinned, 1));
+    if (!now.isBefore(end)) {
+      return end.subtract(const Duration(microseconds: 1));
+    }
+    return now;
   }
 
   @override
   void dispose() {
     _disposed = true;
+    final pinned = _sessionStudyDate;
+    final held = progressRepository.openSessionStudyDate;
+    if (pinned != null &&
+        held != null &&
+        calendarDay(held) == calendarDay(pinned)) {
+      progressRepository.openSessionStudyDate = null;
+    }
     super.dispose();
   }
 
@@ -372,11 +413,11 @@ class ReviewController extends ChangeNotifier {
           duration: active,
         );
         final daily = (await progressRepository.getDailyNewKanji()).forDay(
-          now,
+          _onSessionDay(now),
           startOfDay: dayBoundary,
         );
         await progressRepository.saveDailyNewKanji(daily.increment());
-        await _countStudyDay(now, dayBoundary);
+        await _countStudyDay(_onSessionDay(now), dayBoundary);
       } else {
         predicted = null;
       }
@@ -476,7 +517,7 @@ class ReviewController extends ChangeNotifier {
       final Duration? predicted;
       var becameTricky = false;
       if (!isPractice) {
-        await _countStudyDay(now, dayBoundary);
+        await _countStudyDay(_onSessionDay(now), dayBoundary);
         final streak = await progressRepository.getStreak();
         final existing = previousSchedule ?? CardSchedule.fresh(card.id, now);
         final updated = srsEngine.schedule(
@@ -529,7 +570,7 @@ class ReviewController extends ChangeNotifier {
               result: result,
               scheduleBeforeAnswer: previousSchedule,
               introducedThisSession: _introducedIds.contains(card.id),
-              now: now,
+              now: _onSessionDay(now),
               startOfDay: dayBoundary,
             );
       if (classification != null) _pendingReviews.add(classification);
@@ -716,7 +757,7 @@ class ReviewController extends ChangeNotifier {
 
     final settings = await progressRepository.getSettings();
     final plan = await progressRepository.getDailySessionPlan();
-    final today = settings.startOfDay.studyDate(now);
+    final today = dayBoundary.studyDate(_onSessionDay(now));
     if (!plan.matches(
       studyDate: today,
       budgetMinutes: settings.dailyStudyMinutes,
@@ -811,7 +852,7 @@ class ReviewController extends ChangeNotifier {
     final goal = Duration(minutes: settings.dailyStudyMinutes);
     if (reviewClock.totalAt(now) >= goal) return null;
 
-    final ranked = await workload.eligibleByPriority(now: now);
+    final ranked = await workload.eligibleByPriority(now: _onSessionDay(now));
     if (_disposed || !session.isComplete) return null;
     final latest = await progressRepository.getSchedules();
     _schedules.addAll(latest);
@@ -829,18 +870,42 @@ class ReviewController extends ChangeNotifier {
     if (session.queued.any((queued) => queued.id == card.id)) return false;
     if (session.pool.any((pooled) => pooled.id == card.id)) return false;
     if (_introductionBlocked(card)) return false;
-    return selector.isDue(_schedules[card.id], now, startOfDay: _startOfDay);
+    return selector.isDue(
+      _schedules[card.id],
+      _onSessionDay(now),
+      startOfDay: _startOfDay,
+    );
   }
 
   void _offerDueCards(DateTime now) {
-    final due = selector.select(
-      cards: session.pool,
-      schedules: _schedules,
-      now: now,
-      limit: session.pool.length,
-      maxNewCards: 0,
-      startOfDay: _startOfDay,
-    );
+    final studyNow = _onSessionDay(now);
+    final due = [
+      ...selector.select(
+        cards: session.pool,
+        schedules: _schedules,
+        now: studyNow,
+        limit: session.pool.length,
+        maxNewCards: 0,
+        startOfDay: _startOfDay,
+      ),
+    ];
+    // A kanji introduced in this sitting is still retrieved here. The day
+    // change must not drop that follow-up, and it must not bring back a card
+    // that was already passed.
+    if (studyNow != now) {
+      final selected = due.map((card) => card.id).toSet();
+      for (final card in session.pool) {
+        if (selected.contains(card.id) || session.isDropped(card.id)) continue;
+        if (!_introducedIds.contains(card.id)) continue;
+        final schedule = _schedules[card.id];
+        if (schedule == null ||
+            schedule.state != CardLearningState.learning ||
+            schedule.reviewCount != 0) {
+          continue;
+        }
+        due.add(card);
+      }
+    }
     session.offerDue(due);
     if (!session.isComplete) return;
 
@@ -908,7 +973,8 @@ class ReviewController extends ChangeNotifier {
       final estimator = timeEstimator.withModel(
         await progressRepository.getReviewDurationModel(),
       );
-      final queue = _queueSnapshots(estimator, now);
+      final studyNow = _onSessionDay(now);
+      final queue = _queueSnapshots(estimator, studyNow);
       final elapsed = reviewClock.sittingAt(now);
       final dayElapsed = reviewClock.totalAt(now);
       if (!queueAdjuster.needsAdjustment(
@@ -921,7 +987,7 @@ class ReviewController extends ChangeNotifier {
       )) {
         return;
       }
-      final replacements = await _replacementSnapshots(estimator, now);
+      final replacements = await _replacementSnapshots(estimator, studyNow);
       if (_disposed) return;
       final decision = queueAdjuster.decide(
         elapsed: elapsed,
@@ -997,7 +1063,9 @@ class ReviewController extends ChangeNotifier {
     if (extraDueReviews != null) {
       source = extraDueReviews!;
     } else if (workloadService != null) {
-      source = await workloadService!.leftoverDueReviews(now: now);
+      source = await workloadService!.leftoverDueReviews(
+        now: _onSessionDay(now),
+      );
       final latest = await progressRepository.getSchedules();
       _schedules.addAll(latest);
     } else {
@@ -1042,7 +1110,11 @@ class ReviewController extends ChangeNotifier {
     final schedule = _schedules[card.id];
     if (selector.isNew(schedule)) return false;
     if (schedule?.state == CardLearningState.learning) return false;
-    return selector.isDue(schedule, now, startOfDay: _startOfDay);
+    return selector.isDue(
+      schedule,
+      _onSessionDay(now),
+      startOfDay: _startOfDay,
+    );
   }
 
   /// One showing from the historical estimator, doubled for a kanji that

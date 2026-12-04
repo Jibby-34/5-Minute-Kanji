@@ -60,6 +60,22 @@ class StartOfDay {
     );
   }
 
+  /// First instant of the study day whose calendar date is [studyDate].
+  ///
+  /// [studyDate] is that calendar date, usually midnight from [StartOfDay.studyDate].
+  /// [startOfStudyDay] cannot take that midnight: midnight is before the
+  /// boundary, so it belongs to the previous study day.
+  DateTime startOfStudyDate(DateTime studyDate) {
+    final local = studyDate.toLocal();
+    return localClockTime(
+      year: local.year,
+      month: local.month,
+      day: local.day,
+      hour: hour,
+      minute: minute,
+    );
+  }
+
   bool isSameStudyDay(DateTime a, DateTime b) => studyDate(a) == studyDate(b);
 
   @override

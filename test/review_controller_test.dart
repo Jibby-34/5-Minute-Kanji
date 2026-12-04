@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fiveminutekanji/core/models/card_schedule.dart';
+import 'package:fiveminutekanji/core/models/daily_session_plan.dart';
 import 'package:fiveminutekanji/core/models/progress.dart';
 import 'package:fiveminutekanji/core/models/review.dart';
 import 'package:fiveminutekanji/core/models/study_phase.dart';
 import 'package:fiveminutekanji/features/review/review_controller.dart';
+import 'package:fiveminutekanji/services/daily_workload.dart';
 import 'package:fiveminutekanji/services/due_card_selector.dart';
 import 'package:fiveminutekanji/services/srs_engine.dart';
 
@@ -595,4 +597,227 @@ void main() {
     expect(schedule!.state, CardLearningState.learning);
     expect(schedule.dueAt, now.add(SrsEngine.newLearnInterval));
   });
+
+  test(
+    'a sitting open across the study-day boundary stays on that day',
+    () async {
+      final progress = MemoryProgressRepository();
+      final started = DateTime(2026, 9, 2, 3, 50);
+      var current = started;
+      final tomorrowCard = testCard('c');
+      await progress.saveSchedule(
+        CardSchedule(
+          cardId: 'a',
+          state: CardLearningState.learning,
+          reviewCount: 0,
+          correctCount: 0,
+          incorrectCount: 0,
+          dueAt: started,
+          interval: SrsEngine.newLearnInterval,
+          ease: 2.5,
+        ),
+      );
+      await progress.saveSchedule(
+        CardSchedule(
+          cardId: 'b',
+          state: CardLearningState.learning,
+          reviewCount: 0,
+          correctCount: 0,
+          incorrectCount: 0,
+          dueAt: started,
+          interval: SrsEngine.newLearnInterval,
+          ease: 2.5,
+        ),
+      );
+      await progress.saveSchedule(
+        CardSchedule(
+          cardId: 'c',
+          state: CardLearningState.review,
+          reviewCount: 2,
+          correctCount: 2,
+          incorrectCount: 0,
+          dueAt: DateTime(2026, 9, 2, 4, 5),
+          interval: const Duration(days: 1),
+          ease: 2.5,
+          lastReviewedAt: started.subtract(const Duration(days: 1)),
+          consecutiveGoodCount: 2,
+        ),
+      );
+      await progress.saveDailyReviewTime(
+        DailyReviewTime(
+          date: DateTime(2026, 9, 1),
+          duration: const Duration(minutes: 4),
+        ),
+      );
+      await progress.saveDailySessionPlan(
+        DailySessionPlan(
+          studyDate: DateTime(2026, 9, 1),
+          budgetMinutes: 5,
+          newKanjiPerDay: 5,
+          cardIds: const ['a', 'b'],
+        ),
+      );
+      final workload = DailyWorkloadService(
+        kanjiRepository: FakeKanjiRepository([
+          testCard('a'),
+          testCard('b'),
+          tomorrowCard,
+        ]),
+        progressRepository: progress,
+      );
+      final controller = ReviewController(
+        progressRepository: progress,
+        srsEngine: const SrsEngine(),
+        cards: [testCard('a'), testCard('b')],
+        config: config,
+        startTime: started,
+        clock: () => current,
+        schedules: Map<String, CardSchedule>.from(progress.schedules),
+        workloadService: workload,
+      );
+      await controller.hydrate();
+
+      controller.submit();
+      expect(await controller.rate(ReviewResult.good), isNull);
+      expect(controller.current?.id, 'b');
+
+      current = DateTime(2026, 9, 2, 4, 10);
+      final during = await workload.read(now: current);
+      expect(during.sessionCards.map((card) => card.id), ['b']);
+      expect(
+        (await progress.getDailySessionPlan()).studyDate,
+        DateTime(2026, 9, 1),
+      );
+
+      controller.submit();
+      final summary = await controller.rate(ReviewResult.good);
+      expect(summary, isNotNull);
+      expect(controller.isComplete, isTrue);
+      expect(
+        controller.session.queued.map((card) => card.id),
+        isNot(contains('a')),
+      );
+      expect(
+        controller.session.queued.map((card) => card.id),
+        isNot(contains('c')),
+      );
+
+      expect(progress.streak.lastStudyDate, DateTime(2026, 9, 1));
+      expect(progress.streak.current, 1);
+      final savedTime = await progress.getDailyReviewTime();
+      expect(savedTime.date, DateTime(2026, 9, 1));
+      expect(savedTime.duration, greaterThan(const Duration(minutes: 4)));
+      final finished = await progress.getDailySessionPlan();
+      expect(finished.studyDate, DateTime(2026, 9, 1));
+      expect(finished.completed, isTrue);
+      expect((await progress.getSchedule('b'))!.lastReviewedAt, current);
+
+      controller.dispose();
+      await workload.read(now: current);
+      final nextDay = await progress.getDailySessionPlan();
+      expect(nextDay.studyDate, DateTime(2026, 9, 2));
+      expect(nextDay.completed, isFalse);
+    },
+  );
+
+  test('leaving an unfinished sitting lets the next day start', () async {
+    final progress = MemoryProgressRepository();
+    final started = DateTime(2026, 9, 2, 3, 40);
+    var current = started;
+    await progress.saveSchedule(
+      CardSchedule(
+        cardId: 'a',
+        state: CardLearningState.review,
+        reviewCount: 1,
+        correctCount: 1,
+        incorrectCount: 0,
+        dueAt: started,
+        interval: const Duration(days: 1),
+        ease: 2.5,
+        lastReviewedAt: started.subtract(const Duration(days: 2)),
+        consecutiveGoodCount: 1,
+      ),
+    );
+    await progress.saveSchedule(
+      CardSchedule(
+        cardId: 'b',
+        state: CardLearningState.review,
+        reviewCount: 1,
+        correctCount: 1,
+        incorrectCount: 0,
+        dueAt: started,
+        interval: const Duration(days: 1),
+        ease: 2.5,
+        lastReviewedAt: started.subtract(const Duration(days: 2)),
+        consecutiveGoodCount: 1,
+      ),
+    );
+    await progress.saveDailySessionPlan(
+      DailySessionPlan(
+        studyDate: DateTime(2026, 9, 1),
+        budgetMinutes: 5,
+        newKanjiPerDay: 5,
+        cardIds: const ['a', 'b'],
+      ),
+    );
+    final workload = DailyWorkloadService(
+      kanjiRepository: FakeKanjiRepository([testCard('a'), testCard('b')]),
+      progressRepository: progress,
+    );
+    final controller = ReviewController(
+      progressRepository: progress,
+      srsEngine: const SrsEngine(),
+      cards: [testCard('a'), testCard('b')],
+      config: config,
+      startTime: started,
+      clock: () => current,
+      schedules: Map<String, CardSchedule>.from(progress.schedules),
+    );
+    await controller.hydrate();
+    current = DateTime(2026, 9, 2, 4, 15);
+    controller.submit();
+    expect(await controller.rate(ReviewResult.good), isNull);
+    expect(controller.current?.id, 'b');
+    expect(progress.streak.lastStudyDate, DateTime(2026, 9, 1));
+
+    await workload.read(now: current);
+    expect(
+      (await progress.getDailySessionPlan()).studyDate,
+      DateTime(2026, 9, 1),
+    );
+    expect((await progress.getDailySessionPlan()).completed, isFalse);
+
+    controller.dispose();
+    await workload.read(now: current);
+    final nextDay = await progress.getDailySessionPlan();
+    expect(nextDay.studyDate, DateTime(2026, 9, 2));
+    expect(nextDay.completed, isFalse);
+  });
+
+  test(
+    'a kanji learned after the boundary still counts for that sitting',
+    () async {
+      final progress = MemoryProgressRepository();
+      final started = DateTime(2026, 9, 2, 3, 50);
+      final controller = ReviewController(
+        progressRepository: progress,
+        srsEngine: const SrsEngine(),
+        cards: [testCard('a')],
+        config: config,
+        startTime: started,
+        clock: () => DateTime(2026, 9, 2, 4, 12),
+        schedules: Map<String, CardSchedule>.from(progress.schedules),
+      );
+
+      expect(controller.phase, StudyPhase.learn);
+      controller.beginPractice();
+      expect(await controller.completePractice(), isNull);
+      expect(controller.isComplete, isFalse);
+      expect(controller.current?.id, 'a');
+      expect(controller.phase, StudyPhase.recall);
+      expect(progress.dailyNewKanji.date, DateTime(2026, 9, 1));
+      expect(progress.dailyNewKanji.count, 1);
+      expect(progress.streak.lastStudyDate, DateTime(2026, 9, 1));
+    },
+  );
 }

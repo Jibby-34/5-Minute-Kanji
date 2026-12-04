@@ -45,6 +45,14 @@ void main() {
     );
   }
 
+  Future<void> tapStatusFilter(WidgetTester tester, String label) async {
+    final finder = find.text(label);
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pump();
+  }
+
   Future<void> chooseKanjiOrder(WidgetTester tester, String label) async {
     await tester.tap(find.byKey(const Key('kanji-list-sort')));
     await tester.pumpAndSettle();
@@ -728,14 +736,12 @@ void main() {
 
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pump();
-    await tester.tap(find.text('Learning'));
-    await tester.pump();
+    await tapStatusFilter(tester, 'Learning');
     expect(find.text('人'), findsOneWidget);
     expect(find.text('日'), findsNothing);
     expect(find.text('月'), findsNothing);
 
-    await tester.tap(find.text('Mastered'));
-    await tester.pump();
+    await tapStatusFilter(tester, 'Mastered');
     expect(find.text('月'), findsOneWidget);
     expect(find.text('人'), findsNothing);
 
@@ -747,8 +753,7 @@ void main() {
     expect(find.text('No kanji match your search.'), findsOneWidget);
     expect(find.text('0 kanji'), findsOneWidget);
 
-    await tester.tap(find.text('All'));
-    await tester.pump();
+    await tapStatusFilter(tester, 'All');
     expect(find.text('人'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller?.text,

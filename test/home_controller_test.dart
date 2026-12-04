@@ -124,6 +124,7 @@ void main() {
     expect(controller.newRemainingToday, 1);
     expect((await controller.cardsForSession()).single.id, 'b');
 
+    review.dispose();
     final reviewed = await progress.getSchedule('a');
     now = reviewed!.dueAt;
     await controller.load();

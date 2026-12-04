@@ -151,6 +151,7 @@ class DailyWorkloadService {
     final cards = await kanjiRepository.getAll();
     final schedules = await progressRepository.getSchedules();
     final settings = await progressRepository.getSettings();
+    now = _onOpenSessionDay(now, settings.startOfDay);
     return dayPolicy.recallProbabilities(
       cards: cards,
       schedules: schedules,
@@ -163,8 +164,11 @@ class DailyWorkloadService {
 
   Future<DailyWorkload> read({required DateTime now}) async {
     final cards = await kanjiRepository.getAll();
-    final schedules = await _liveSchedules(now);
     final settings = await progressRepository.getSettings();
+    // A sitting still on screen keeps yesterday's plan. Leaving it clears the
+    // hold, and this read then builds the new day.
+    now = _onOpenSessionDay(now, settings.startOfDay);
+    final schedules = await _liveSchedules(now);
     final dayBoundary = settings.startOfDay;
     final daily = (await progressRepository.getDailyNewKanji()).forDay(
       now,
@@ -302,8 +306,9 @@ class DailyWorkloadService {
   /// change; the session drops those itself.
   Future<List<KanjiCard>> eligibleByPriority({required DateTime now}) async {
     final cards = await kanjiRepository.getAll();
-    final schedules = await _liveSchedules(now);
     final settings = await progressRepository.getSettings();
+    now = _onOpenSessionDay(now, settings.startOfDay);
+    final schedules = await _liveSchedules(now);
     final dayBoundary = settings.startOfDay;
     final daily = (await progressRepository.getDailyNewKanji()).forDay(
       now,
@@ -640,6 +645,24 @@ class DailyWorkloadService {
       seconds += byId[card.id]?.reservedSeconds ?? 0;
     }
     return Duration(seconds: seconds);
+  }
+
+  /// Wall-clock [now], unless a sitting is still open on an earlier study day.
+  ///
+  /// The returned instant falls on that day, so due cards, the frozen queue,
+  /// and the new-kanji allowance stay as they were. After the sitting is left
+  /// the hold is gone and [now] is used as-is.
+  DateTime _onOpenSessionDay(DateTime now, StartOfDay startOfDay) {
+    final held = progressRepository.openSessionStudyDate;
+    if (held == null) return now;
+    if (calendarDay(startOfDay.studyDate(now)) == calendarDay(held)) {
+      return now;
+    }
+    final end = startOfDay.startOfStudyDate(addCalendarDays(held, 1));
+    if (!now.isBefore(end)) {
+      return end.subtract(const Duration(microseconds: 1));
+    }
+    return now;
   }
 
   Future<Map<String, CardSchedule>> _liveSchedules(DateTime now) async {

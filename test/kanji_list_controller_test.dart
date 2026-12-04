@@ -437,6 +437,8 @@ void main() {
       expect(controller.visibleItems.single.card.id, 'sun');
 
       controller.setQuery('');
+      controller.setStatusFilter(KanjiListStatusFilter.unlearned);
+      expect(controller.visibleItems.single.card.id, 'sun');
       controller.setStatusFilter(KanjiListStatusFilter.learning);
       expect(controller.visibleItems.single.card.id, 'person');
       controller.setStatusFilter(KanjiListStatusFilter.mastered);
