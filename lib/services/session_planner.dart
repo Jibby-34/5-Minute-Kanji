@@ -10,6 +10,7 @@ class SessionCandidate {
     required this.priority,
     required this.estimated,
     required this.isNew,
+    this.mustInclude = false,
   });
 
   final KanjiCard card;
@@ -18,6 +19,13 @@ class SessionCandidate {
   /// Expected time for one showing.
   final Duration estimated;
   final bool isNew;
+
+  /// Yesterday's Learn cards that still need their second review.
+  ///
+  /// They join today's new kanji in always being selected, even when that
+  /// pushes the sitting past the time budget. After the second review
+  /// [mustInclude] is false and they fill leftover time by priority.
+  final bool mustInclude;
 
   /// Seconds reserved in the sitting. A new kanji is introduced and then
   /// retrieved before the sitting ends, so its one-showing estimate counts
@@ -54,12 +62,14 @@ class PlannedSession {
 /// Picks cards for a time budget.
 ///
 /// Every new kanji allowed today is included, even when that pushes the
-/// sitting past the budget. Each new kanji reserves two showings — the
-/// introduction and the retrieval later in the same sitting — and reviews
-/// then fill whatever time is left, highest priority first. Greedy, not
-/// optimal. A review is skipped when it would push the sitting past the
-/// time budget, unless it is the only card and leaving it out would drop
-/// an important review forever. Scoring stays outside this class.
+/// sitting past the budget. Cards learned yesterday that have not had
+/// their second review are included the same way. Each new kanji reserves
+/// two showings — the introduction and the retrieval later in the same
+/// sitting — and other reviews then fill whatever time is left, highest
+/// priority first. Greedy, not optimal. A review is skipped when it would
+/// push the sitting past the time budget, unless it is the only card and
+/// leaving it out would drop an important review forever. Scoring stays
+/// outside this class.
 class SessionPlanner {
   const SessionPlanner({
     this.upperTolerance = 1.0,
@@ -86,13 +96,23 @@ class SessionPlanner {
     if (capped.isEmpty) return PlannedSession.empty;
 
     final news = capped.where((candidate) => candidate.isNew).toList();
-    final reviews = capped.where((candidate) => !candidate.isNew).toList()
+    final followUps = capped
+        .where((candidate) => !candidate.isNew && candidate.mustInclude)
+        .toList()
+      ..sort(_byPriority);
+    final reviews = capped
+        .where((candidate) => !candidate.isNew && !candidate.mustInclude)
+        .toList()
       ..sort(_byPriority);
     final upper = _upperSeconds(budget);
     final chosen = <SessionCandidate>[];
     var used = 0;
 
     for (final candidate in news) {
+      chosen.add(candidate);
+      used += candidate.reservedSeconds;
+    }
+    for (final candidate in followUps) {
       chosen.add(candidate);
       used += candidate.reservedSeconds;
     }

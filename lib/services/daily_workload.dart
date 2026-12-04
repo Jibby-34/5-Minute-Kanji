@@ -523,6 +523,7 @@ class DailyWorkloadService {
     return SessionCandidate(
       card: card,
       isNew: isNew,
+      mustInclude: !isNew && (schedule?.isYoungLearnFollowUp ?? false),
       priority: scorer.score(
         schedule: schedule,
         now: now,

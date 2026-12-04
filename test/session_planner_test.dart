@@ -24,7 +24,7 @@ void main() {
     DateTime? dueAt,
     Duration interval = const Duration(days: 1),
     int incorrect = 0,
-    int consecutive = 1,
+    int consecutive = 2,
     CardLearningState state = CardLearningState.review,
     DateTime? lastReviewedAt,
   }) {
@@ -47,12 +47,14 @@ void main() {
     required double priority,
     required Duration estimated,
     bool isNew = false,
+    bool mustInclude = false,
   }) {
     return SessionCandidate(
       card: testCard(id),
       priority: priority,
       estimated: estimated,
       isNew: isNew,
+      mustInclude: mustInclude,
     );
   }
 
@@ -289,6 +291,70 @@ void main() {
     expect(plan.estimated.inSeconds, 2 * 30 * 2 + 20);
   });
 
+  test(
+    'yesterday\'s learned kanji are included even when older reviews score higher',
+    () {
+      final plan = planner.plan(
+        candidates: [
+          candidate(
+            id: 'overdue',
+            priority: 9,
+            estimated: const Duration(seconds: 40),
+          ),
+          candidate(
+            id: 'yesterday',
+            priority: 0.2,
+            estimated: const Duration(seconds: 18),
+            mustInclude: true,
+          ),
+          candidate(
+            id: 'n0',
+            priority: 0.2,
+            estimated: const Duration(seconds: 30),
+            isNew: true,
+          ),
+        ],
+        budget: const Duration(seconds: 80),
+        maxNewCards: 1,
+      );
+
+      expect(plan.selected.map((item) => item.card.id), contains('yesterday'));
+      expect(plan.selected.map((item) => item.card.id), contains('n0'));
+      expect(plan.overflow.map((item) => item.card.id), ['overdue']);
+    },
+  );
+
+  test(
+    'a card is chosen by priority after its second review',
+    () {
+      final plan = planner.plan(
+        candidates: [
+          candidate(
+            id: 'overdue',
+            priority: 9,
+            estimated: const Duration(seconds: 18),
+          ),
+          candidate(
+            id: 'graduated',
+            priority: 0.2,
+            estimated: const Duration(seconds: 18),
+          ),
+          candidate(
+            id: 'n0',
+            priority: 0.2,
+            estimated: const Duration(seconds: 30),
+            isNew: true,
+          ),
+        ],
+        budget: const Duration(seconds: 80),
+        maxNewCards: 1,
+      );
+
+      expect(plan.selected.map((item) => item.card.id), ['n0', 'overdue']);
+      expect(plan.overflow.map((item) => item.card.id), ['graduated']);
+    },
+  );
+
   test('new-card limits stay in force even when the time budget is large', () {
     final news = [
       for (var i = 0; i < 6; i++)
@@ -414,6 +480,42 @@ void main() {
     expect(again.allocation.newCards, workload.allocation.newCards);
     expect(again.allocation.newSeconds, workload.allocation.newSeconds);
   });
+
+  test(
+    'yesterday\'s learned kanji stay in a packed sitting',
+    () async {
+      final reviews = deck(40);
+      final news = [testCard('n0')];
+      final yesterday = testCard('y0');
+      final progress = MemoryProgressRepository(
+        settings: const AppSettings(dailyStudyMinutes: 3, newKanjiPerDay: 1),
+        schedules: {
+          for (final card in reviews)
+            card.id: reviewCard(
+              card.id,
+              interval: const Duration(days: 40),
+              consecutive: 6,
+              lastReviewedAt: now.subtract(const Duration(hours: 12)),
+            ),
+          'y0': reviewCard(
+            'y0',
+            consecutive: 1,
+            interval: const Duration(days: 1),
+            lastReviewedAt: now.subtract(const Duration(days: 1)),
+          ),
+        },
+      );
+
+      final workload = await service(progress, [
+        ...reviews,
+        yesterday,
+        ...news,
+      ]).read(now: now);
+
+      expect(workload.sessionCards.map((card) => card.id), contains('y0'));
+      expect(workload.sessionCards.map((card) => card.id), contains('n0'));
+    },
+  );
 
   test('the plan split follows reserved time, not card counts', () async {
     final reviews = [for (var i = 0; i < 3; i++) testCard('r$i')];

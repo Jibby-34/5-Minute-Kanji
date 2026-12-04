@@ -716,14 +716,14 @@ void main() {
       return CardSchedule(
         cardId: id,
         state: CardLearningState.review,
-        reviewCount: 1,
-        correctCount: 1,
+        reviewCount: 4,
+        correctCount: 4,
         incorrectCount: 0,
         dueAt: now,
-        interval: const Duration(days: 1),
+        interval: const Duration(days: 7),
         ease: 2.5,
-        lastReviewedAt: now.subtract(const Duration(days: 1)),
-        consecutiveGoodCount: 1,
+        lastReviewedAt: now.subtract(const Duration(days: 7)),
+        consecutiveGoodCount: 4,
       );
     }
 

@@ -109,6 +109,30 @@ void main() {
     expect(next.correctCount, 1);
   });
 
+  test('a just-learned card is a young follow-up until its second review', () {
+    final introduced = engine.introduce(current: fresh(), now: now);
+    expect(introduced.isYoungLearnFollowUp, isTrue);
+
+    final retrieved = engine.schedule(
+      current: introduced,
+      result: ReviewResult.good,
+      now: now,
+    );
+    expect(retrieved.reviewCount, 1);
+    expect(retrieved.isYoungLearnFollowUp, isTrue);
+
+    final second = engine.schedule(
+      current: retrieved,
+      result: ReviewResult.good,
+      now: now.add(const Duration(days: 1)),
+    );
+    expect(second.reviewCount, 2);
+    expect(second.isYoungLearnFollowUp, isFalse);
+
+    final known = engine.markAsKnown(current: fresh(), now: now);
+    expect(known.isYoungLearnFollowUp, isFalse);
+  });
+
   test('Good on a review card grows the interval by ease', () {
     final current = CardSchedule(
       cardId: 'rtk_001',

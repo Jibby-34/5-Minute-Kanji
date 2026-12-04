@@ -974,7 +974,12 @@ class ReviewController extends ChangeNotifier {
         cardId: card.id,
         isNew: isNew,
       ),
-      protected: isCurrent || failed || isNew || learning,
+      protected:
+          isCurrent ||
+          failed ||
+          isNew ||
+          learning ||
+          (schedule?.isYoungLearnFollowUp ?? false),
       isCurrent: isCurrent,
     );
   }

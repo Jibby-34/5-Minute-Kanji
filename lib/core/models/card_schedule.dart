@@ -59,6 +59,21 @@ class CardSchedule {
         lastReviewedAt == null;
   }
 
+  /// Learned through the app and not yet reviewed twice.
+  ///
+  /// The same-day retrieval is the first review. The next sitting must still
+  /// show the card even when older reviews score higher. After the second
+  /// review it competes on priority like any other card. Mark as Known and
+  /// placement cards are excluded.
+  bool get isYoungLearnFollowUp {
+    if (introducedAsKnown) return false;
+    if (state == CardLearningState.newCard) return false;
+    if (reviewCount >= 2) return false;
+    if (lastReviewedAt != null) return true;
+    return state == CardLearningState.learning &&
+        interval < const Duration(days: 1);
+  }
+
   CardSchedule copyWith({
     CardLearningState? state,
     int? reviewCount,
