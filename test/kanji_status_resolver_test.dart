@@ -92,4 +92,20 @@ void main() {
       expect(resolver.resolve(legacy), KanjiProgressStatus.learning);
     },
   );
+
+  test('a card sitting out after too many misses is tricky', () {
+    final schedule = CardSchedule(
+      cardId: 'rtk_001',
+      state: CardLearningState.learning,
+      reviewCount: 4,
+      correctCount: 0,
+      incorrectCount: 4,
+      dueAt: now,
+      interval: SrsEngine.againInterval,
+      ease: 1.7,
+      consecutiveGoodCount: 3,
+      trickyAtStudyDay: 4,
+    );
+    expect(resolver.resolve(schedule), KanjiProgressStatus.tricky);
+  });
 }

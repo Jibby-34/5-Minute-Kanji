@@ -474,13 +474,19 @@ class ReviewController extends ChangeNotifier {
       final previousPace = await progressRepository.getReviewDurationModel();
       final paceBefore = _pace.snapshot();
       final Duration? predicted;
+      var becameTricky = false;
       if (!isPractice) {
+        await _countStudyDay(now, dayBoundary);
+        final streak = await progressRepository.getStreak();
         final existing = previousSchedule ?? CardSchedule.fresh(card.id, now);
         final updated = srsEngine.schedule(
           current: existing,
           result: result,
           now: now,
+          studyDays: streak.studyDays,
         );
+        becameTricky =
+            updated.isTricky && !(previousSchedule?.isTricky ?? false);
         await progressRepository.saveSchedule(updated);
         _schedules[card.id] = updated;
         predicted = await _recordPace(
@@ -500,10 +506,9 @@ class ReviewController extends ChangeNotifier {
         isPractice: isPractice,
       );
       await progressRepository.addHistory(historyEntry);
-      await _countStudyDay(now, dayBoundary);
 
       final beforeAnswer = session.checkpoint();
-      session.recordRating(result);
+      session.recordRating(result, requeueOnAgain: !becameTricky);
       if (result == ReviewResult.again && !isPractice) {
         final asNew =
             selector.isNew(previousSchedule) ||
@@ -1108,6 +1113,7 @@ class ReviewController extends ChangeNotifier {
     final schedules = await progressRepository.getSchedules();
     DateTime? next;
     for (final schedule in schedules.values) {
+      if (schedule.isTricky) continue;
       if (schedule.isDueAt(now)) continue;
       if (next == null || schedule.dueAt.isBefore(next)) {
         next = schedule.dueAt;

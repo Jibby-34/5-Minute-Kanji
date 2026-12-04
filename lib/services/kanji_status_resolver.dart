@@ -15,6 +15,7 @@ class KanjiStatusResolver {
     if (schedule == null || schedule.state == CardLearningState.newCard) {
       return KanjiProgressStatus.notEncountered;
     }
+    if (schedule.isTricky) return KanjiProgressStatus.tricky;
     if (schedule.consecutiveGoodCount >= masteredConsecutiveGoods) {
       return KanjiProgressStatus.mastered;
     }

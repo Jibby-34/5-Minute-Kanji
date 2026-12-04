@@ -190,6 +190,8 @@ extension ThemeExtras on ThemeData {
         dark ? AppColors.darkLearningWash : AppColors.learningWash,
       KanjiProgressStatus.mastered =>
         dark ? AppColors.darkMasteredWash : AppColors.masteredWash,
+      KanjiProgressStatus.tricky =>
+        dark ? AppColors.darkTrickyWash : AppColors.trickyWash,
     };
   }
 }

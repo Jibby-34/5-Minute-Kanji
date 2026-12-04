@@ -162,6 +162,30 @@ void main() {
     expect(parsed!.consecutiveGoodCount, 0);
     expect(parsed.reviewCount, 2);
   });
+
+  test('tricky rest fields survive a new repository', () async {
+    final env = await fixture();
+    final first = SharedPrefsProgressRepository(env.prefs);
+    await first.seedIfNeeded(const ['rtk_001'], now: now);
+
+    var schedule = (await first.getSchedule('rtk_001'))!;
+    for (var i = 0; i < 4; i++) {
+      schedule = engine.schedule(
+        current: schedule,
+        result: ReviewResult.again,
+        now: now,
+        studyDays: 9,
+      );
+    }
+    await first.saveSchedule(schedule);
+
+    final restarted = SharedPrefsProgressRepository(env.prefs);
+    final loaded = await restarted.getSchedule('rtk_001');
+
+    expect(loaded!.isTricky, isTrue);
+    expect(loaded.trickyAtStudyDay, 9);
+    expect(loaded.incorrectCount, 4);
+  });
 }
 
 class SharedPreferencesProgressFixture {

@@ -160,7 +160,7 @@ class ReviewSession {
   }
 
   /// Apply a rating to the current card. Returns the card just rated.
-  KanjiCard? recordRating(ReviewResult result) {
+  KanjiCard? recordRating(ReviewResult result, {bool requeueOnAgain = true}) {
     if (_queue.isEmpty) return null;
     final card = _queue.removeAt(0);
     _seenIds.add(card.id);
@@ -168,8 +168,10 @@ class ReviewSession {
     if (result == ReviewResult.again) {
       _againIds.add(card.id);
       _relearningProtected.add(card.id);
-      final insertAt = requeueOffset.clamp(0, _queue.length);
-      _queue.insert(insertAt, card);
+      if (requeueOnAgain) {
+        final insertAt = requeueOffset.clamp(0, _queue.length);
+        _queue.insert(insertAt, card);
+      }
     } else {
       _passedCount++;
     }

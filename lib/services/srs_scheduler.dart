@@ -27,5 +27,6 @@ abstract class SrsScheduler {
     required CardSchedule current,
     required ReviewResult result,
     required DateTime now,
+    int studyDays = 0,
   });
 }

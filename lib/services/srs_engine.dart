@@ -26,6 +26,12 @@ class SrsEngine implements SrsScheduler {
   /// not use it.
   static const Duration knownInterval = Duration(days: 30);
 
+  /// Misses (Again) before a card is pulled from reviews.
+  static const int incorrectsToBecomeTricky = 4;
+
+  /// Study days the card sits out before returning as new.
+  static const int trickyRestStudyDays = 7;
+
   @override
   CardSchedule introduce({
     required CardSchedule current,
@@ -36,6 +42,7 @@ class SrsEngine implements SrsScheduler {
       state: CardLearningState.learning,
       interval: newLearnInterval,
       dueAt: now.add(newLearnInterval),
+      returningFromTricky: false,
     );
   }
 
@@ -61,24 +68,63 @@ class SrsEngine implements SrsScheduler {
     required CardSchedule current,
     required ReviewResult result,
     required DateTime now,
+    int studyDays = 0,
   }) {
     return switch (result) {
-      ReviewResult.again => _again(current, now),
+      ReviewResult.again => _again(current, now, studyDays),
       ReviewResult.hard => _hard(current, now),
       ReviewResult.good => _good(current, now),
     };
   }
 
-  CardSchedule _again(CardSchedule current, DateTime now) {
+  /// Cards that have rested long enough, reset as new for Learn.
+  List<CardSchedule> reviveDueTricky({
+    required Iterable<CardSchedule> schedules,
+    required int studyDays,
+    required DateTime now,
+  }) {
+    final revived = <CardSchedule>[];
+    for (final schedule in schedules) {
+      final next = reviveIfReady(schedule, studyDays: studyDays, now: now);
+      if (next != null) revived.add(next);
+    }
+    return revived;
+  }
+
+  CardSchedule? reviveIfReady(
+    CardSchedule current, {
+    required int studyDays,
+    required DateTime now,
+  }) {
+    if (!current.isTricky) return null;
+    if (studyDaysRemaining(current, studyDays) > 0) return null;
+    return CardSchedule.fresh(
+      current.cardId,
+      now,
+    ).copyWith(returningFromTricky: true);
+  }
+
+  int studyDaysRemaining(CardSchedule current, int studyDays) {
+    final stamped = current.trickyAtStudyDay;
+    if (stamped == null) return 0;
+    final left = trickyRestStudyDays - (studyDays - stamped);
+    return left < 0 ? 0 : left;
+  }
+
+  CardSchedule _again(CardSchedule current, DateTime now, int studyDays) {
+    final incorrect = current.incorrectCount + 1;
+    final becomesTricky =
+        !current.isTricky && incorrect >= incorrectsToBecomeTricky;
     return current.copyWith(
       state: CardLearningState.learning,
       reviewCount: current.reviewCount + 1,
-      incorrectCount: current.incorrectCount + 1,
+      incorrectCount: incorrect,
       interval: againInterval,
       dueAt: now.add(againInterval),
       ease: math.max(minEase, current.ease - 0.2),
       lastReviewedAt: now,
       consecutiveGoodCount: 0,
+      trickyAtStudyDay: becomesTricky ? studyDays : null,
     );
   }
 

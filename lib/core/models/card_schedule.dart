@@ -14,6 +14,8 @@ class CardSchedule {
     this.lastReviewedAt,
     this.consecutiveGoodCount = 0,
     this.introducedAsKnown = false,
+    this.trickyAtStudyDay,
+    this.returningFromTricky = false,
   });
 
   factory CardSchedule.fresh(String cardId, DateTime now) {
@@ -46,6 +48,15 @@ class CardSchedule {
   /// can include the card. Again / Good do not read it.
   final bool introducedAsKnown;
 
+  /// Study-day index when this card was pulled from reviews for being missed
+  /// too often. Null when the card is in the normal queue.
+  final int? trickyAtStudyDay;
+
+  /// True after a rest, until Learn introduces the card again as new.
+  final bool returningFromTricky;
+
+  bool get isTricky => trickyAtStudyDay != null;
+
   bool isDueAt(DateTime now) => !dueAt.isAfter(now);
 
   /// Marked known by hand or the placement test, and not yet rated.
@@ -66,6 +77,7 @@ class CardSchedule {
   /// review it competes on priority like any other card. Mark as Known and
   /// placement cards are excluded.
   bool get isYoungLearnFollowUp {
+    if (isTricky) return false;
     if (introducedAsKnown) return false;
     if (state == CardLearningState.newCard) return false;
     if (reviewCount >= 2) return false;
@@ -85,6 +97,9 @@ class CardSchedule {
     DateTime? lastReviewedAt,
     int? consecutiveGoodCount,
     bool? introducedAsKnown,
+    int? trickyAtStudyDay,
+    bool clearTricky = false,
+    bool? returningFromTricky,
   }) {
     return CardSchedule(
       cardId: cardId,
@@ -98,6 +113,10 @@ class CardSchedule {
       lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
       consecutiveGoodCount: consecutiveGoodCount ?? this.consecutiveGoodCount,
       introducedAsKnown: introducedAsKnown ?? this.introducedAsKnown,
+      trickyAtStudyDay: clearTricky
+          ? null
+          : (trickyAtStudyDay ?? this.trickyAtStudyDay),
+      returningFromTricky: returningFromTricky ?? this.returningFromTricky,
     );
   }
 
@@ -117,6 +136,8 @@ class CardSchedule {
       lastReviewedAt: lastReviewedAt,
       consecutiveGoodCount: consecutiveGoodCount,
       introducedAsKnown: introducedAsKnown,
+      trickyAtStudyDay: trickyAtStudyDay,
+      returningFromTricky: returningFromTricky,
     );
   }
 
@@ -133,6 +154,8 @@ class CardSchedule {
       'lastReviewedAt': lastReviewedAt?.toIso8601String(),
       'consecutiveGoodCount': consecutiveGoodCount,
       'introducedAsKnown': introducedAsKnown,
+      'trickyAtStudyDay': trickyAtStudyDay,
+      'returningFromTricky': returningFromTricky,
     };
   }
 
@@ -157,6 +180,8 @@ class CardSchedule {
         consecutiveGoodCount:
             (json['consecutiveGoodCount'] as num?)?.toInt() ?? 0,
         introducedAsKnown: json['introducedAsKnown'] as bool? ?? false,
+        trickyAtStudyDay: (json['trickyAtStudyDay'] as num?)?.toInt(),
+        returningFromTricky: json['returningFromTricky'] as bool? ?? false,
       );
     } catch (_) {
       return null;

@@ -74,17 +74,26 @@ class ReviewHistoryEntry {
 }
 
 class StreakInfo {
-  const StreakInfo({required this.current, this.lastStudyDate});
+  const StreakInfo({
+    required this.current,
+    this.lastStudyDate,
+    this.studyDays = 0,
+  });
 
   static const empty = StreakInfo(current: 0);
 
   final int current;
   final DateTime? lastStudyDate;
 
+  /// Study days the user has actually sat down to review, including today
+  /// once a sitting has been counted. Not a consecutive streak.
+  final int studyDays;
+
   Map<String, dynamic> toJson() {
     return {
       'current': current,
       'lastStudyDate': lastStudyDate == null ? null : _dateOnly(lastStudyDate!),
+      'studyDays': studyDays,
     };
   }
 
@@ -92,9 +101,14 @@ class StreakInfo {
     if (json == null) return empty;
     try {
       final rawDate = json['lastStudyDate'] as String?;
+      final lastStudyDate = rawDate == null ? null : DateTime.parse(rawDate);
+      final current = (json['current'] as num?)?.toInt() ?? 0;
       return StreakInfo(
-        current: (json['current'] as num?)?.toInt() ?? 0,
-        lastStudyDate: rawDate == null ? null : DateTime.parse(rawDate),
+        current: current,
+        lastStudyDate: lastStudyDate,
+        studyDays:
+            (json['studyDays'] as num?)?.toInt() ??
+            (lastStudyDate == null ? 0 : current),
       );
     } catch (_) {
       return empty;

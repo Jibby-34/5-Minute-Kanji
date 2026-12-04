@@ -120,7 +120,9 @@ bool kanjiMatchesStatus(
 ) {
   return switch (filter) {
     KanjiListStatusFilter.all => true,
-    KanjiListStatusFilter.learning => status == KanjiProgressStatus.learning,
+    KanjiListStatusFilter.learning =>
+      status == KanjiProgressStatus.learning ||
+          status == KanjiProgressStatus.tricky,
     KanjiListStatusFilter.mastered => status == KanjiProgressStatus.mastered,
   };
 }
@@ -191,7 +193,7 @@ CurriculumMode _curriculumMode(KanjiListOrdering ordering) {
 int _statusRank(KanjiProgressStatus status, {required bool learnedFirst}) {
   return switch (status) {
     KanjiProgressStatus.mastered => learnedFirst ? 0 : 2,
-    KanjiProgressStatus.learning => 1,
+    KanjiProgressStatus.learning || KanjiProgressStatus.tricky => 1,
     KanjiProgressStatus.notEncountered => learnedFirst ? 2 : 0,
   };
 }
@@ -203,7 +205,8 @@ class KanjiListController extends ChangeNotifier {
     this.resolver = const KanjiStatusResolver(),
     SrsScheduler? srsEngine,
     MarkAsKnownService? markAsKnown,
-  }) : markAsKnown =
+  }) : srsEngine = srsEngine ?? const SrsEngine(),
+       markAsKnown =
            markAsKnown ??
            MarkAsKnownService(
              progressRepository: progressRepository,
@@ -214,6 +217,7 @@ class KanjiListController extends ChangeNotifier {
   final KanjiRepository kanjiRepository;
   final ProgressRepository progressRepository;
   final KanjiStatusResolver resolver;
+  final SrsScheduler srsEngine;
   final MarkAsKnownService markAsKnown;
 
   bool loading = true;
@@ -305,7 +309,24 @@ class KanjiListController extends ChangeNotifier {
 
     try {
       final cards = await kanjiRepository.getAll();
-      final schedules = await progressRepository.getSchedules();
+      final schedules = Map<String, CardSchedule>.from(
+        await progressRepository.getSchedules(),
+      );
+      final engine = srsEngine;
+      if (engine is SrsEngine) {
+        final streak = await progressRepository.getStreak();
+        final revived = engine.reviveDueTricky(
+          schedules: schedules.values,
+          studyDays: streak.studyDays,
+          now: DateTime.now(),
+        );
+        if (revived.isNotEmpty) {
+          await progressRepository.saveSchedules(revived);
+          for (final schedule in revived) {
+            schedules[schedule.cardId] = schedule;
+          }
+        }
+      }
       items = [
         for (final card in cards)
           KanjiListItem(

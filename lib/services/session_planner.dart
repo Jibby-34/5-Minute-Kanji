@@ -20,11 +20,12 @@ class SessionCandidate {
   final Duration estimated;
   final bool isNew;
 
-  /// Yesterday's Learn cards that still need their second review.
+  /// Cards that always join the sitting: yesterday's Learn follow-ups, and
+  /// kanji returning after a rest as new cards.
   ///
-  /// They join today's new kanji in always being selected, even when that
-  /// pushes the sitting past the time budget. After the second review
-  /// [mustInclude] is false and they fill leftover time by priority.
+  /// They are selected even when that pushes the sitting past the time
+  /// budget or the new-kanji cap. After the second review, follow-ups
+  /// drop this flag and fill leftover time by priority.
   final bool mustInclude;
 
   /// Seconds reserved in the sitting. A new kanji is introduced and then
@@ -96,14 +97,16 @@ class SessionPlanner {
     if (capped.isEmpty) return PlannedSession.empty;
 
     final news = capped.where((candidate) => candidate.isNew).toList();
-    final followUps = capped
-        .where((candidate) => !candidate.isNew && candidate.mustInclude)
-        .toList()
-      ..sort(_byPriority);
-    final reviews = capped
-        .where((candidate) => !candidate.isNew && !candidate.mustInclude)
-        .toList()
-      ..sort(_byPriority);
+    final followUps =
+        capped
+            .where((candidate) => !candidate.isNew && candidate.mustInclude)
+            .toList()
+          ..sort(_byPriority);
+    final reviews =
+        capped
+            .where((candidate) => !candidate.isNew && !candidate.mustInclude)
+            .toList()
+          ..sort(_byPriority);
     final upper = _upperSeconds(budget);
     final chosen = <SessionCandidate>[];
     var used = 0;
@@ -156,11 +159,18 @@ class SessionPlanner {
   ) {
     final limit = maxNewCards < 0 ? 0 : maxNewCards;
     final news = candidates.where((candidate) => candidate.isNew).toList()
-      ..sort((a, b) => compareNewCards(a.card, b.card));
-    final allowed = news
-        .take(limit)
-        .map((candidate) => candidate.card.id)
-        .toSet();
+      ..sort((a, b) {
+        if (a.mustInclude != b.mustInclude) {
+          return a.mustInclude ? -1 : 1;
+        }
+        return compareNewCards(a.card, b.card);
+      });
+    final returning = news.where((candidate) => candidate.mustInclude);
+    final regular = news.where((candidate) => !candidate.mustInclude);
+    final allowed = {
+      for (final candidate in returning) candidate.card.id,
+      for (final candidate in regular.take(limit)) candidate.card.id,
+    };
     return candidates
         .where(
           (candidate) =>

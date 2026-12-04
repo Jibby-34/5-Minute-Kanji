@@ -17,6 +17,7 @@ class AppColors {
   static const Color indigoWash = Color(0xFFE4E4EE);
   static const Color learningWash = Color(0xFFD8DCE8);
   static const Color masteredWash = Color(0xFFD6E0D4);
+  static const Color trickyWash = Color(0xFFE8DCB0);
 
   /// Quiet result tones. Sage for a review that landed, warm brown for one to revisit.
   static const Color sage = Color(0xFF4F624C);
@@ -32,6 +33,7 @@ class AppColors {
   static const Color darkIndigoWash = Color(0xFF2B3047);
   static const Color darkLearningWash = Color(0xFF2A3148);
   static const Color darkMasteredWash = Color(0xFF2A332C);
+  static const Color darkTrickyWash = Color(0xFF3A3420);
   static const Color darkSage = Color(0xFFC3D2BE);
   static const Color darkWarmBrown = Color(0xFFD7C2A8);
   static const Color darkWarmBrownWash = Color(0xFF3C332C);

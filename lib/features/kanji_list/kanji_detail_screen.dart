@@ -13,10 +13,12 @@ import '../../repositories/stroke_data_repository.dart';
 import '../../services/card_time_estimator.dart';
 import '../../services/kanji_status_resolver.dart';
 import '../../services/mark_as_known.dart';
+import '../../services/srs_engine.dart';
 import '../../widgets/bottom_action_inset.dart';
 import '../../widgets/common_words_section.dart';
 import '../../widgets/disambiguation_hint.dart';
 import '../../widgets/first_review_indicator.dart';
+import '../../widgets/tricky_kanji_indicator.dart';
 import '../../widgets/mnemonic_text.dart';
 import '../../widgets/primary_button.dart';
 import '../stroke_order/kanji_stroke_animation.dart';
@@ -51,6 +53,8 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
   var _strokeLookupStarted = false;
   ReviewDurationModel _durations = ReviewDurationModel.empty;
   var _durationLookupStarted = false;
+  var _trickyLookupStarted = false;
+  int _trickyDaysRemaining = 0;
 
   @override
   void initState() {
@@ -66,6 +70,7 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
     _strokeLookupStarted = true;
     _loadStrokeCount();
     _loadDurations();
+    _loadTrickyDays();
   }
 
   @override
@@ -111,6 +116,27 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
     final model = await repo.getReviewDurationModel();
     if (!mounted) return;
     setState(() => _durations = model);
+  }
+
+  Future<void> _loadTrickyDays() async {
+    if (_trickyLookupStarted) return;
+    _trickyLookupStarted = true;
+    final schedule = _schedule;
+    if (schedule == null || !schedule.isTricky) return;
+    ProgressRepository? repo;
+    try {
+      repo = Provider.of<ProgressRepository>(context, listen: false);
+    } on ProviderNotFoundException {
+      repo = null;
+    }
+    final streak = repo == null ? null : await repo.getStreak();
+    if (!mounted) return;
+    setState(() {
+      _trickyDaysRemaining = const SrsEngine().studyDaysRemaining(
+        schedule,
+        streak?.studyDays ?? 0,
+      );
+    });
   }
 
   Future<void> _markAsKnown() async {
@@ -388,6 +414,14 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
                       top: 4,
                       left: _noteLeft(constraints.maxWidth, kanjiSide),
                       child: const FirstReviewIndicator(),
+                    )
+                  else if (_schedule?.isTricky ?? false)
+                    Positioned(
+                      top: 4,
+                      left: _noteLeft(constraints.maxWidth, kanjiSide),
+                      child: TrickyKanjiIndicator(
+                        daysRemaining: _trickyDaysRemaining,
+                      ),
                     ),
                 ],
               ),
@@ -676,6 +710,8 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
         dark ? const Color(0xFF9DC7AE) : const Color(0xFF2F6B4F),
       KanjiProgressStatus.mastered =>
         dark ? const Color(0xFFC9D9CC) : const Color(0xFF2C4A38),
+      KanjiProgressStatus.tricky =>
+        dark ? const Color(0xFFE0C56A) : const Color(0xFF8A6A16),
     };
   }
 

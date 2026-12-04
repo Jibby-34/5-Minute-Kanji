@@ -17,6 +17,7 @@ import 'curriculum_priority_service.dart';
 import 'due_card_selector.dart';
 import 'reinforcement_day.dart';
 import 'session_planner.dart';
+import 'srs_engine.dart';
 
 /// One reading of what is left in the current study day.
 ///
@@ -120,6 +121,7 @@ class DailyWorkloadService {
     this.timeEstimator = const CardTimeEstimator(),
     this.planner = const SessionPlanner(),
     this.dayPolicy = const ReinforcementDayPolicy(),
+    this.srsEngine = const SrsEngine(),
     this.curriculumAccess,
     this.analytics,
   });
@@ -130,6 +132,7 @@ class DailyWorkloadService {
   final CardPriorityScorer scorer;
   final CardTimeEstimator timeEstimator;
   final SessionPlanner planner;
+  final SrsEngine srsEngine;
 
   /// Recall thresholds for a Reinforcement Day. The estimator is [scorer]'s.
   final ReinforcementDayPolicy dayPolicy;
@@ -160,7 +163,7 @@ class DailyWorkloadService {
 
   Future<DailyWorkload> read({required DateTime now}) async {
     final cards = await kanjiRepository.getAll();
-    final schedules = await progressRepository.getSchedules();
+    final schedules = await _liveSchedules(now);
     final settings = await progressRepository.getSettings();
     final dayBoundary = settings.startOfDay;
     final daily = (await progressRepository.getDailyNewKanji()).forDay(
@@ -299,7 +302,7 @@ class DailyWorkloadService {
   /// change; the session drops those itself.
   Future<List<KanjiCard>> eligibleByPriority({required DateTime now}) async {
     final cards = await kanjiRepository.getAll();
-    final schedules = await progressRepository.getSchedules();
+    final schedules = await _liveSchedules(now);
     final settings = await progressRepository.getSettings();
     final dayBoundary = settings.startOfDay;
     final daily = (await progressRepository.getDailyNewKanji()).forDay(
@@ -359,6 +362,7 @@ class DailyWorkloadService {
     return [
       for (final card in ranked)
         if (!planned.contains(card.id) &&
+            !selector.isPaused(schedules[card.id]) &&
             !selector.isNew(schedules[card.id]) &&
             schedules[card.id]?.state != CardLearningState.learning)
           card,
@@ -472,6 +476,7 @@ class DailyWorkloadService {
     final existing = <KanjiCard>[];
     for (final card in cards) {
       final schedule = schedules[card.id];
+      if (selector.isPaused(schedule)) continue;
       if (selector.isNew(schedule)) {
         news.add(card);
       } else if (selector.isAvailableToday(
@@ -484,10 +489,19 @@ class DailyWorkloadService {
     }
     news.sort(compareNewCards);
 
+    final returning = [
+      for (final card in news)
+        if (schedules[card.id]?.returningFromTricky ?? false) card,
+    ];
+    final regular = [
+      for (final card in news)
+        if (!(schedules[card.id]?.returningFromTricky ?? false)) card,
+    ];
     final result = <SessionCandidate>[];
-    final newTake = maxNewCards <= 0
-        ? const <KanjiCard>[]
-        : news.take(maxNewCards);
+    final newTake = [
+      ...returning,
+      if (maxNewCards > 0) ...regular.take(maxNewCards),
+    ];
     for (final card in newTake) {
       result.add(
         _candidate(
@@ -523,7 +537,9 @@ class DailyWorkloadService {
     return SessionCandidate(
       card: card,
       isNew: isNew,
-      mustInclude: !isNew && (schedule?.isYoungLearnFollowUp ?? false),
+      mustInclude: isNew
+          ? (schedule?.returningFromTricky ?? false)
+          : (schedule?.isYoungLearnFollowUp ?? false),
       priority: scorer.score(
         schedule: schedule,
         now: now,
@@ -624,6 +640,24 @@ class DailyWorkloadService {
       seconds += byId[card.id]?.reservedSeconds ?? 0;
     }
     return Duration(seconds: seconds);
+  }
+
+  Future<Map<String, CardSchedule>> _liveSchedules(DateTime now) async {
+    final schedules = Map<String, CardSchedule>.from(
+      await progressRepository.getSchedules(),
+    );
+    final streak = await progressRepository.getStreak();
+    final revived = srsEngine.reviveDueTricky(
+      schedules: schedules.values,
+      studyDays: streak.studyDays,
+      now: now,
+    );
+    if (revived.isEmpty) return schedules;
+    await progressRepository.saveSchedules(revived);
+    for (final schedule in revived) {
+      schedules[schedule.cardId] = schedule;
+    }
+    return schedules;
   }
 
   DateTime? _nextReviewAt({

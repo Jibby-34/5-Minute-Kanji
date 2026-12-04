@@ -23,13 +23,16 @@ class DueCardSelector {
     return schedule == null || schedule.state == CardLearningState.newCard;
   }
 
+  bool isPaused(CardSchedule? schedule) => schedule?.isTricky ?? false;
+
   /// Encountered cards that belong to today's study window.
   bool isEncounteredDue(
     CardSchedule? schedule,
     DateTime now, {
     StartOfDay startOfDay = StartOfDay.defaults,
   }) {
-    return !isNew(schedule) &&
+    return !isPaused(schedule) &&
+        !isNew(schedule) &&
         isAvailableToday(schedule!, now, startOfDay: startOfDay);
   }
 
@@ -38,6 +41,7 @@ class DueCardSelector {
     DateTime now, {
     StartOfDay startOfDay = StartOfDay.defaults,
   }) {
+    if (isPaused(schedule)) return false;
     return isNew(schedule) ||
         isAvailableToday(schedule!, now, startOfDay: startOfDay);
   }
@@ -70,6 +74,7 @@ class DueCardSelector {
 
     for (final card in cards) {
       final schedule = schedules[card.id];
+      if (isPaused(schedule)) continue;
       if (isNew(schedule)) {
         news.add(card);
       } else if (isAvailableToday(schedule!, now, startOfDay: startOfDay)) {
@@ -158,6 +163,7 @@ class DueCardSelector {
     for (final card in cards) {
       final schedule = schedules[card.id];
       if (schedule == null ||
+          isPaused(schedule) ||
           isNew(schedule) ||
           isAvailableToday(schedule, now, startOfDay: startOfDay)) {
         continue;
