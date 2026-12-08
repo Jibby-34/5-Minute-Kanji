@@ -79,6 +79,9 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: KanjiDetailScreen(
+            key: ValueKey(
+              '${kanji.id}-${status.name}-${schedule?.dueAt}-${schedule?.reviewCount}',
+            ),
             card: kanji,
             status: status,
             schedule: schedule,
@@ -345,5 +348,51 @@ void main() {
     expect(find.text(longMeaning), findsOneWidget);
     expect(tester.getSize(find.text(longMeaning)).height, greaterThan(36));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('detail shows when the next review is due', (tester) async {
+    usePhoneViewport(tester);
+
+    await pumpDetail(tester, kanji: card);
+    expect(find.text('Next review'), findsOneWidget);
+    expect(find.text('—'), findsNWidgets(2));
+
+    await pumpDetail(
+      tester,
+      kanji: card,
+      status: KanjiProgressStatus.learning,
+      schedule: CardSchedule(
+        cardId: card.id,
+        state: CardLearningState.learning,
+        reviewCount: 1,
+        correctCount: 0,
+        incorrectCount: 1,
+        dueAt: DateTime(2020, 1, 1),
+        interval: const Duration(minutes: 1),
+        ease: 2.5,
+        lastReviewedAt: DateTime(2020, 1, 1),
+      ),
+    );
+    expect(find.text('Next review'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
+
+    await pumpDetail(
+      tester,
+      kanji: card,
+      status: KanjiProgressStatus.learning,
+      schedule: CardSchedule(
+        cardId: card.id,
+        state: CardLearningState.review,
+        reviewCount: 2,
+        correctCount: 2,
+        incorrectCount: 0,
+        dueAt: DateTime(2027, 3, 15, 12),
+        interval: const Duration(days: 20),
+        ease: 2.5,
+        lastReviewedAt: DateTime(2026, 12, 1),
+      ),
+    );
+    expect(find.text('3/15'), findsOneWidget);
+    expect(find.text('12/1'), findsOneWidget);
   });
 }

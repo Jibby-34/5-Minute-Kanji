@@ -6,7 +6,9 @@ import '../../core/models/card_schedule.dart';
 import '../../core/models/kanji_card.dart';
 import '../../core/models/kanji_status.dart';
 import '../../core/models/review_duration.dart';
+import '../../core/models/start_of_day.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/time_format.dart';
 import '../../core/theme/app_typography.dart';
 import '../../repositories/progress_repository.dart';
 import '../../repositories/stroke_data_repository.dart';
@@ -54,6 +56,8 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
   var _strokeLookupStarted = false;
   ReviewDurationModel _durations = ReviewDurationModel.empty;
   var _durationLookupStarted = false;
+  var _startOfDayLookupStarted = false;
+  StartOfDay _startOfDay = StartOfDay.defaults;
   var _trickyLookupStarted = false;
   int _trickyDaysRemaining = 0;
 
@@ -71,6 +75,7 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
     _strokeLookupStarted = true;
     _loadStrokeCount();
     _loadDurations();
+    _loadStartOfDay();
     _loadTrickyDays();
   }
 
@@ -117,6 +122,21 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
     final model = await repo.getReviewDurationModel();
     if (!mounted) return;
     setState(() => _durations = model);
+  }
+
+  Future<void> _loadStartOfDay() async {
+    if (_startOfDayLookupStarted) return;
+    _startOfDayLookupStarted = true;
+    ProgressRepository? repo;
+    try {
+      repo = Provider.of<ProgressRepository>(context, listen: false);
+    } on ProviderNotFoundException {
+      repo = null;
+    }
+    if (repo == null) return;
+    final settings = await repo.getSettings();
+    if (!mounted || settings.startOfDay == _startOfDay) return;
+    setState(() => _startOfDay = settings.startOfDay);
   }
 
   Future<void> _loadTrickyDays() async {
@@ -357,6 +377,12 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
                             theme,
                             'Last reviewed',
                             _formatLastReviewed(_schedule?.lastReviewedAt),
+                          ),
+                          _statDivider(theme),
+                          _statRow(
+                            theme,
+                            'Next review',
+                            _formatNextReview(_schedule),
                           ),
                           if (kDebugMode) ...[
                             _statDivider(theme),
@@ -739,6 +765,20 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
   String _formatLastReviewed(DateTime? at) {
     if (at == null) return '—';
     return '${at.month}/${at.day}';
+  }
+
+  /// When this kanji is next due. New cards have no review scheduled yet.
+  String _formatNextReview(CardSchedule? schedule) {
+    if (schedule == null || schedule.state == CardLearningState.newCard) {
+      return '—';
+    }
+    final label = formatNextReview(
+      schedule.dueAt,
+      DateTime.now(),
+      startOfDay: _startOfDay,
+    );
+    if (label.isEmpty) return '—';
+    return '${label[0].toUpperCase()}${label.substring(1)}';
   }
 
   String _formatEstimate() {
