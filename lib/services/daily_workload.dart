@@ -18,6 +18,7 @@ import 'due_card_selector.dart';
 import 'reinforcement_day.dart';
 import 'session_planner.dart';
 import 'srs_engine.dart';
+import 'tricky_returns.dart';
 
 /// One reading of what is left in the current study day.
 ///
@@ -666,21 +667,13 @@ class DailyWorkloadService {
   }
 
   Future<Map<String, CardSchedule>> _liveSchedules(DateTime now) async {
-    final schedules = Map<String, CardSchedule>.from(
-      await progressRepository.getSchedules(),
-    );
-    final streak = await progressRepository.getStreak();
-    final revived = srsEngine.reviveDueTricky(
-      schedules: schedules.values,
-      studyDays: streak.studyDays,
+    final settings = await progressRepository.getSettings();
+    return applyTrickyReturns(
+      engine: srsEngine,
+      progress: progressRepository,
       now: now,
+      startOfDay: settings.startOfDay,
     );
-    if (revived.isEmpty) return schedules;
-    await progressRepository.saveSchedules(revived);
-    for (final schedule in revived) {
-      schedules[schedule.cardId] = schedule;
-    }
-    return schedules;
   }
 
   DateTime? _nextReviewAt({

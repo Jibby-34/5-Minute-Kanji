@@ -14,6 +14,7 @@ import '../../services/card_time_estimator.dart';
 import '../../services/kanji_status_resolver.dart';
 import '../../services/mark_as_known.dart';
 import '../../services/srs_engine.dart';
+import '../../services/tricky_returns.dart';
 import '../../widgets/bottom_action_inset.dart';
 import '../../widgets/common_words_section.dart';
 import '../../widgets/disambiguation_hint.dart';
@@ -129,14 +130,17 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
     } on ProviderNotFoundException {
       repo = null;
     }
-    final streak = repo == null ? null : await repo.getStreak();
+    if (repo == null) return;
+    final settings = await repo.getSettings();
+    final days = await trickyDaysRemaining(
+      engine: const SrsEngine(),
+      progress: repo,
+      schedule: schedule,
+      now: DateTime.now(),
+      startOfDay: settings.startOfDay,
+    );
     if (!mounted) return;
-    setState(() {
-      _trickyDaysRemaining = const SrsEngine().studyDaysRemaining(
-        schedule,
-        streak?.studyDays ?? 0,
-      );
-    });
+    setState(() => _trickyDaysRemaining = days);
   }
 
   Future<void> _markAsKnown() async {

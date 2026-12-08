@@ -77,18 +77,81 @@ class SrsEngine implements SrsScheduler {
     };
   }
 
-  /// Cards that have rested long enough, reset as new for Learn.
+  /// The one tricky card, if any, that comes back now.
+  ///
+  /// Several cards can finish their rest together. Only the one that has
+  /// been waiting longest returns. The next waits until a later day, and
+  /// none return when [alreadyReturnedToday] is set.
   List<CardSchedule> reviveDueTricky({
     required Iterable<CardSchedule> schedules,
     required int studyDays,
     required DateTime now,
+    bool alreadyReturnedToday = false,
   }) {
-    final revived = <CardSchedule>[];
+    if (alreadyReturnedToday) return const [];
+    final nextId =
+        _returnOffsets(
+              schedules: schedules,
+              studyDays: studyDays,
+              alreadyReturnedToday: false,
+            ).entries
+            .where((entry) => entry.value == 0)
+            .map((entry) => entry.key)
+            .firstOrNull;
+    if (nextId == null) return const [];
+    CardSchedule? current;
     for (final schedule in schedules) {
-      final next = reviveIfReady(schedule, studyDays: studyDays, now: now);
-      if (next != null) revived.add(next);
+      if (schedule.cardId == nextId) {
+        current = schedule;
+        break;
+      }
     }
-    return revived;
+    final next = current == null
+        ? null
+        : reviveIfReady(current, studyDays: studyDays, now: now);
+    if (next == null) return const [];
+    return [next];
+  }
+
+  /// Days until [current] comes back, including the one-per-day line.
+  int daysUntilTrickyReturn(
+    CardSchedule current, {
+    required Iterable<CardSchedule> schedules,
+    required int studyDays,
+    bool alreadyReturnedToday = false,
+  }) {
+    if (!current.isTricky) return 0;
+    return _returnOffsets(
+          schedules: schedules,
+          studyDays: studyDays,
+          alreadyReturnedToday: alreadyReturnedToday,
+        )[current.cardId] ??
+        studyDaysRemaining(current, studyDays);
+  }
+
+  /// Waiting tricky cards in the order they come back.
+  Map<String, int> _returnOffsets({
+    required Iterable<CardSchedule> schedules,
+    required int studyDays,
+    required bool alreadyReturnedToday,
+  }) {
+    final waiting = schedules.where((schedule) => schedule.isTricky).toList()
+      ..sort((a, b) {
+        final byStamp = (a.trickyAtStudyDay ?? 0).compareTo(
+          b.trickyAtStudyDay ?? 0,
+        );
+        if (byStamp != 0) return byStamp;
+        return a.cardId.compareTo(b.cardId);
+      });
+    final offsets = <String, int>{};
+    var cursor = alreadyReturnedToday ? 1 : 0;
+    for (final card in waiting) {
+      final rest = studyDaysRemaining(card, studyDays);
+      final offset = rest > cursor ? rest : cursor;
+      offsets[card.cardId] = offset;
+      cursor = offset + 1;
+    }
+    return offsets;
   }
 
   CardSchedule? reviveIfReady(

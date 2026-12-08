@@ -18,6 +18,7 @@ class StreakService {
         current: current.current == 0 ? 1 : current.current,
         lastStudyDate: today,
         studyDays: current.studyDays == 0 ? 1 : current.studyDays,
+        lastTrickyReturnDate: current.lastTrickyReturnDate,
       );
     }
 
@@ -25,6 +26,7 @@ class StreakService {
       current: current.current + 1,
       lastStudyDate: today,
       studyDays: current.studyDays + 1,
+      lastTrickyReturnDate: current.lastTrickyReturnDate,
     );
   }
 }

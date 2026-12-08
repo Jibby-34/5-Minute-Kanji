@@ -78,6 +78,7 @@ class StreakInfo {
     required this.current,
     this.lastStudyDate,
     this.studyDays = 0,
+    this.lastTrickyReturnDate,
   });
 
   static const empty = StreakInfo(current: 0);
@@ -89,11 +90,28 @@ class StreakInfo {
   /// once a sitting has been counted. Not a consecutive streak.
   final int studyDays;
 
+  /// Study date when a tricky kanji last came back as a new card.
+  ///
+  /// At most one returns on a study date. The rest wait for later days.
+  final DateTime? lastTrickyReturnDate;
+
+  StreakInfo copyWith({DateTime? lastTrickyReturnDate}) {
+    return StreakInfo(
+      current: current,
+      lastStudyDate: lastStudyDate,
+      studyDays: studyDays,
+      lastTrickyReturnDate: lastTrickyReturnDate ?? this.lastTrickyReturnDate,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'current': current,
       'lastStudyDate': lastStudyDate == null ? null : _dateOnly(lastStudyDate!),
       'studyDays': studyDays,
+      'lastTrickyReturnDate': lastTrickyReturnDate == null
+          ? null
+          : _dateOnly(lastTrickyReturnDate!),
     };
   }
 
@@ -102,6 +120,7 @@ class StreakInfo {
     try {
       final rawDate = json['lastStudyDate'] as String?;
       final lastStudyDate = rawDate == null ? null : DateTime.parse(rawDate);
+      final rawReturn = json['lastTrickyReturnDate'] as String?;
       final current = (json['current'] as num?)?.toInt() ?? 0;
       return StreakInfo(
         current: current,
@@ -109,6 +128,9 @@ class StreakInfo {
         studyDays:
             (json['studyDays'] as num?)?.toInt() ??
             (lastStudyDate == null ? 0 : current),
+        lastTrickyReturnDate: rawReturn == null
+            ? null
+            : DateTime.parse(rawReturn),
       );
     } catch (_) {
       return empty;

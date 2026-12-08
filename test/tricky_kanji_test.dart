@@ -228,6 +228,57 @@ void main() {
     expect(workload.sessionCards.map((card) => card.id), contains('a'));
   });
 
+  test('only one tricky kanji comes back on a day', () async {
+    CardSchedule waiting(String id) {
+      return reviewed(id, incorrect: 4).copyWith(trickyAtStudyDay: 10);
+    }
+
+    final cards = [testCard('a'), testCard('b'), testCard('c')];
+    final progress = MemoryProgressRepository(
+      settings: const AppSettings(newKanjiPerDay: 0),
+      schedules: {'a': waiting('a'), 'b': waiting('b'), 'c': waiting('c')},
+    )..streak = const StreakInfo(current: 17, studyDays: 17);
+    final workload = DailyWorkloadService(
+      kanjiRepository: FakeKanjiRepository(cards),
+      progressRepository: progress,
+    );
+
+    final today = await workload.read(now: now);
+    expect(progress.schedules['a']!.returningFromTricky, isTrue);
+    expect(progress.schedules['b']!.isTricky, isTrue);
+    expect(progress.schedules['c']!.isTricky, isTrue);
+    expect(today.sessionCards.map((card) => card.id), contains('a'));
+    expect(today.sessionCards.map((card) => card.id), isNot(contains('b')));
+    expect(
+      engine.daysUntilTrickyReturn(
+        progress.schedules['b']!,
+        schedules: progress.schedules.values,
+        studyDays: 17,
+        alreadyReturnedToday: true,
+      ),
+      1,
+    );
+    expect(
+      engine.daysUntilTrickyReturn(
+        progress.schedules['c']!,
+        schedules: progress.schedules.values,
+        studyDays: 17,
+        alreadyReturnedToday: true,
+      ),
+      2,
+    );
+
+    await workload.read(now: now.add(const Duration(hours: 4)));
+    expect(progress.schedules['b']!.isTricky, isTrue);
+    expect(progress.schedules['c']!.isTricky, isTrue);
+
+    final tomorrow = await workload.read(now: now.add(const Duration(days: 1)));
+    expect(progress.schedules['b']!.returningFromTricky, isTrue);
+    expect(progress.schedules['c']!.isTricky, isTrue);
+    expect(tomorrow.sessionCards.map((card) => card.id), contains('b'));
+    expect(tomorrow.sessionCards.map((card) => card.id), isNot(contains('c')));
+  });
+
   test('the fourth miss leaves the sitting', () async {
     final progress = MemoryProgressRepository(
       schedules: {'a': reviewed('a', incorrect: 3), 'b': reviewed('b')},

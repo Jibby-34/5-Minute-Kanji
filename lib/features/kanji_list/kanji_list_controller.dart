@@ -11,6 +11,7 @@ import '../../services/kanji_status_resolver.dart';
 import '../../services/mark_as_known.dart';
 import '../../services/srs_engine.dart';
 import '../../services/srs_scheduler.dart';
+import '../../services/tricky_returns.dart';
 
 class KanjiListItem {
   const KanjiListItem({
@@ -314,24 +315,16 @@ class KanjiListController extends ChangeNotifier {
 
     try {
       final cards = await kanjiRepository.getAll();
-      final schedules = Map<String, CardSchedule>.from(
-        await progressRepository.getSchedules(),
-      );
+      final stored = await progressRepository.getSchedules();
       final engine = srsEngine;
-      if (engine is SrsEngine) {
-        final streak = await progressRepository.getStreak();
-        final revived = engine.reviveDueTricky(
-          schedules: schedules.values,
-          studyDays: streak.studyDays,
-          now: DateTime.now(),
-        );
-        if (revived.isNotEmpty) {
-          await progressRepository.saveSchedules(revived);
-          for (final schedule in revived) {
-            schedules[schedule.cardId] = schedule;
-          }
-        }
-      }
+      final schedules = engine is SrsEngine
+          ? await applyTrickyReturns(
+              engine: engine,
+              progress: progressRepository,
+              now: DateTime.now(),
+              startOfDay: (await progressRepository.getSettings()).startOfDay,
+            )
+          : Map<String, CardSchedule>.from(stored);
       items = [
         for (final card in cards)
           KanjiListItem(
