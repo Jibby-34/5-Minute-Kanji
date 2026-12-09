@@ -21,10 +21,14 @@ import 'placement_controller.dart';
 /// it, not merely recognize it. Nothing is drawn. A tap moves straight to
 /// the next kanji, and nothing marks the answer right or wrong.
 class PlacementScreen extends StatelessWidget {
-  const PlacementScreen({super.key, required this.onFinished});
+  const PlacementScreen({super.key, required this.onFinished, this.onImported});
 
   /// Called when the user leaves the results screen.
   final VoidCallback onFinished;
+
+  /// Confirmed import. Onboarding uses this to open the first lesson.
+  /// A settings retake leaves it null and [onFinished] pops the test.
+  final Future<void> Function()? onImported;
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +37,16 @@ class PlacementScreen extends StatelessWidget {
         service: context.read<PlacementService>(),
         analytics: readAnalytics(context),
       )..load(),
-      child: _PlacementView(onFinished: onFinished),
+      child: _PlacementView(onFinished: onFinished, onImported: onImported),
     );
   }
 }
 
 class _PlacementView extends StatelessWidget {
-  const _PlacementView({required this.onFinished});
+  const _PlacementView({required this.onFinished, required this.onImported});
 
   final VoidCallback onFinished;
+  final Future<void> Function()? onImported;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +58,8 @@ class _PlacementView extends StatelessWidget {
       ),
       PlacementPhase.selfAssessment => _SelfAssessment(
         onContinue: controller.choose,
-        onImported: onFinished,
+        onFinished: onFinished,
+        onImported: onImported,
       ),
       PlacementPhase.intro => _PlacementIntro(controller: controller),
       PlacementPhase.asking => _PlacementQuestion(controller: controller),
@@ -98,12 +104,15 @@ const _assessmentOptions = [
 
 /// Asks where to start looking. The choice is a guess, not a level.
 class _SelfAssessment extends StatefulWidget {
-  const _SelfAssessment({required this.onContinue, required this.onImported});
+  const _SelfAssessment({
+    required this.onContinue,
+    required this.onFinished,
+    required this.onImported,
+  });
 
   final Future<void> Function(PlacementSelfAssessment assessment) onContinue;
-
-  /// Called after a confirmed import so onboarding can leave this step.
-  final VoidCallback onImported;
+  final VoidCallback onFinished;
+  final Future<void> Function()? onImported;
 
   @override
   State<_SelfAssessment> createState() => _SelfAssessmentState();
@@ -113,6 +122,7 @@ class _SelfAssessmentState extends State<_SelfAssessment> {
   PlacementSelfAssessment? _selected;
   bool _saving = false;
   bool _openingImport = false;
+  bool _leaving = false;
 
   Future<void> _submit() async {
     final selected = _selected;
@@ -130,7 +140,13 @@ class _SelfAssessmentState extends State<_SelfAssessment> {
     ).push<bool>(MaterialPageRoute<bool>(builder: (_) => const ImportScreen()));
     if (!mounted) return;
     if (imported == true) {
-      widget.onImported();
+      setState(() => _leaving = true);
+      final next = widget.onImported;
+      if (next != null) {
+        await next();
+      } else {
+        widget.onFinished();
+      }
       return;
     }
     setState(() => _openingImport = false);
@@ -138,6 +154,11 @@ class _SelfAssessmentState extends State<_SelfAssessment> {
 
   @override
   Widget build(BuildContext context) {
+    if (_leaving) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
     final theme = Theme.of(context);
     return OnboardingScaffold(
       step: 2,

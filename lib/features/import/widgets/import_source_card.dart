@@ -1,82 +1,63 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import 'import_page.dart';
 
-/// One import source on the import screen.
-///
-/// [onTap] is null when the source is not available yet, so the card can
-/// stay in the list without acting as a button.
+/// One import source. Tapping it chooses that source.
 class ImportSourceCard extends StatelessWidget {
   const ImportSourceCard({
     super.key,
     required this.title,
-    required this.status,
-    required this.instructions,
-    required this.available,
+    required this.subtitle,
     this.onTap,
   });
 
   final String title;
-  final String status;
-  final String instructions;
-  final bool available;
+  final String subtitle;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final enabled = available && onTap != null;
+    final enabled = onTap != null;
+    final body = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.mutedText,
+      fontSize: 15,
+      height: 1.4,
+    );
 
     return Semantics(
       button: enabled,
       enabled: enabled,
-      label: '$title, $status',
+      label: '$title. $subtitle',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: enabled ? onTap : null,
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             decoration: BoxDecoration(
+              color: importCardFill(theme),
               borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-              border: Border.all(color: theme.hairline, width: 1.2),
+              border: Border.all(color: theme.hairline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      status,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: enabled
-                            ? theme.colorScheme.primary
-                            : theme.mutedText,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
                 Text(
-                  instructions,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.mutedText,
-                    fontSize: 15,
-                    height: 1.4,
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
                   ),
+                ),
+                const SizedBox(height: 4),
+                Text.rich(
+                  TextSpan(children: _subtitleSpans(subtitle, body)),
+                  style: body,
                 ),
               ],
             ),
@@ -85,4 +66,25 @@ class ImportSourceCard extends StatelessWidget {
       ),
     );
   }
+}
+
+List<InlineSpan> _subtitleSpans(String text, TextStyle? style) {
+  final emphasis = style?.copyWith(
+    color: style.color,
+    fontWeight: FontWeight.w700,
+  );
+  final pattern = RegExp(r'\.apkg|\.colpkg');
+  final spans = <InlineSpan>[];
+  var start = 0;
+  for (final match in pattern.allMatches(text)) {
+    if (match.start > start) {
+      spans.add(TextSpan(text: text.substring(start, match.start)));
+    }
+    spans.add(TextSpan(text: match.group(0), style: emphasis));
+    start = match.end;
+  }
+  if (start < text.length) {
+    spans.add(TextSpan(text: text.substring(start)));
+  }
+  return spans;
 }

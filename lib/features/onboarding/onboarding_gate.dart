@@ -91,6 +91,25 @@ class _OnboardingGateState extends State<OnboardingGate> {
     _apply(await _advance(OnboardingStage.placementCompleted));
   }
 
+  /// A confirmed import has already stored schedules. Save the recommended
+  /// daily goal so today's lesson can be planned, then open that lesson.
+  /// The goal can be changed later in Settings.
+  Future<void> _enterFirstLessonAfterImport() async {
+    try {
+      await context.read<OnboardingService>().selectDailyGoal(
+        DailyGoal.recommended,
+      );
+      if (!mounted) return;
+      await context.read<HomeController>().load(showLoading: false);
+    } catch (_) {
+      if (!mounted) return;
+      _apply(await _advance(OnboardingStage.placementCompleted));
+      return;
+    }
+    if (!mounted) return;
+    _apply(OnboardingStage.dailyGoalSelected);
+  }
+
   Future<void> _selectGoal(DailyGoal goal) async {
     await context.read<OnboardingService>().selectDailyGoal(goal);
     if (!mounted) return;
@@ -249,6 +268,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
       OnboardingStage.notStarted => WelcomeScreen(onGetStarted: _getStarted),
       OnboardingStage.placementInProgress => PlacementScreen(
         onFinished: _finishPlacement,
+        onImported: _enterFirstLessonAfterImport,
       ),
       OnboardingStage.placementCompleted => DailyGoalScreen(
         onSelected: _selectGoal,

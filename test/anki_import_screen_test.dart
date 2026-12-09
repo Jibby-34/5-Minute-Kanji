@@ -11,7 +11,8 @@ import 'package:fiveminutekanji/features/import/importers/anki/anki_importer.dar
 import 'package:fiveminutekanji/features/import/models/import_deck.dart';
 import 'package:fiveminutekanji/features/import/models/import_result.dart';
 import 'package:fiveminutekanji/features/import/importers/wanikani/wanikani_importer.dart';
-import 'package:fiveminutekanji/features/import/screens/package_import_screen.dart';
+import 'package:fiveminutekanji/features/import/screens/import_details_step.dart';
+import 'package:fiveminutekanji/features/import/screens/import_screen.dart';
 import 'package:fiveminutekanji/features/import/services/import_package_reader.dart';
 import 'package:fiveminutekanji/features/import/services/import_service.dart';
 import 'package:fiveminutekanji/features/onboarding/daily_goal_screen.dart';
@@ -136,38 +137,52 @@ void main() {
       ),
     );
     await openAnki(tester);
-    expect(find.text(PackageImportScreen.deckExplanation), findsOneWidget);
-    await tester.tap(find.text('Choose file'));
-    await finishPackageRead(tester);
-
-    expect(find.text(PackageImportScreen.deckQuestion), findsOneWidget);
-    expect(find.textContaining('Kanji writing practice'), findsOneWidget);
-    final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue'),
-    );
-    expect(button.onPressed, isNull);
-
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await tester.tap(find.text('Continue'));
-    await finishPackageRead(tester);
-
-    expect(find.text('kanji.apkg'), findsOneWidget);
-    expect(find.text('日'), findsOneWidget);
-    expect(find.textContaining('Review · 21 days'), findsOneWidget);
     expect(
-      find.textContaining('not vocabulary or sentence study'),
-      findsOneWidget,
+      find.textContaining('Only individual kanji progress is imported'),
+      findsNothing,
     );
-    expect(find.widgetWithText(FilledButton, 'Import 1 Kanji'), findsOneWidget);
+    expect(find.text('Export from Anki'), findsOneWidget);
+    final blocked = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Review import'),
+    );
+    expect(blocked.onPressed, isNull);
 
-    await tester.tap(find.text('Import 1 Kanji'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Browse files'));
+    await finishPackageRead(tester);
+
+    expect(find.textContaining('kanji.apkg'), findsWidgets);
+    expect(find.text('What kind of deck are you importing?'), findsNothing);
+    final ready = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Review import'),
+    );
+    expect(ready.onPressed, isNotNull);
+
+    await tester.tap(find.text('Review import'));
+    await finishPackageRead(tester);
+
+    expect(find.textContaining('kanji.apkg'), findsWidgets);
+    expect(find.text('Cards scanned'), findsOneWidget);
+    expect(find.text('Kanji found'), findsOneWidget);
+    expect(find.text('Vocabulary / sentence skipped'), findsNothing);
+    expect(find.text('1 kanji'), findsOneWidget);
+    expect(find.text('Imported 1 kanji.'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('日'),
+      300,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(find.text('日'), findsOneWidget);
+    expect(find.text('sun'), findsOneWidget);
+    expect(find.textContaining('Review · 21d interval'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Import'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Import'));
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.text('How long each day?'), findsOneWidget);
+    expect(find.text('First lesson'), findsOneWidget);
+    expect(find.text('Imported 1 kanji.'), findsNothing);
+    expect(find.text('How long each day?'), findsNothing);
     expect((await progress.getPlacement()).completed, isTrue);
     expect((await progress.getSchedule('sun'))!.imported, isTrue);
     expect(
@@ -187,19 +202,20 @@ void main() {
       ),
     );
     await openAnki(tester);
-    await tester.tap(find.text('Choose file'));
+    await tester.tap(find.text('Browse files'));
     await finishPackageRead(tester);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await tester.tap(find.text('Continue'));
+    expect(find.textContaining('collection.colpkg'), findsWidgets);
+    await tester.tap(find.text('Review import'));
     await finishPackageRead(tester);
-    expect(find.text('collection.colpkg'), findsWidgets);
+    expect(find.textContaining('collection.colpkg'), findsWidgets);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text(PackageImportScreen.deckQuestion), findsOneWidget);
+    expect(find.textContaining('collection.colpkg'), findsWidgets);
+    expect(find.text('Browse files'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
+    expect(find.text(ImportScreen.title), findsOneWidget);
     expect(await progress.getSchedule('sun'), isNull);
     expect((await progress.getPlacement()).completed, isFalse);
   });
@@ -213,13 +229,13 @@ void main() {
       ]),
     );
     await openAnki(tester);
-    await tester.tap(find.text('Choose file'));
+    await tester.tap(find.text('Browse files'));
     await tester.pumpAndSettle();
     expect(find.text('Choose an Anki .apkg or .colpkg file.'), findsOneWidget);
 
-    await tester.tap(find.text('Choose file'));
+    await tester.tap(find.text('Browse files'));
     await tester.pumpAndSettle();
-    expect(find.text('Choose file'), findsOneWidget);
+    expect(find.text('Browse files'), findsOneWidget);
     expect(await progress.getSchedule('sun'), isNull);
   });
 
@@ -227,12 +243,12 @@ void main() {
     final gate = _Gate();
     await pumpFlow(tester, reader: gate);
     await openAnki(tester);
-    await tester.tap(find.text('Choose file'));
+    await tester.tap(find.text('Browse files'));
     await tester.pump();
     expect(find.text('Reading decks…'), findsOneWidget);
     gate.release.complete(null);
     await tester.pumpAndSettle();
-    expect(find.text('Choose file'), findsOneWidget);
+    expect(find.text('Browse files'), findsOneWidget);
   });
 }
 
@@ -244,14 +260,24 @@ class _Flow extends StatefulWidget {
 }
 
 class _FlowState extends State<_Flow> {
-  bool _done = false;
+  _After _after = _After.placement;
 
   @override
   Widget build(BuildContext context) {
-    if (_done) return DailyGoalScreen(onSelected: (_) async {});
-    return PlacementScreen(onFinished: () => setState(() => _done = true));
+    return switch (_after) {
+      _After.placement => PlacementScreen(
+        onFinished: () => setState(() => _after = _After.goal),
+        onImported: () async => setState(() => _after = _After.lesson),
+      ),
+      _After.goal => DailyGoalScreen(onSelected: (_) async {}),
+      _After.lesson => const Scaffold(
+        body: Center(child: Text('First lesson')),
+      ),
+    };
   }
 }
+
+enum _After { placement, goal, lesson }
 
 /// Same parser as [AnkiImporter], scheduled on the test clock instead of an
 /// isolate. The isolate path is covered by the package tests.
