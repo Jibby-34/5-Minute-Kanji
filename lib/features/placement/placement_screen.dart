@@ -11,6 +11,7 @@ import '../../services/placement_service.dart';
 import '../../widgets/kanji_mark.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/soft_card.dart';
+import '../import/screens/import_screen.dart';
 import '../onboarding/widgets/onboarding_scaffold.dart';
 import 'placement_controller.dart';
 
@@ -52,6 +53,7 @@ class _PlacementView extends StatelessWidget {
       ),
       PlacementPhase.selfAssessment => _SelfAssessment(
         onContinue: controller.choose,
+        onImported: onFinished,
       ),
       PlacementPhase.intro => _PlacementIntro(controller: controller),
       PlacementPhase.asking => _PlacementQuestion(controller: controller),
@@ -96,9 +98,12 @@ const _assessmentOptions = [
 
 /// Asks where to start looking. The choice is a guess, not a level.
 class _SelfAssessment extends StatefulWidget {
-  const _SelfAssessment({required this.onContinue});
+  const _SelfAssessment({required this.onContinue, required this.onImported});
 
   final Future<void> Function(PlacementSelfAssessment assessment) onContinue;
+
+  /// Called after a confirmed import so onboarding can leave this step.
+  final VoidCallback onImported;
 
   @override
   State<_SelfAssessment> createState() => _SelfAssessmentState();
@@ -107,6 +112,7 @@ class _SelfAssessment extends StatefulWidget {
 class _SelfAssessmentState extends State<_SelfAssessment> {
   PlacementSelfAssessment? _selected;
   bool _saving = false;
+  bool _openingImport = false;
 
   Future<void> _submit() async {
     final selected = _selected;
@@ -116,13 +122,43 @@ class _SelfAssessmentState extends State<_SelfAssessment> {
     if (mounted) setState(() => _saving = false);
   }
 
+  Future<void> _openImport() async {
+    if (_saving || _openingImport) return;
+    setState(() => _openingImport = true);
+    final imported = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute<bool>(builder: (_) => const ImportScreen()));
+    if (!mounted) return;
+    if (imported == true) {
+      widget.onImported();
+      return;
+    }
+    setState(() => _openingImport = false);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return OnboardingScaffold(
       step: 2,
-      action: PrimaryButton(
-        label: 'Continue',
-        onPressed: _selected == null || _saving ? null : _submit,
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PrimaryButton(
+            label: 'Continue',
+            onPressed: _selected == null || _saving ? null : _submit,
+          ),
+          TextButton(
+            onPressed: _saving || _openingImport ? null : _openImport,
+            child: Text(
+              'Or: Import WaniKani or Anki',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.mutedText,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
       content: (context, height) {
         return Column(

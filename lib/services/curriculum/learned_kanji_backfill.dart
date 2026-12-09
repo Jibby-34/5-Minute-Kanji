@@ -20,10 +20,12 @@ class LearnedKanjiBackfill {
     };
   }
 
-  /// True when [schedule] looks like the normal Learn flow, not a known card
-  /// or an unreviewed placement confirmation.
+  /// True when [schedule] looks like the normal Learn flow, not a known card,
+  /// an unreviewed placement confirmation, or progress imported from another
+  /// app. Imported cards were not learned inside the free trial.
   static bool countsAsStudied(CardSchedule schedule) {
     if (schedule.cardId.isEmpty) return false;
+    if (schedule.imported) return false;
     if (schedule.state == CardLearningState.newCard) return false;
     if (schedule.awaitsFirstKnownReview) return false;
     if (_untouchedPlacementConfirm(schedule)) return false;

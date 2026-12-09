@@ -16,6 +16,8 @@ class CardSchedule {
     this.introducedAsKnown = false,
     this.trickyAtStudyDay,
     this.returningFromTricky = false,
+    this.imported = false,
+    this.importUpdatedAt,
   });
 
   factory CardSchedule.fresh(String cardId, DateTime now) {
@@ -54,6 +56,19 @@ class CardSchedule {
 
   /// True after a rest, until Learn introduces the card again as new.
   final bool returningFromTricky;
+
+  /// Progress was brought in from another study app.
+  ///
+  /// The normal scheduler still updates the card afterward. The flag only
+  /// keeps the free-trial count from treating the import as a new lesson,
+  /// and lets a later import tell a guess from progress it already wrote.
+  final bool imported;
+
+  /// When the imported source last recorded this card, if the export said.
+  ///
+  /// Compared with a repeat import so an older file cannot rewind a newer
+  /// one. Null when the export had no such timestamp. Not a review time.
+  final DateTime? importUpdatedAt;
 
   bool get isTricky => trickyAtStudyDay != null;
 
@@ -100,6 +115,8 @@ class CardSchedule {
     int? trickyAtStudyDay,
     bool clearTricky = false,
     bool? returningFromTricky,
+    bool? imported,
+    DateTime? importUpdatedAt,
   }) {
     return CardSchedule(
       cardId: cardId,
@@ -117,6 +134,8 @@ class CardSchedule {
           ? null
           : (trickyAtStudyDay ?? this.trickyAtStudyDay),
       returningFromTricky: returningFromTricky ?? this.returningFromTricky,
+      imported: imported ?? this.imported,
+      importUpdatedAt: importUpdatedAt ?? this.importUpdatedAt,
     );
   }
 
@@ -138,6 +157,8 @@ class CardSchedule {
       introducedAsKnown: introducedAsKnown,
       trickyAtStudyDay: trickyAtStudyDay,
       returningFromTricky: returningFromTricky,
+      imported: imported,
+      importUpdatedAt: importUpdatedAt,
     );
   }
 
@@ -156,6 +177,9 @@ class CardSchedule {
       'introducedAsKnown': introducedAsKnown,
       'trickyAtStudyDay': trickyAtStudyDay,
       'returningFromTricky': returningFromTricky,
+      'imported': imported,
+      if (importUpdatedAt != null)
+        'importUpdatedAt': importUpdatedAt!.toIso8601String(),
     };
   }
 
@@ -182,10 +206,17 @@ class CardSchedule {
         introducedAsKnown: json['introducedAsKnown'] as bool? ?? false,
         trickyAtStudyDay: (json['trickyAtStudyDay'] as num?)?.toInt(),
         returningFromTricky: json['returningFromTricky'] as bool? ?? false,
+        imported: json['imported'] as bool? ?? false,
+        importUpdatedAt: _optionalDate(json['importUpdatedAt']),
       );
     } catch (_) {
       return null;
     }
+  }
+
+  static DateTime? _optionalDate(Object? raw) {
+    if (raw is! String || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
   }
 
   static CardLearningState _stateFromName(String? name) {

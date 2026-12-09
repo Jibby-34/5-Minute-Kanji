@@ -9,6 +9,10 @@ import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
 import 'data/asset_stroke_data_repository.dart';
 import 'features/home/home_controller.dart';
+import 'features/import/importers/anki/anki_importer.dart';
+import 'features/import/importers/wanikani/wanikani_importer.dart';
+import 'features/import/services/import_package_reader.dart';
+import 'features/import/services/import_service.dart';
 import 'features/onboarding/onboarding_gate.dart';
 import 'features/onboarding/onboarding_hint_controller.dart';
 import 'features/onboarding/widgets/onboarding_hint_text.dart';
@@ -36,6 +40,7 @@ class FiveMinuteKanjiApp extends StatelessWidget {
     this.strokeDataRepository,
     this.reminderScheduler,
     this.curriculumAccess,
+    this.importPackageReader,
     AnalyticsService? analytics,
   }) : analytics = analytics ?? AnalyticsService();
 
@@ -53,6 +58,9 @@ class FiveMinuteKanjiApp extends StatelessWidget {
   /// No-op until Firebase is configured. Tests can pass a recording client.
   final AnalyticsService analytics;
 
+  /// Platform file picker for Anki packages. Tests pass a reader that never opens one.
+  final ImportPackageReader? importPackageReader;
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -62,6 +70,16 @@ class FiveMinuteKanjiApp extends StatelessWidget {
         Provider<KanjiRepository>.value(value: kanjiRepository),
         Provider<ProgressRepository>.value(value: progressRepository),
         Provider<SrsScheduler>.value(value: srsEngine),
+        Provider<ImportPackageReader>.value(
+          value: importPackageReader ?? const FilePickerAnkiPackageReader(),
+        ),
+        Provider<ImportService>(
+          create: (_) => ImportService(
+            kanjiRepository: kanjiRepository,
+            progressRepository: progressRepository,
+            importers: const [WaniKaniImporter(), AnkiImporter()],
+          ),
+        ),
         Provider<StrokeDataRepository>(
           create: (_) => strokeDataRepository ?? AssetStrokeDataRepository(),
         ),
