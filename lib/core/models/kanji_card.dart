@@ -53,7 +53,10 @@ class KanjiComponent {
   String get label => '$character — $name';
 
   /// Reads a catalog label such as `木 — tree`.
-  factory KanjiComponent.fromLabel(String label) {
+  ///
+  /// [occurrence] picks which mention of the name to link, for cards that
+  /// list the same name twice, such as two hands.
+  factory KanjiComponent.fromLabel(String label, {int occurrence = 0}) {
     final parts = label.split(' — ');
     if (parts.length < 2) {
       final text = label.trim();
@@ -62,6 +65,7 @@ class KanjiComponent {
         character: text,
         name: text,
         mnemonicText: text,
+        occurrence: occurrence,
       );
     }
     final character = parts.first.trim();
@@ -71,6 +75,7 @@ class KanjiComponent {
       character: character,
       name: name,
       mnemonicText: name,
+      occurrence: occurrence,
     );
   }
 }
@@ -164,7 +169,22 @@ class KanjiCard {
   /// Components the mnemonic and detail screens can draw.
   List<KanjiComponent> get componentModels {
     if (structuredComponents.isNotEmpty) return structuredComponents;
-    return [for (final label in components) KanjiComponent.fromLabel(label)];
+    // A name listed twice links its first and second mention in turn.
+    final seen = <String, int>{};
+    return [
+      for (final label in components)
+        KanjiComponent.fromLabel(
+          label,
+          occurrence: _nextOccurrence(seen, label),
+        ),
+    ];
+  }
+
+  static int _nextOccurrence(Map<String, int> seen, String label) {
+    final name = KanjiComponent.fromLabel(label).name.toLowerCase();
+    final count = seen[name] ?? 0;
+    seen[name] = count + 1;
+    return count;
   }
 
   String get componentsLabel => componentModels.isEmpty

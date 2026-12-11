@@ -115,9 +115,13 @@ class PhraseMatch {
 
 /// Whole-word matches of [phrase] in [text]. Matching ignores case and does
 /// not match inside a longer word.
+///
+/// The last word of [phrase] also matches its common English inflections, so
+/// a component named `mouth` links `mouths` and one named `person` links
+/// `people`. See [phraseWordForms].
 List<PhraseMatch> findPhraseOccurrences(String text, String phrase) {
   if (phrase.isEmpty) return const [];
-  final pattern = RegExp(RegExp.escape(phrase), caseSensitive: false);
+  final pattern = RegExp(_phrasePattern(phrase), caseSensitive: false);
   final matches = <PhraseMatch>[];
   for (final match in pattern.allMatches(text)) {
     if (_touchesWord(text, match.start, before: true)) continue;
@@ -126,6 +130,127 @@ List<PhraseMatch> findPhraseOccurrences(String text, String phrase) {
   }
   return matches;
 }
+
+String _phrasePattern(String phrase) {
+  // Each plain word may be inflected; anything else is matched as written.
+  return phrase.splitMapJoin(
+    RegExp(r'[A-Za-z]+'),
+    onMatch: (match) {
+      final forms = phraseWordForms(match.group(0)!).toList()
+        // Longest first, so `mouths` wins over `mouth` at the same position.
+        ..sort((a, b) => b.length.compareTo(a.length));
+      return '(?:${forms.map(RegExp.escape).join('|')})';
+    },
+    onNonMatch: RegExp.escape,
+  );
+}
+
+const _irregularForms = <String, List<String>>{
+  'person': ['people'],
+  'man': ['men'],
+  'woman': ['women'],
+  'child': ['children'],
+  'foot': ['feet'],
+  'tooth': ['teeth'],
+  'mouse': ['mice'],
+  'ox': ['oxen'],
+  'goose': ['geese'],
+  'die': ['dice'],
+  'sheep': ['sheep'],
+  'fish': ['fish'],
+  'deer': ['deer'],
+  'run': ['ran'],
+  'stand': ['stood'],
+  'sit': ['sat'],
+  'eat': ['ate', 'eaten'],
+  'fly': ['flew', 'flown'],
+  'give': ['gave', 'given'],
+  'go': ['went', 'gone'],
+  'see': ['saw', 'seen'],
+  'speak': ['spoke', 'spoken'],
+  'hold': ['held'],
+  'cut': ['cut'],
+  'shoot': ['shot'],
+  'hang': ['hung'],
+  'grow': ['grew', 'grown'],
+  'sell': ['sold'],
+  'say': ['said'],
+  'come': ['came'],
+  'fall': ['fell', 'fallen'],
+  'bend': ['bent'],
+  'bind': ['bound'],
+  'break': ['broke', 'broken'],
+  'lie': ['lay', 'lying'],
+  'rise': ['rose', 'risen'],
+  'stick': ['stuck'],
+  'strike': ['struck'],
+  'tie': ['tying'],
+  'write': ['wrote', 'written'],
+  'leave': ['left'],
+  'meet': ['met'],
+  'catch': ['caught'],
+  'teach': ['taught'],
+  'feel': ['felt'],
+  'think': ['thought'],
+  'fight': ['fought'],
+  'buy': ['bought'],
+  'bring': ['brought'],
+  'spin': ['spun'],
+  'dig': ['dug'],
+  'hide': ['hid', 'hidden'],
+  'draw': ['drew', 'drawn'],
+  'throw': ['threw', 'thrown'],
+  'wear': ['wore', 'worn'],
+  'tear': ['tore', 'torn'],
+  'weave': ['wove', 'woven'],
+  'shine': ['shone'],
+  'begin': ['began', 'begun'],
+  'have': ['has', 'had', 'having'],
+  'lose': ['lost', 'losing'],
+  'forbid': ['forbade', 'forbidden'],
+  'make': ['made'],
+  'do': ['does', 'did', 'done'],
+  'feather': ['feathers'],
+};
+
+/// Word forms that a component word links to: the word itself, plurals,
+/// possessives, verb endings, and a short list of irregular forms.
+Set<String> phraseWordForms(String word) {
+  final lower = word.toLowerCase();
+  final forms = <String>{
+    lower,
+    '${lower}s',
+    '${lower}es',
+    "$lower's",
+    "${lower}s'",
+    '${lower}ed',
+    '${lower}ing',
+    ...?_irregularForms[lower],
+  };
+  final last = lower[lower.length - 1];
+  final stem = lower.substring(0, lower.length - 1);
+  if (last == 'e') {
+    forms.addAll(['${lower}d', '${stem}ing']);
+  }
+  if (last == 'y' && lower.length > 1 && !_isVowel(stem[stem.length - 1])) {
+    forms.addAll(['${stem}ies', '${stem}ied']);
+  }
+  if (lower.endsWith('fe')) {
+    forms.add('${lower.substring(0, lower.length - 2)}ves');
+  } else if (last == 'f') {
+    forms.add('${stem}ves');
+  }
+  if (lower.length >= 3 &&
+      !_isVowel(last) &&
+      !'wxy'.contains(last) &&
+      _isVowel(lower[lower.length - 2]) &&
+      !_isVowel(lower[lower.length - 3])) {
+    forms.addAll(['$lower${last}ed', '$lower${last}ing']);
+  }
+  return forms;
+}
+
+bool _isVowel(String letter) => 'aeiou'.contains(letter);
 
 bool _touchesWord(String text, int index, {required bool before}) {
   final neighbor = before ? index - 1 : index;

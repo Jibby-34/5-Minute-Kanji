@@ -154,4 +154,87 @@ void main() {
 
     expect(segments.single.isLink, isFalse);
   });
+
+  test('links plural, verb, and irregular forms of a component word', () {
+    final segments = segmentMnemonic(
+      'Two people with mouths open are standing in rice fields.',
+      [
+        component(
+          id: 'person',
+          character: '人',
+          name: 'person',
+          mnemonicText: 'person',
+        ),
+        component(
+          id: 'mouth',
+          character: '口',
+          name: 'mouth',
+          mnemonicText: 'mouth',
+        ),
+        component(
+          id: 'stand',
+          character: '立',
+          name: 'stand',
+          mnemonicText: 'stand',
+        ),
+        component(
+          id: 'field',
+          character: '田',
+          name: 'rice field',
+          mnemonicText: 'rice field',
+        ),
+      ],
+    );
+
+    expect(
+      segments
+          .where((segment) => segment.isLink)
+          .map((segment) => segment.text),
+      ['people', 'mouths', 'standing', 'rice fields'],
+    );
+  });
+
+  test('links each word of a phrase in its inflected form', () {
+    final segments = segmentMnemonic('A mouth reaches out for air.', [
+      component(
+        id: 'reach',
+        character: '及',
+        name: 'reach out',
+        mnemonicText: 'reach out',
+      ),
+    ]);
+
+    expect(segments[1].text, 'reaches out');
+    expect(segments[1].isLink, isTrue);
+  });
+
+  test('does not stretch a word into an unrelated longer word', () {
+    final segments = segmentMnemonic('The corner of the personal tent.', [
+      component(id: 'corn', character: 'x', name: 'corn', mnemonicText: 'corn'),
+      component(
+        id: 'person',
+        character: '人',
+        name: 'person',
+        mnemonicText: 'person',
+      ),
+    ]);
+
+    expect(segments.single.isLink, isFalse);
+  });
+
+  test('a name listed twice links its first and second mention', () {
+    const card = KanjiCard(
+      id: 'test',
+      character: '友',
+      meaning: 'friend',
+      keyword: 'friend',
+      mnemonic: 'One hand grabs another hand.',
+      components: ['𠂇 — hand', '又 — hand'],
+    );
+
+    final links = resolveMnemonicLinks(card.mnemonic, card.componentModels);
+
+    expect(links.map((link) => link.component.character), ['𠂇', '又']);
+    expect(links.map((link) => link.start), [4, 23]);
+  });
 }
