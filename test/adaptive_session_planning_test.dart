@@ -141,7 +141,7 @@ void main() {
     'a long high-priority card is kept ahead of shorter lower-priority ones',
     () async {
       final mature = [
-        for (var i = 0; i < 20; i++)
+        for (var i = 0; i < 30; i++)
           testCard('m${i.toString().padLeft(2, '0')}'),
       ];
       final cards = [testCard('young'), ...mature];
@@ -174,7 +174,7 @@ void main() {
 
       expect(ids.first, 'young');
       expect(ids, contains('m00'));
-      expect(ids, isNot(contains('m19')));
+      expect(ids, isNot(contains('m29')));
       expect(ids.length, lessThan(mature.length));
     },
   );

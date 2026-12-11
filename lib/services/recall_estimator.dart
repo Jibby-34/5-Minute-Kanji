@@ -1,11 +1,13 @@
-import 'dart:math' as math;
-
 import '../core/models/card_schedule.dart';
+import '../core/models/review.dart';
+import 'fsrs_memory.dart';
 
 /// Estimates the chance a card is recalled right now.
 ///
-/// Deterministic and replaceable. A later model can implement the same
-/// [probability] contract without the session planner knowing.
+/// Reads FSRS retrievability from the card's memory state, so the session
+/// planner, the priority scorer and Reinforcement Day use the same memory
+/// model that schedules the card. Older saves are seeded from their interval
+/// and ease (see [FsrsMemory.memoryOf]).
 class RecallEstimator {
   const RecallEstimator();
 
@@ -21,35 +23,21 @@ class RecallEstimator {
       return 0;
     }
 
-    final elapsed = _elapsedSeconds(schedule, now);
-    final stability = math.max(schedule.interval.inSeconds, 1);
-    final ratio = elapsed / stability;
-    var recall = math.pow(0.5, ratio).toDouble();
-
-    if (schedule.state == CardLearningState.learning) {
-      recall *= 0.75;
-    }
-    if (schedule.incorrectCount > 0) {
-      final penalty = math.min(0.4, schedule.incorrectCount * 0.08);
-      recall *= 1 - penalty;
-    }
-    if (schedule.consecutiveGoodCount > 0) {
-      recall += math.min(0.12, schedule.consecutiveGoodCount * 0.02);
-    }
-
+    final recall =
+        FsrsMemory.retrievabilityOf(schedule, now) ?? _unrated(schedule, now);
     return recall.clamp(0.0, 0.99);
   }
 
-  double _elapsedSeconds(CardSchedule schedule, DateTime now) {
-    final reviewed = schedule.lastReviewedAt;
-    if (reviewed != null) {
-      final elapsed = now.difference(reviewed).inSeconds;
-      return elapsed < 0 ? 0 : elapsed.toDouble();
-    }
-    if (schedule.interval.inSeconds > 0) {
-      return schedule.interval.inSeconds.toDouble();
-    }
-    final overdue = now.difference(schedule.dueAt).inSeconds;
-    return overdue < 0 ? 0 : overdue.toDouble();
+  /// A learning card with no answer yet (a Learn introduction, a placement
+  /// guess or an imported learning card). FSRS has no memory state until the
+  /// first rating, so read it as a first Good from when the interval began.
+  double _unrated(CardSchedule schedule, DateTime now) {
+    final start = schedule.dueAt.subtract(schedule.interval);
+    return FsrsMemory.retrievability(
+      stability: FsrsMemory.initialStability(
+        FsrsMemory.ratingFor(ReviewResult.good),
+      ),
+      elapsed: now.difference(start),
+    );
   }
 }

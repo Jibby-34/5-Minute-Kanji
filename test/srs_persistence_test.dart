@@ -36,7 +36,11 @@ void main() {
 
       expect(loaded, isNotNull);
       expect(loaded!.cardId, 'rtk_001');
-      expect(loaded.state, CardLearningState.review);
+      // First Good: FSRS learning step 1, the next-day follow-up.
+      expect(loaded.state, CardLearningState.learning);
+      expect(loaded.learningStep, 1);
+      expect(loaded.stability, updated.stability);
+      expect(loaded.difficulty, updated.difficulty);
       expect(loaded.dueAt, now.add(SrsEngine.graduatingInterval));
       expect(loaded.interval, SrsEngine.graduatingInterval);
       expect(loaded.reviewCount, 1);
@@ -93,7 +97,8 @@ void main() {
     final reviewed = await restarted.getSchedule('rtk_001');
     final fresh = await restarted.getSchedule('rtk_002');
 
-    expect(reviewed!.state, CardLearningState.review);
+    expect(reviewed!.state, CardLearningState.learning);
+    expect(reviewed.learningStep, 1);
     expect(reviewed.reviewCount, 1);
     expect(fresh!.state, CardLearningState.newCard);
     expect(fresh.reviewCount, 0);

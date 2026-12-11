@@ -18,6 +18,9 @@ void main() {
   const scorer = CardPriorityScorer();
   const estimator = CardTimeEstimator();
   const planner = SessionPlanner();
+  // The hard cap these older cases were written for, without the soft
+  // extension for protected cards.
+  const strictPlanner = SessionPlanner(protectedGrace: Duration.zero);
 
   CardSchedule reviewCard(
     String id, {
@@ -257,7 +260,7 @@ void main() {
   );
 
   test('reviews fill only the time left after today\'s new kanji', () {
-    final plan = planner.plan(
+    final plan = strictPlanner.plan(
       candidates: [
         candidate(
           id: 'r-high',
@@ -294,7 +297,7 @@ void main() {
   test(
     'yesterday\'s learned kanji are included even when older reviews score higher',
     () {
-      final plan = planner.plan(
+      final plan = strictPlanner.plan(
         candidates: [
           candidate(
             id: 'overdue',
@@ -327,7 +330,7 @@ void main() {
   test(
     'a card is chosen by priority after its second review',
     () {
-      final plan = planner.plan(
+      final plan = strictPlanner.plan(
         candidates: [
           candidate(
             id: 'overdue',

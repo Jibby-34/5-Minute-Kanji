@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fiveminutekanji/core/models/card_schedule.dart';
 import 'package:fiveminutekanji/core/models/review.dart';
+import 'package:fiveminutekanji/services/fsrs_memory.dart';
 import 'package:fiveminutekanji/services/initial_known_card_schedule.dart';
 import 'package:fiveminutekanji/services/srs_engine.dart';
 
@@ -80,33 +81,41 @@ void main() {
     expect(next.interval, SrsEngine.againInterval);
     expect(next.dueAt, now.add(SrsEngine.againInterval));
     expect(next.incorrectCount, 1);
-    expect(next.ease, lessThan(2.5));
+    expect(next.learningStep, 0);
+    expect(next.isRelearning, isFalse);
+    expect(next.stability, closeTo(FsrsMemory.parameters[0], 1e-9));
   });
 
-  test('Hard on a new card uses a short learning interval', () {
+  test('Hard on a new card repeats the first learning step', () {
     final next = engine.schedule(
       current: fresh(),
       result: ReviewResult.hard,
       now: now,
     );
 
+    // FSRS: Hard on step 0 waits halfway between the first two steps.
+    final halfway =
+        (SrsEngine.againInterval + SrsEngine.graduatingInterval) ~/ 2;
     expect(next.state, CardLearningState.learning);
-    expect(next.interval, SrsEngine.learningHardInterval);
-    expect(next.dueAt, now.add(SrsEngine.learningHardInterval));
+    expect(next.learningStep, 0);
+    expect(next.interval, halfway);
+    expect(next.dueAt, now.add(halfway));
     expect(next.correctCount, 1);
   });
 
-  test('Good graduates new cards to review at one day', () {
+  test('Good on a new card moves to the next-day learning step', () {
     final next = engine.schedule(
       current: fresh(),
       result: ReviewResult.good,
       now: now,
     );
 
-    expect(next.state, CardLearningState.review);
+    expect(next.state, CardLearningState.learning);
+    expect(next.learningStep, 1);
     expect(next.interval, SrsEngine.graduatingInterval);
     expect(next.dueAt, now.add(SrsEngine.graduatingInterval));
     expect(next.correctCount, 1);
+    expect(next.stability, closeTo(FsrsMemory.parameters[2], 1e-9));
   });
 
   test('a just-learned card is a young follow-up until its second review', () {
@@ -133,7 +142,7 @@ void main() {
     expect(known.isYoungLearnFollowUp, isFalse);
   });
 
-  test('Good on a review card grows the interval by ease', () {
+  test('Good on a review card grows the interval from FSRS stability', () {
     final current = CardSchedule(
       cardId: 'rtk_001',
       state: CardLearningState.review,
@@ -151,19 +160,26 @@ void main() {
       now: now,
     );
 
+    // Seeded stability 1 day, recalled on time (R = 0.9): FSRS grows it.
     expect(next.state, CardLearningState.review);
-    expect(next.interval, const Duration(days: 3) - const Duration(hours: 12));
+    expect(next.stability, greaterThan(1));
+    expect(next.interval, greaterThan(const Duration(days: 1)));
+    expect(next.interval.inSeconds % Duration.secondsPerDay, 0);
     expect(next.dueAt, now.add(next.interval));
   });
 
-  test('ease never drops below the minimum', () {
+  test('FSRS leaves the legacy ease alone and keeps difficulty in range', () {
     final current = fresh().copyWith(ease: 1.35);
-    final next = engine.schedule(
-      current: current,
-      result: ReviewResult.again,
-      now: now,
-    );
-    expect(next.ease, SrsEngine.minEase);
+    var next = current;
+    for (var i = 0; i < 6; i++) {
+      next = engine.schedule(
+        current: next,
+        result: ReviewResult.again,
+        now: now,
+      );
+    }
+    expect(next.ease, 1.35);
+    expect(next.difficulty, inInclusiveRange(1.0, 10.0));
   });
 
   test('Again on a review card lapses it into learning', () {
@@ -185,6 +201,9 @@ void main() {
     );
 
     expect(next.state, CardLearningState.learning);
+    expect(next.isRelearning, isTrue);
+    expect(next.learningStep, 0);
+    expect(next.lapses, 1);
     expect(next.interval, SrsEngine.againInterval);
     expect(next.dueAt, now.add(SrsEngine.againInterval));
     expect(next.incorrectCount, 1);
@@ -211,6 +230,9 @@ void main() {
     expect(first.reviewCount, second.reviewCount);
     expect(first.correctCount, second.correctCount);
     expect(first.ease, second.ease);
+    expect(first.stability, second.stability);
+    expect(first.difficulty, second.difficulty);
+    expect(first.learningStep, second.learningStep);
     expect(first.lastReviewedAt, second.lastReviewedAt);
     expect(first.consecutiveGoodCount, second.consecutiveGoodCount);
   });

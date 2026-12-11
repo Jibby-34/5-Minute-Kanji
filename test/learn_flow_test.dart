@@ -165,7 +165,7 @@ void main() {
     });
 
     test(
-      'first retrieval Good after learn uses existing review scheduling',
+      'first retrieval Good after learn moves to the next-day learning step',
       () async {
         final progress = MemoryProgressRepository();
         final controller = await controllerFor(
@@ -187,7 +187,9 @@ void main() {
 
         final schedule = await progress.getSchedule('a');
         expect(schedule!.reviewCount, 1);
-        expect(schedule.state, CardLearningState.review);
+        expect(schedule.state, CardLearningState.learning);
+        expect(schedule.learningStep, 1);
+        expect(schedule.dueAt, now.add(SrsEngine.graduatingInterval));
         expect(resolver.resolve(schedule), KanjiProgressStatus.learning);
         expect(controller.current?.id, 'b');
         expect(controller.phase, StudyPhase.recall);

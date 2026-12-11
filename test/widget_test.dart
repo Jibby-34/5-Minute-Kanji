@@ -280,7 +280,8 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
 
     final schedule = await progress.getSchedule(first.id);
-    expect(schedule?.state, CardLearningState.review);
+    // A first Good after Learn waits for the next-day FSRS learning step.
+    expect(schedule?.state, CardLearningState.learning);
     expect(schedule!.dueAt.isAfter(now), isTrue);
     expect((await progress.getStreak()).current, 1);
 

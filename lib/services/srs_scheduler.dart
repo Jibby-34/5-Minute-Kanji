@@ -1,7 +1,8 @@
 import '../core/models/card_schedule.dart';
 import '../core/models/review.dart';
 
-/// Scheduling port. Swap [SrsEngine] for FSRS later without touching UI.
+/// Scheduling port. [SrsEngine] implements it on FSRS; UI code only sees
+/// this interface.
 abstract class SrsScheduler {
   const SrsScheduler();
 

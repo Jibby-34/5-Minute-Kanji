@@ -1,23 +1,33 @@
-import 'dart:math' as math;
+import 'package:fsrs/fsrs.dart' as fsrs;
 
 import '../core/models/card_schedule.dart';
 import '../core/models/review.dart';
+import 'fsrs_memory.dart';
 import 'initial_known_card_schedule.dart';
 import 'srs_scheduler.dart';
 
-/// Deterministic interval scheduler. Replace this class with FSRS later.
+/// The app's SRS scheduler. Ratings go through FSRS ([FsrsMemory]); this
+/// class keeps the app-specific rules around it: the Learn introduction,
+/// Mark as Known, and resting kanji that are missed too often (tricky).
+///
+/// Deterministic: FSRS fuzzing is off, so the same card, answer and time
+/// always give the same schedule.
 class SrsEngine implements SrsScheduler {
   const SrsEngine();
 
+  /// Legacy ease for new saves. FSRS does not read or change it.
   static const double defaultEase = 2.5;
-  static const double minEase = 1.3;
-  static const Duration againInterval = Duration(minutes: 1);
-  static const Duration learningHardInterval = Duration(minutes: 10);
+
+  /// First learning/relearning step: the same-sitting retry after Again.
+  static const Duration againInterval = FsrsMemory.sameSittingStep;
+
+  /// Second learning/relearning step: after a first Good the card is shown
+  /// again a day later, before FSRS graduates it to review.
+  static const Duration graduatingInterval = FsrsMemory.nextDayStep;
 
   /// Delay after Learn before the card is eligible for retrieval.
   /// Tune independently of Again / Hard / Good intervals.
   static const Duration newLearnInterval = Duration(minutes: 10);
-  static const Duration graduatingInterval = Duration(days: 1);
 
   /// Nominal center of the legacy first Mark-as-Known interval (~30 days).
   ///
@@ -38,11 +48,15 @@ class SrsEngine implements SrsScheduler {
     required DateTime now,
   }) {
     if (current.state != CardLearningState.newCard) return current;
+    // FSRS learning step 0. Learn is an introduction, not a rating, so
+    // stability and difficulty come from the first answer.
     return current.copyWith(
       state: CardLearningState.learning,
       interval: newLearnInterval,
       dueAt: now.add(newLearnInterval),
       returningFromTricky: false,
+      learningStep: 0,
+      relearning: false,
     );
   }
 
@@ -55,11 +69,19 @@ class SrsEngine implements SrsScheduler {
     if (current.state != CardLearningState.newCard) return current;
     final initial =
         interval ?? calculateInitialKnownCardSchedule(current.cardId);
-    return current.copyWith(
+    // Seeded the same way as older saves: the chosen first interval is the
+    // stability that FSRS would schedule one interval ahead.
+    final seeded = current.copyWith(
       state: CardLearningState.review,
       interval: initial,
       dueAt: now.add(initial),
       introducedAsKnown: true,
+      clearLearningStep: true,
+      relearning: false,
+    );
+    return seeded.copyWith(
+      stability: FsrsMemory.seedStability(seeded),
+      difficulty: FsrsMemory.seedDifficulty(seeded.ease),
     );
   }
 
@@ -70,11 +92,42 @@ class SrsEngine implements SrsScheduler {
     required DateTime now,
     int studyDays = 0,
   }) {
-    return switch (result) {
-      ReviewResult.again => _again(current, now, studyDays),
-      ReviewResult.hard => _hard(current, now),
-      ReviewResult.good => _good(current, now),
-    };
+    final before = FsrsMemory.toCard(current);
+    final after = FsrsMemory.review(current, result, now);
+    final lapsed =
+        before.state == fsrs.State.review && result == ReviewResult.again;
+    final inReview = after.state == fsrs.State.review;
+    final dueAt = now.isUtc ? after.due : after.due.toLocal();
+
+    final again = result == ReviewResult.again;
+    final incorrect = current.incorrectCount + (again ? 1 : 0);
+    final becomesTricky =
+        again && !current.isTricky && incorrect >= incorrectsToBecomeTricky;
+
+    return CardSchedule(
+      cardId: current.cardId,
+      state: inReview ? CardLearningState.review : CardLearningState.learning,
+      reviewCount: current.reviewCount + 1,
+      correctCount: current.correctCount + (again ? 0 : 1),
+      incorrectCount: incorrect,
+      dueAt: dueAt,
+      interval: dueAt.difference(now),
+      ease: current.ease,
+      lastReviewedAt: now,
+      consecutiveGoodCount: result == ReviewResult.good
+          ? current.consecutiveGoodCount + 1
+          : 0,
+      introducedAsKnown: current.introducedAsKnown,
+      trickyAtStudyDay: becomesTricky ? studyDays : current.trickyAtStudyDay,
+      returningFromTricky: current.returningFromTricky,
+      imported: current.imported,
+      importUpdatedAt: current.importUpdatedAt,
+      stability: after.stability,
+      difficulty: after.difficulty,
+      learningStep: inReview ? null : after.step,
+      relearning: after.state == fsrs.State.relearning,
+      lapses: current.lapses + (lapsed ? 1 : 0),
+    );
   }
 
   /// The one tricky card, if any, that comes back now.
@@ -172,80 +225,5 @@ class SrsEngine implements SrsScheduler {
     if (stamped == null) return 0;
     final left = trickyRestStudyDays - (studyDays - stamped);
     return left < 0 ? 0 : left;
-  }
-
-  CardSchedule _again(CardSchedule current, DateTime now, int studyDays) {
-    final incorrect = current.incorrectCount + 1;
-    final becomesTricky =
-        !current.isTricky && incorrect >= incorrectsToBecomeTricky;
-    return current.copyWith(
-      state: CardLearningState.learning,
-      reviewCount: current.reviewCount + 1,
-      incorrectCount: incorrect,
-      interval: againInterval,
-      dueAt: now.add(againInterval),
-      ease: math.max(minEase, current.ease - 0.2),
-      lastReviewedAt: now,
-      consecutiveGoodCount: 0,
-      trickyAtStudyDay: becomesTricky ? studyDays : null,
-    );
-  }
-
-  CardSchedule _hard(CardSchedule current, DateTime now) {
-    final inReview = current.state == CardLearningState.review;
-    final interval = inReview
-        ? _scaledInterval(current.interval, 1.2, minimum: learningHardInterval)
-        : learningHardInterval;
-    return current.copyWith(
-      state: inReview ? CardLearningState.review : CardLearningState.learning,
-      reviewCount: current.reviewCount + 1,
-      correctCount: current.correctCount + 1,
-      interval: interval,
-      dueAt: now.add(interval),
-      ease: math.max(minEase, current.ease - 0.15),
-      lastReviewedAt: now,
-      consecutiveGoodCount: 0,
-    );
-  }
-
-  CardSchedule _good(CardSchedule current, DateTime now) {
-    if (current.state == CardLearningState.review) {
-      final interval = _scaledInterval(
-        current.interval,
-        current.ease,
-        minimum: graduatingInterval,
-      );
-      return current.copyWith(
-        state: CardLearningState.review,
-        reviewCount: current.reviewCount + 1,
-        correctCount: current.correctCount + 1,
-        interval: interval,
-        dueAt: now.add(interval),
-        lastReviewedAt: now,
-        consecutiveGoodCount: current.consecutiveGoodCount + 1,
-      );
-    }
-
-    return current.copyWith(
-      state: CardLearningState.review,
-      reviewCount: current.reviewCount + 1,
-      correctCount: current.correctCount + 1,
-      interval: graduatingInterval,
-      dueAt: now.add(graduatingInterval),
-      lastReviewedAt: now,
-      consecutiveGoodCount: current.consecutiveGoodCount + 1,
-    );
-  }
-
-  Duration _scaledInterval(
-    Duration current,
-    double factor, {
-    required Duration minimum,
-  }) {
-    final seconds = math.max(
-      minimum.inSeconds,
-      (current.inSeconds * factor).round(),
-    );
-    return Duration(seconds: seconds);
   }
 }

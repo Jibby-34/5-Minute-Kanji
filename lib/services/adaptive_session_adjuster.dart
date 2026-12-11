@@ -266,6 +266,10 @@ class AdaptiveSessionAdjuster {
 
   final AdaptiveQueueConfig config;
 
+  /// [protectedExtension] is the soft budget extension the session planner
+  /// gave this sitting's protected cards ([SessionPlanner.extensionFor]).
+  /// Mature reviews are only trimmed past [goal] plus that extension. Fills
+  /// still stop at [goal]: the extension never adds reviews.
   bool needsAdjustment({
     required Duration elapsed,
     required Duration goal,
@@ -273,9 +277,11 @@ class AdaptiveSessionAdjuster {
     required int adjustmentsUsed,
     int additionsUsed = 0,
     Duration? dayElapsed,
+    Duration protectedExtension = Duration.zero,
   }) {
     final remaining = _remaining(queue);
-    if (elapsed + remaining > goal + config.overrunThreshold) {
+    if (elapsed + remaining >
+        goal + protectedExtension + config.overrunThreshold) {
       if (adjustmentsUsed >= config.maximumAdjustmentsPerSession) return false;
       return queue.any((card) => card.canRemove);
     }
@@ -293,6 +299,7 @@ class AdaptiveSessionAdjuster {
     required int maxQueueLength,
     int additionsUsed = 0,
     Duration? dayElapsed,
+    Duration protectedExtension = Duration.zero,
   }) {
     final remainingBefore = _remaining(queue);
     final sittingProjected = elapsed + remainingBefore;
@@ -304,11 +311,13 @@ class AdaptiveSessionAdjuster {
         if (card.canRemove && !droppedIds.contains(card.id)) card.id,
     ];
 
-    if (sittingProjected > goal + config.overrunThreshold) {
+    if (sittingProjected >
+        goal + protectedExtension + config.overrunThreshold) {
       return _trim(
         elapsed: elapsed,
         fillElapsed: fillElapsed,
         goal: goal,
+        trimGoal: goal + protectedExtension,
         queue: queue,
         replacements: replacements,
         droppedIds: droppedIds,
@@ -375,6 +384,7 @@ class AdaptiveSessionAdjuster {
     required Duration elapsed,
     required Duration fillElapsed,
     required Duration goal,
+    required Duration trimGoal,
     required List<AdaptiveQueueCard> queue,
     required List<AdaptiveQueueCard> replacements,
     required Set<String> droppedIds,
@@ -398,8 +408,8 @@ class AdaptiveSessionAdjuster {
       );
     }
 
-    final target = goal > config.timeBuffer
-        ? goal - config.timeBuffer
+    final target = trimGoal > config.timeBuffer
+        ? trimGoal - config.timeBuffer
         : Duration.zero;
     final working = List<AdaptiveQueueCard>.from(queue);
     final dropped = Set<String>.from(droppedIds);

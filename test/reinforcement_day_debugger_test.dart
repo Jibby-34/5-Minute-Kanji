@@ -63,7 +63,7 @@ void main() {
 
       expect(diagnosis.eligibleCount, 20);
       expect(diagnosis.usableCount, 20);
-      expect(diagnosis.average, closeTo(0.85, 1e-9));
+      expect(diagnosis.average, closeTo(0.970, 1e-9));
       expect(diagnosis.lowCount, 0);
       expect(diagnosis.lowFraction, 0);
       expect(diagnosis.minimumMet, isTrue);
@@ -71,25 +71,25 @@ void main() {
       expect(diagnosis.dayType, StudyDayType.normal);
     });
 
-    test('a 0.65 queue stays Normal under the production average', () {
+    test('a 0.931 queue stays Normal under the production average', () {
       final diagnosis = policy.diagnose(
         ReinforcementDiagnosticSource.lowAverage.probabilities,
       );
 
-      expect(diagnosis.average, closeTo(0.65, 1e-9));
+      expect(diagnosis.average, closeTo(0.931, 1e-9));
       expect(diagnosis.lowCount, 0);
       expect(diagnosis.reasons, isEmpty);
       expect(diagnosis.dayType, StudyDayType.normal);
     });
 
-    test('a fragile tail stays Normal when 0.30 is above the low line', () {
+    test('a fragile tail stays Normal when 0.854 is above the low line', () {
       final diagnosis = policy.diagnose(
         ReinforcementDiagnosticSource.fragileTail.probabilities,
       );
 
       expect(diagnosis.lowCount, 0);
       expect(diagnosis.lowFraction, 0);
-      expect(diagnosis.average, greaterThan(0.40));
+      expect(diagnosis.average, greaterThan(0.878));
       expect(diagnosis.reasons, isEmpty);
       expect(diagnosis.dayType, StudyDayType.normal);
     });
@@ -99,7 +99,7 @@ void main() {
         ReinforcementDiagnosticSource.borderline.probabilities,
       );
 
-      expect(diagnosis.average, greaterThan(0.40));
+      expect(diagnosis.average, greaterThan(0.878));
       expect(diagnosis.lowCount, 0);
       expect(diagnosis.reasons, isEmpty);
       expect(diagnosis.dayType, StudyDayType.normal);
@@ -111,7 +111,7 @@ void main() {
       );
 
       expect(diagnosis.eligibleCount, 5);
-      expect(diagnosis.average, closeTo(0.20, 1e-9));
+      expect(diagnosis.average, closeTo(0.825, 1e-9));
       expect(diagnosis.lowCount, 0);
       expect(diagnosis.minimumMet, isFalse);
       expect(diagnosis.reasons, isEmpty);
@@ -145,7 +145,7 @@ void main() {
   group('threshold changes', () {
     test('raising the average threshold turns a healthy queue', () {
       final diagnosis = ReinforcementDayPolicy(
-        config: const ReinforcementDayConfig(averageRecallThreshold: 0.90),
+        config: const ReinforcementDayConfig(averageRecallThreshold: 0.98),
       ).diagnose(ReinforcementDiagnosticSource.healthy.probabilities);
 
       expect(diagnosis.dayType, StudyDayType.reinforcement);
@@ -164,10 +164,10 @@ void main() {
 
     test('lowering the average threshold lets a low average stay Normal', () {
       final diagnosis = ReinforcementDayPolicy(
-        config: const ReinforcementDayConfig(averageRecallThreshold: 0.60),
+        config: const ReinforcementDayConfig(averageRecallThreshold: 0.92),
       ).diagnose(ReinforcementDiagnosticSource.lowAverage.probabilities);
 
-      expect(diagnosis.average, greaterThan(0.60));
+      expect(diagnosis.average, greaterThan(0.92));
       expect(diagnosis.lowCount, 0);
       expect(diagnosis.dayType, StudyDayType.normal);
     });
@@ -175,8 +175,8 @@ void main() {
     test('the fragile tail can fire from the fraction alone', () {
       final diagnosis = ReinforcementDayPolicy(
         config: const ReinforcementDayConfig(
-          averageRecallThreshold: 0.50,
-          lowRecallThreshold: 0.35,
+          averageRecallThreshold: 0.90,
+          lowRecallThreshold: 0.866,
         ),
       ).diagnose(ReinforcementDiagnosticSource.fragileTail.probabilities);
 
@@ -187,7 +187,7 @@ void main() {
     test('loosening both thresholds keeps the borderline queue Normal', () {
       final diagnosis = ReinforcementDayPolicy(
         config: const ReinforcementDayConfig(
-          averageRecallThreshold: 0.60,
+          averageRecallThreshold: 0.92,
           lowRecallFractionThreshold: 0.26,
         ),
       ).diagnose(ReinforcementDiagnosticSource.borderline.probabilities);
@@ -199,15 +199,15 @@ void main() {
 
   group('boundaries', () {
     test('an average equal to the threshold stays Normal', () {
-      final diagnosis = policy.diagnose(List<double>.filled(8, 0.40));
+      final diagnosis = policy.diagnose(List<double>.filled(8, 0.878));
 
-      expect(diagnosis.average, closeTo(0.40, 1e-9));
+      expect(diagnosis.average, closeTo(0.878, 1e-9));
       expect(diagnosis.dayType, StudyDayType.normal);
       expect(diagnosis.reasons, isEmpty);
     });
 
     test('an average just under the threshold is Reinforcement Day', () {
-      final diagnosis = policy.diagnose(List<double>.filled(8, 0.39));
+      final diagnosis = policy.diagnose(List<double>.filled(8, 0.877));
 
       expect(diagnosis.reasons, [ReinforcementTriggerReason.averageRecall]);
     });
@@ -215,7 +215,7 @@ void main() {
     test('recall equal to the low threshold is not a low card', () {
       final diagnosis = policy.diagnose([
         ...List<double>.filled(6, 1),
-        ...List<double>.filled(2, 0.20),
+        ...List<double>.filled(2, 0.825),
       ]);
 
       expect(diagnosis.lowCount, 0);
@@ -225,7 +225,7 @@ void main() {
     test('two cards just under the low threshold are exactly a quarter', () {
       final diagnosis = policy.diagnose([
         ...List<double>.filled(6, 1),
-        ...List<double>.filled(2, 0.199),
+        ...List<double>.filled(2, 0.824),
       ]);
 
       expect(diagnosis.lowFraction, closeTo(0.25, 1e-9));
@@ -233,7 +233,7 @@ void main() {
     });
 
     test('one low card in eight stays under the fraction', () {
-      final diagnosis = policy.diagnose([...List<double>.filled(7, 1), 0]);
+      final diagnosis = policy.diagnose([...List<double>.filled(7, 1), 0.5]);
 
       expect(diagnosis.lowFraction, closeTo(0.125, 1e-9));
       expect(diagnosis.dayType, StudyDayType.normal);
@@ -354,8 +354,11 @@ void main() {
 
       expect(harness.snapshot(), before);
       expect(controller.workload.dayPolicy.config.minimumDueCards, 8);
-      expect(controller.workload.dayPolicy.config.averageRecallThreshold, 0.40);
-      expect(controller.workload.dayPolicy.config.lowRecallThreshold, 0.20);
+      expect(
+        controller.workload.dayPolicy.config.averageRecallThreshold,
+        0.878,
+      );
+      expect(controller.workload.dayPolicy.config.lowRecallThreshold, 0.825);
       expect(harness.curriculum.record.studiedIds, {'kept'});
       expect(harness.curriculum.record.backfillCompleted, isFalse);
       expect(harness.access.studiedCount, 0);
@@ -468,7 +471,7 @@ void main() {
       expect(find.text('Eligible due cards: 20'), findsOneWidget);
 
       await _reveal(tester, find.byKey(const Key('debug-average')));
-      await tester.enterText(find.byKey(const Key('debug-average')), '0.90');
+      await tester.enterText(find.byKey(const Key('debug-average')), '0.98');
       await tester.pump();
       expect(find.text('Predicted: Reinforcement Day'), findsOneWidget);
       await _scrollTo(tester, find.text('STUDY PLAN'));

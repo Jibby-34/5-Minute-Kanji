@@ -9,11 +9,16 @@ import 'recall_estimator.dart';
 ///
 /// Change these values to retune the trigger. [ReinforcementDayPolicy] reads
 /// them and does not keep a second copy of the numbers.
+///
+/// Recall is FSRS retrievability, which is 0.90 when a card is exactly due
+/// and falls slowly after that. The thresholds are the FSRS values at the
+/// same overdue points the pre-FSRS half-life estimator used (0.40 and 0.20
+/// there): about 1.3 and 2.3 intervals since the last review.
 class ReinforcementDayConfig {
   const ReinforcementDayConfig({
     this.minimumDueCards = 8,
-    this.averageRecallThreshold = 0.40,
-    this.lowRecallThreshold = 0.20,
+    this.averageRecallThreshold = 0.878,
+    this.lowRecallThreshold = 0.825,
     this.lowRecallFractionThreshold = 0.25,
   });
 

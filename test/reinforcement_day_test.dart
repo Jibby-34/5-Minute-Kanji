@@ -48,7 +48,7 @@ void main() {
     });
 
     test('a healthy average and a small low-recall share stay normal', () {
-      final recall = [...filled(7, 0.95), 0.1];
+      final recall = [...filled(7, 0.99), 0.79];
       expect(policy.dayTypeFor(recall), StudyDayType.normal);
       expect(
         _average(recall),
@@ -58,14 +58,14 @@ void main() {
     });
 
     test('a low average triggers reinforcement on its own', () {
-      final recall = filled(8, 0.30);
+      final recall = filled(8, 0.85);
       expect(_average(recall), lessThan(config.averageRecallThreshold));
       expect(_lowFraction(recall), lessThan(0.25));
       expect(policy.dayTypeFor(recall), StudyDayType.reinforcement);
     });
 
     test('the low-recall fraction triggers reinforcement on its own', () {
-      final recall = [...filled(6, 1), ...filled(2, 0)];
+      final recall = [...filled(6, 1), ...filled(2, 0.6)];
       expect(
         _average(recall),
         greaterThanOrEqualTo(config.averageRecallThreshold),
@@ -79,18 +79,18 @@ void main() {
     });
 
     test('thresholds use strict probability checks and an inclusive share', () {
-      expect(policy.dayTypeFor(filled(8, 0.40)), StudyDayType.normal);
-      expect(policy.dayTypeFor(filled(8, 0.39)), StudyDayType.reinforcement);
+      expect(policy.dayTypeFor(filled(8, 0.878)), StudyDayType.normal);
+      expect(policy.dayTypeFor(filled(8, 0.877)), StudyDayType.reinforcement);
 
-      final onLowLine = [...filled(6, 1), ...filled(2, 0.20)];
+      final onLowLine = [...filled(6, 1), ...filled(2, 0.825)];
       expect(_lowFraction(onLowLine), 0);
       expect(policy.dayTypeFor(onLowLine), StudyDayType.normal);
 
-      final justUnderShare = [...filled(7, 1.0), 0.0];
+      final justUnderShare = [...filled(7, 1.0), 0.5];
       expect(_lowFraction(justUnderShare), lessThan(0.25));
       expect(policy.dayTypeFor(justUnderShare), StudyDayType.normal);
 
-      final exactShare = [...filled(6, 1), ...filled(2, 0.199)];
+      final exactShare = [...filled(6, 1), ...filled(2, 0.824)];
       expect(
         _average(exactShare),
         greaterThanOrEqualTo(config.averageRecallThreshold),
@@ -401,11 +401,11 @@ void main() {
         StudyDayType.normal,
       );
       expect(
-        await day({for (var i = 0; i < 8; i++) 'r$i': 0.40}),
+        await day({for (var i = 0; i < 8; i++) 'r$i': 0.878}),
         StudyDayType.normal,
       );
       expect(
-        await day({for (var i = 0; i < 8; i++) 'r$i': 0.39}),
+        await day({for (var i = 0; i < 8; i++) 'r$i': 0.877}),
         StudyDayType.reinforcement,
       );
       expect(
@@ -413,14 +413,14 @@ void main() {
         StudyDayType.reinforcement,
       );
       expect(
-        await day({for (var i = 0; i < 7; i++) 'h$i': 1, 'l0': 0}),
+        await day({for (var i = 0; i < 7; i++) 'h$i': 1, 'l0': 0.5}),
         StudyDayType.normal,
       );
       expect(
         await day({
           for (var i = 0; i < 6; i++) 'h$i': 1,
-          'l0': 0.20,
-          'l1': 0.20,
+          'l0': 0.825,
+          'l1': 0.825,
         }),
         StudyDayType.normal,
       );

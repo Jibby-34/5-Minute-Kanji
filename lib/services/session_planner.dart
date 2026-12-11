@@ -20,13 +20,17 @@ class SessionCandidate {
   final Duration estimated;
   final bool isNew;
 
-  /// Cards that always join the sitting: yesterday's Learn follow-ups, and
+  /// Protected cards that always join the sitting: cards in their FSRS
+  /// learning or relearning steps ([CardSchedule.isLearningProtected]), and
   /// kanji returning after a rest as new cards.
   ///
   /// They are selected even when that pushes the sitting past the time
-  /// budget or the new-kanji cap. After the second review, follow-ups
-  /// drop this flag and fill leftover time by priority.
+  /// budget or the new-kanji cap. Once FSRS graduates a card to review it
+  /// drops this flag and competes on priority with other mature reviews.
   final bool mustInclude;
+
+  /// Never deferred for time: today's new kanji and [mustInclude] cards.
+  bool get isProtected => isNew || mustInclude;
 
   /// Seconds reserved in the sitting. A new kanji is introduced and then
   /// retrieved before the sitting ends, so its one-showing estimate counts
@@ -62,24 +66,58 @@ class PlannedSession {
 
 /// Picks cards for a time budget.
 ///
-/// Every new kanji allowed today is included, even when that pushes the
-/// sitting past the budget. Cards learned yesterday that have not had
-/// their second review are included the same way. Each new kanji reserves
-/// two showings — the introduction and the retrieval later in the same
-/// sitting — and other reviews then fill whatever time is left, highest
-/// priority first. Greedy, not optimal. A review is skipped when it would
-/// push the sitting past the time budget, unless it is the only card and
-/// leaving it out would drop an important review forever. Scoring stays
-/// outside this class.
+/// Protected cards are reserved first and are never dropped for time:
+/// every new kanji allowed today, cards in their learning or relearning
+/// steps, and kanji returning from a rest. Each new kanji reserves two
+/// showings — the introduction and the retrieval later in the same
+/// sitting. Mature reviews then fill whatever time is left, highest
+/// priority first.
+///
+/// When protected cards are in the sitting and still fit inside the budget,
+/// the budget stretches by up to [protectedGrace] (never by more than the
+/// protected cards themselves cost), so a day with new or relearning kanji
+/// does not squeeze out the reviews that would otherwise just fit. When the
+/// protected cards alone pass the budget they are all still included and
+/// mature reviews wait for a later sitting.
+///
+/// Greedy and deterministic: ties break on card id, so the same inputs give
+/// the same sitting. A review is skipped when it would push the sitting
+/// past the cap, unless it is the only card and leaving it out would drop an
+/// important review forever. Scoring stays outside this class.
 class SessionPlanner {
   const SessionPlanner({
     this.upperTolerance = 1.0,
+    this.protectedGrace = defaultProtectedGrace,
     this.arranger = const DueCardSelector(),
   });
+
+  /// Soft extension of the daily budget for sittings with protected cards.
+  static const Duration defaultProtectedGrace = Duration(seconds: 45);
+
+  /// How far past [budget] mature reviews may fill because the sitting
+  /// holds [protectedTime] of protected cards: the smaller of that time and
+  /// [grace].
+  ///
+  /// Zero when the protected cards alone already pass the budget. They are
+  /// the overrun then, and mature reviews wait instead of adding to it.
+  static Duration extensionFor(
+    Duration protectedTime, {
+    required Duration budget,
+    Duration grace = defaultProtectedGrace,
+  }) {
+    if (protectedTime <= Duration.zero || grace <= Duration.zero) {
+      return Duration.zero;
+    }
+    if (protectedTime > budget) return Duration.zero;
+    return protectedTime < grace ? protectedTime : grace;
+  }
 
   /// Reviews stop at the budget. 1.0 is a hard cap; new kanji may still
   /// push the sitting past it because every allowed new card is included.
   final double upperTolerance;
+
+  /// See [defaultProtectedGrace]. Zero turns the soft extension off.
+  final Duration protectedGrace;
   final DueCardSelector arranger;
 
   PlannedSession plan({
@@ -107,10 +145,10 @@ class SessionPlanner {
             .where((candidate) => !candidate.isNew && !candidate.mustInclude)
             .toList()
           ..sort(_byPriority);
-    final upper = _upperSeconds(budget);
     final chosen = <SessionCandidate>[];
     var used = 0;
 
+    // 1. Reserve every protected card, whatever the budget says.
     for (final candidate in news) {
       chosen.add(candidate);
       used += candidate.reservedSeconds;
@@ -119,6 +157,15 @@ class SessionPlanner {
       chosen.add(candidate);
       used += candidate.reservedSeconds;
     }
+
+    // 2. Mature reviews fill what is left of the budget plus the soft
+    //    extension the protected cards earned.
+    final extension = extensionFor(
+      Duration(seconds: used),
+      budget: Duration(seconds: _upperSeconds(budget)),
+      grace: protectedGrace,
+    );
+    final upper = _upperSeconds(budget) + extension.inSeconds;
 
     for (final candidate in reviews) {
       final seconds = candidate.reservedSeconds;

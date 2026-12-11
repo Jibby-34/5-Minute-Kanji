@@ -1,7 +1,8 @@
 /// Sample queues for the Reinforcement Day debugger.
 ///
-/// Each list is a set of recall probabilities. The debugger evaluates them
-/// with the production diagnosis and does not read or write cards.
+/// Each list is a set of recall probabilities on the FSRS retrievability
+/// scale (0.90 when a card is exactly due). The debugger evaluates them with
+/// the production diagnosis and does not read or write cards.
 enum ReinforcementDiagnosticSource {
   liveQueue,
   healthy,
@@ -24,13 +25,13 @@ enum ReinforcementDiagnosticSource {
   String get detail => switch (this) {
     ReinforcementDiagnosticSource.liveQueue =>
       'Cards due today, read from this device.',
-    ReinforcementDiagnosticSource.healthy => '20 cards at 0.85.',
-    ReinforcementDiagnosticSource.lowAverage => '20 cards at 0.65.',
+    ReinforcementDiagnosticSource.healthy => '20 cards at 0.970.',
+    ReinforcementDiagnosticSource.lowAverage => '20 cards at 0.931.',
     ReinforcementDiagnosticSource.fragileTail =>
-      '6 cards at 0.30 and 14 cards at 0.85.',
+      '6 cards at 0.854 and 14 cards at 0.970.',
     ReinforcementDiagnosticSource.borderline =>
-      '5 cards at 0.39 and 15 cards at 0.80.',
-    ReinforcementDiagnosticSource.smallQueue => '5 cards at 0.20.',
+      '5 cards at 0.876 and 15 cards at 0.961.',
+    ReinforcementDiagnosticSource.smallQueue => '5 cards at 0.825.',
     ReinforcementDiagnosticSource.empty => 'No cards.',
   };
 
@@ -42,17 +43,17 @@ enum ReinforcementDiagnosticSource {
   /// the device.
   List<double> get probabilities => switch (this) {
     ReinforcementDiagnosticSource.liveQueue => const [],
-    ReinforcementDiagnosticSource.healthy => _filled(20, 0.85),
-    ReinforcementDiagnosticSource.lowAverage => _filled(20, 0.65),
+    ReinforcementDiagnosticSource.healthy => _filled(20, 0.970),
+    ReinforcementDiagnosticSource.lowAverage => _filled(20, 0.931),
     ReinforcementDiagnosticSource.fragileTail => [
-      ..._filled(6, 0.30),
-      ..._filled(14, 0.85),
+      ..._filled(6, 0.854),
+      ..._filled(14, 0.970),
     ],
     ReinforcementDiagnosticSource.borderline => [
-      ..._filled(5, 0.39),
-      ..._filled(15, 0.80),
+      ..._filled(5, 0.876),
+      ..._filled(15, 0.961),
     ],
-    ReinforcementDiagnosticSource.smallQueue => _filled(5, 0.20),
+    ReinforcementDiagnosticSource.smallQueue => _filled(5, 0.825),
     ReinforcementDiagnosticSource.empty => const [],
   };
 }

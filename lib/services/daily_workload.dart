@@ -545,7 +545,7 @@ class DailyWorkloadService {
       isNew: isNew,
       mustInclude: isNew
           ? (schedule?.returningFromTricky ?? false)
-          : (schedule?.isYoungLearnFollowUp ?? false),
+          : (schedule?.isLearningProtected ?? false),
       priority: scorer.score(
         schedule: schedule,
         now: now,

@@ -18,6 +18,11 @@ class CardSchedule {
     this.returningFromTricky = false,
     this.imported = false,
     this.importUpdatedAt,
+    this.stability,
+    this.difficulty,
+    this.learningStep,
+    this.relearning = false,
+    this.lapses = 0,
   });
 
   factory CardSchedule.fresh(String cardId, DateTime now) {
@@ -39,7 +44,12 @@ class CardSchedule {
   final int correctCount;
   final int incorrectCount;
   final DateTime dueAt;
+
+  /// Scheduled gap between the last answer and [dueAt].
   final Duration interval;
+
+  /// Legacy ease factor. Kept so older saves round-trip and to seed FSRS
+  /// difficulty for them. FSRS uses [difficulty] and no longer changes it.
   final double ease;
   final DateTime? lastReviewedAt;
   final int consecutiveGoodCount;
@@ -69,6 +79,30 @@ class CardSchedule {
   /// Compared with a repeat import so an older file cannot rewind a newer
   /// one. Null when the export had no such timestamp. Not a review time.
   final DateTime? importUpdatedAt;
+
+  /// FSRS stability in days: how long until recall drops to 90%.
+  ///
+  /// Null on cards saved before FSRS and on cards not yet answered. Those are
+  /// seeded from [interval] and [ease] when FSRS first reads them, so older
+  /// progress keeps its due date and is never reset to new.
+  final double? stability;
+
+  /// FSRS difficulty, 1 (easy) to 10 (hard). Null until FSRS writes it.
+  final double? difficulty;
+
+  /// FSRS learning or relearning step. Null in review, and on learning
+  /// cards that entered learning without the Learn flow (placement, import).
+  final int? learningStep;
+
+  /// In learning because a review card was missed (FSRS relearning).
+  final bool relearning;
+
+  /// Times a review card was missed and sent to relearning.
+  ///
+  /// Counted from the FSRS switch on; older saves start at zero.
+  final int lapses;
+
+  bool get isRelearning => state == CardLearningState.learning && relearning;
 
   bool get isTricky => trickyAtStudyDay != null;
 
@@ -101,6 +135,26 @@ class CardSchedule {
         interval < const Duration(days: 1);
   }
 
+  /// In a protected early stage that the time budget never pushes out.
+  ///
+  /// Covers the FSRS learning and relearning steps: a kanji introduced
+  /// through Learn, its same-sitting retrieval and next-day follow-up, and a
+  /// missed review card working back through the same two steps. Once FSRS
+  /// graduates the card to review it competes on priority like any other.
+  ///
+  /// Placement guesses and imported learning cards are not protected until
+  /// the learner answers them here. Saves from before FSRS are read by their
+  /// old signs: a sub-day learning interval, or [isYoungLearnFollowUp].
+  bool get isLearningProtected {
+    if (isTricky) return false;
+    if (state == CardLearningState.learning) {
+      if (learningStep != null) return true;
+      if (imported) return false;
+      return interval < const Duration(days: 1);
+    }
+    return isYoungLearnFollowUp;
+  }
+
   CardSchedule copyWith({
     CardLearningState? state,
     int? reviewCount,
@@ -117,6 +171,12 @@ class CardSchedule {
     bool? returningFromTricky,
     bool? imported,
     DateTime? importUpdatedAt,
+    double? stability,
+    double? difficulty,
+    int? learningStep,
+    bool clearLearningStep = false,
+    bool? relearning,
+    int? lapses,
   }) {
     return CardSchedule(
       cardId: cardId,
@@ -136,6 +196,13 @@ class CardSchedule {
       returningFromTricky: returningFromTricky ?? this.returningFromTricky,
       imported: imported ?? this.imported,
       importUpdatedAt: importUpdatedAt ?? this.importUpdatedAt,
+      stability: stability ?? this.stability,
+      difficulty: difficulty ?? this.difficulty,
+      learningStep: clearLearningStep
+          ? null
+          : (learningStep ?? this.learningStep),
+      relearning: relearning ?? this.relearning,
+      lapses: lapses ?? this.lapses,
     );
   }
 
@@ -159,6 +226,11 @@ class CardSchedule {
       returningFromTricky: returningFromTricky,
       imported: imported,
       importUpdatedAt: importUpdatedAt,
+      stability: stability,
+      difficulty: difficulty,
+      learningStep: learningStep,
+      relearning: relearning,
+      lapses: lapses,
     );
   }
 
@@ -180,6 +252,11 @@ class CardSchedule {
       'imported': imported,
       if (importUpdatedAt != null)
         'importUpdatedAt': importUpdatedAt!.toIso8601String(),
+      if (stability != null) 'stability': stability,
+      if (difficulty != null) 'difficulty': difficulty,
+      if (learningStep != null) 'learningStep': learningStep,
+      if (relearning) 'relearning': true,
+      if (lapses != 0) 'lapses': lapses,
     };
   }
 
@@ -208,10 +285,23 @@ class CardSchedule {
         returningFromTricky: json['returningFromTricky'] as bool? ?? false,
         imported: json['imported'] as bool? ?? false,
         importUpdatedAt: _optionalDate(json['importUpdatedAt']),
+        stability: _positiveDouble(json['stability']),
+        difficulty: _positiveDouble(json['difficulty']),
+        learningStep: (json['learningStep'] as num?)?.toInt(),
+        relearning: json['relearning'] as bool? ?? false,
+        lapses: (json['lapses'] as num?)?.toInt() ?? 0,
       );
     } catch (_) {
       return null;
     }
+  }
+
+  /// A finite positive number, or null so FSRS reseeds a damaged value.
+  static double? _positiveDouble(Object? raw) {
+    if (raw is! num) return null;
+    final value = raw.toDouble();
+    if (!value.isFinite || value <= 0) return null;
+    return value;
   }
 
   static DateTime? _optionalDate(Object? raw) {

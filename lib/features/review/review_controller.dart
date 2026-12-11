@@ -28,6 +28,7 @@ import '../../services/due_card_selector.dart';
 import '../../services/kanji_status_resolver.dart';
 import '../../services/mark_as_known.dart';
 import '../../services/review_session.dart';
+import '../../services/session_planner.dart';
 import '../../services/srs_scheduler.dart';
 import '../../services/streak_service.dart';
 
@@ -75,6 +76,7 @@ class ReviewController extends ChangeNotifier {
     );
     if (schedules != null) {
       _schedules = Map<String, CardSchedule>.from(schedules);
+      _openingSchedules = Map<String, CardSchedule>.unmodifiable(schedules);
       _applyPhaseForCurrent();
       ready = true;
       _beginCardTiming();
@@ -128,6 +130,15 @@ class ReviewController extends ChangeNotifier {
   AdaptiveQueueDecision? lastQueueAdjustment;
   KanjiCard? _visibleCard;
   Map<String, CardSchedule> _schedules = {};
+
+  /// Schedules as they stood when the sitting opened. The soft budget
+  /// extension is fixed from these, so studying a protected card does not
+  /// shrink it mid-sitting.
+  Map<String, CardSchedule>? _openingSchedules;
+
+  /// [SessionPlanner.extensionFor] the protected cards this sitting opened
+  /// with. Computed once, on the first adaptive check.
+  Duration? _protectedExtension;
   int padGeneration = 0;
   bool _disposed = false;
   bool _acceptedExtraTime = false;
@@ -210,6 +221,7 @@ class ReviewController extends ChangeNotifier {
       final schedules = await progressRepository.getSchedules();
       if (!_disposed && !ready) {
         _schedules = Map<String, CardSchedule>.from(schedules);
+        _openingSchedules = Map<String, CardSchedule>.unmodifiable(schedules);
         ready = true;
         _applyPhaseForCurrent();
         _beginCardTiming();
@@ -969,9 +981,15 @@ class ReviewController extends ChangeNotifier {
       if (!_reviewTimeReady) await hydrate();
       if (_disposed) return;
       final settings = await progressRepository.getSettings();
-      final goal = Duration(minutes: settings.dailyStudyMinutes);
       final estimator = timeEstimator.withModel(
         await progressRepository.getReviewDurationModel(),
+      );
+      final goal = Duration(minutes: settings.dailyStudyMinutes);
+      // Same soft extension the planner gave this sitting's protected cards,
+      // so the adjuster only trims mature reviews past that point.
+      final extension = _protectedExtension ??= _openingProtectedExtension(
+        estimator,
+        goal,
       );
       final studyNow = _onSessionDay(now);
       final queue = _queueSnapshots(estimator, studyNow);
@@ -984,6 +1002,7 @@ class ReviewController extends ChangeNotifier {
         adjustmentsUsed: session.trimsMade,
         additionsUsed: session.additionsMade,
         dayElapsed: dayElapsed,
+        protectedExtension: extension,
       )) {
         return;
       }
@@ -999,6 +1018,7 @@ class ReviewController extends ChangeNotifier {
         additionsUsed: session.additionsMade,
         maxQueueLength: session.initialCount,
         dayElapsed: dayElapsed,
+        protectedExtension: extension,
       );
       if (!decision.changed) return;
       session.applyAdaptiveSteps(decision.steps);
@@ -1007,6 +1027,30 @@ class ReviewController extends ChangeNotifier {
     } catch (error) {
       if (kDebugMode) debugPrint('Adaptive queue skipped: $error');
     }
+  }
+
+  Duration _openingProtectedExtension(
+    CardTimeEstimator estimator,
+    Duration budget,
+  ) {
+    // Not loaded yet means no protected time is known: no extension.
+    final opening = _openingSchedules;
+    if (opening == null) return Duration.zero;
+    var seconds = 0;
+    for (final card in session.pool) {
+      final schedule = opening[card.id];
+      final isNew = selector.isNew(schedule);
+      if (!isNew && !(schedule?.isLearningProtected ?? false)) continue;
+      seconds += _plannedBudget(
+        estimator,
+        isNew ? null : schedule,
+        asNewCard: isNew,
+      ).inSeconds;
+    }
+    return SessionPlanner.extensionFor(
+      Duration(seconds: seconds),
+      budget: budget,
+    );
   }
 
   List<AdaptiveQueueCard> _queueSnapshots(
@@ -1050,7 +1094,7 @@ class ReviewController extends ChangeNotifier {
           failed ||
           isNew ||
           learning ||
-          (schedule?.isYoungLearnFollowUp ?? false),
+          (schedule?.isLearningProtected ?? false),
       isCurrent: isCurrent,
     );
   }

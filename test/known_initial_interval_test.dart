@@ -386,7 +386,7 @@ void main() {
     },
   );
 
-  test('Again and Good still use the existing SRS intervals', () {
+  test('Again and Good on a known card go through FSRS', () {
     final initial = calculateProficiencyAdjustedKnownInterval(
       kanjiId: 'reviewed',
       difficulty: 40,
@@ -405,10 +405,11 @@ void main() {
       result: ReviewResult.good,
       now: later,
     );
-    final scaled = (initial.inSeconds * SrsEngine.defaultEase).round();
-    final minimum = SrsEngine.graduatingInterval.inSeconds;
-    final expectedGood = Duration(seconds: scaled < minimum ? minimum : scaled);
-    expect(good.interval, expectedGood);
+    // The known interval seeded FSRS stability; an on-time Good grows it.
+    expect(known.stability, closeTo(initial.inSeconds / 86400, 1e-9));
+    expect(good.state, CardLearningState.review);
+    expect(good.stability, greaterThan(known.stability!));
+    expect(good.interval, greaterThan(initial));
     expect(
       good.interval.inSeconds,
       greaterThan(SrsEngine.graduatingInterval.inSeconds),

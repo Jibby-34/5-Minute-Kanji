@@ -81,10 +81,11 @@ void main() {
 
       final schedule = await progress.getSchedule('a');
       expect(schedule!.state, CardLearningState.review);
-      expect(
-        schedule.interval,
-        const Duration(days: 3) - const Duration(hours: 12),
-      );
+      // Reviewed again the same moment it was last reviewed: FSRS gives a
+      // same-day review only a short-term stability bump, so the interval
+      // stays at one day instead of multiplying.
+      expect(schedule.interval, const Duration(days: 1));
+      expect(schedule.stability, greaterThan(1));
       expect(schedule.dueAt, now.add(schedule.interval));
       expect(schedule.reviewCount, 2);
       expect(schedule.correctCount, 2);
@@ -176,7 +177,13 @@ void main() {
 
       expect(summary, isNotNull);
       final schedule = await progress.getSchedule('a');
-      expect(schedule!.state, CardLearningState.review);
+      // The miss sent the review card to FSRS relearning. The same-sitting
+      // Good moves it to the next-day relearning step.
+      expect(schedule!.state, CardLearningState.learning);
+      expect(schedule.isRelearning, isTrue);
+      expect(schedule.learningStep, 1);
+      expect(schedule.lapses, 1);
+      expect(schedule.isLearningProtected, isTrue);
       expect(schedule.dueAt, now.add(SrsEngine.graduatingInterval));
       expect(schedule.reviewCount, 3);
       expect(schedule.incorrectCount, 1);
