@@ -16,6 +16,9 @@ const _planFill = Color(0xFFFBF9F5);
 /// New-kanji share of the plan bar. The same indigo as the welcome example.
 const _newKanji = Color(0xFF8E96C4);
 
+/// Returning-kanji share. A soft ochre as muted as the indigo beside it.
+const _returningKanji = Color(0xFFCCAD5C);
+
 /// Today's sitting: total time, the split between reviews and new kanji,
 /// and the count and estimate for each.
 ///
@@ -95,10 +98,8 @@ class StudyPlanCard extends StatelessWidget {
           ),
           if (plan.returningCards > 0) ...[
             const SizedBox(height: 10),
-            // Shares the review colour: the bar counts it with kanji
-            // already met.
             _PlanCategory(
-              color: AppColors.indigo,
+              color: _returningKanji,
               label: 'Returning',
               count: _cardsLabel(plan.returningCards),
               time: _categoryTime(
@@ -383,18 +384,27 @@ class _PlanBar extends StatelessWidget {
                     gap: gap,
                     minimum: minimum,
                   );
+                  final segments = [
+                    if (widths.reviews > 0)
+                      _BarSegment(
+                        width: widths.reviews,
+                        color: AppColors.indigo,
+                      ),
+                    if (widths.fresh > 0)
+                      _BarSegment(width: widths.fresh, color: _newKanji),
+                    if (widths.returning > 0)
+                      _BarSegment(
+                        width: widths.returning,
+                        color: _returningKanji,
+                      ),
+                  ];
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (widths.reviews > 0)
-                        _BarSegment(
-                          width: widths.reviews,
-                          color: AppColors.indigo,
-                        ),
-                      if (widths.reviews > 0 && widths.fresh > 0)
-                        const SizedBox(width: gap),
-                      if (widths.fresh > 0)
-                        _BarSegment(width: widths.fresh, color: _newKanji),
+                      for (final (index, segment) in segments.indexed) ...[
+                        if (index > 0) const SizedBox(width: gap),
+                        segment,
+                      ],
                     ],
                   );
                 },

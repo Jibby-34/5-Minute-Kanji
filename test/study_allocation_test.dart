@@ -63,4 +63,33 @@ void main() {
     expect(StudyAllocation.empty.segmentWidths(width: 280).reviews, 0);
     expect(StudyAllocation.empty.segmentWidths(width: 280).fresh, 0);
   });
+
+  test('a returning kanji gets its own segment', () {
+    const plan = StudyAllocation(
+      reviewCards: 5,
+      reviewSeconds: 100,
+      newCards: 2,
+      newSeconds: 60,
+      returningCards: 1,
+      returningSeconds: 40,
+    );
+    final widths = plan.segmentWidths(width: 306);
+    expect(widths.reviews, closeTo(150, 0.01));
+    expect(widths.fresh, closeTo(90, 0.01));
+    expect(widths.returning, closeTo(60, 0.01));
+    expect(plan.totalSeconds, 200);
+  });
+
+  test('a tiny returning share stays visible', () {
+    const plan = StudyAllocation(
+      reviewCards: 50,
+      reviewSeconds: 1000,
+      returningCards: 1,
+      returningSeconds: 5,
+    );
+    final widths = plan.segmentWidths(width: 303);
+    expect(widths.returning, 8);
+    expect(widths.fresh, 0);
+    expect(widths.reviews + widths.returning + 3, closeTo(303, 0.01));
+  });
 }
