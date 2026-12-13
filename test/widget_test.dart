@@ -332,11 +332,10 @@ void main() {
 
     expect(find.text('0'), findsWidgets);
     expect(find.text('STUDY PLAN'), findsNothing);
-    expect(find.text("You're all caught up."), findsOneWidget);
+    expect(find.text("You're done for today!"), findsOneWidget);
     expect(find.text('Start Review'), findsNothing);
     expect(find.text('Practice Anyway'), findsNothing);
     expect(find.text('Study Anyway'), findsNothing);
-    expect(find.textContaining('Next review:'), findsOneWidget);
   });
 
   testWidgets('progress survives a new repository instance after learn', (

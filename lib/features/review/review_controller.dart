@@ -178,6 +178,13 @@ class ReviewController extends ChangeNotifier {
 
   bool get isComplete => session.isComplete;
 
+  /// The card on screen is a tricky kanji back from its rest.
+  bool get currentIsReturning {
+    final card = current;
+    if (card == null) return false;
+    return _schedules[card.id]?.returningFromTricky ?? false;
+  }
+
   StartOfDay get startOfDay => _startOfDay;
 
   /// Cards still left to draw: queued items, plus the first retrieval each
@@ -398,6 +405,9 @@ class ReviewController extends ChangeNotifier {
           await progressRepository.getSchedule(card.id) ??
           CardSchedule.fresh(card.id, now);
       final wasNew = existing.state == CardLearningState.newCard;
+      // Back from a tricky rest: relearned like a new kanji, but it does not
+      // use up today's new-kanji allowance or count as one learned.
+      final wasReturning = existing.returningFromTricky;
       final access = curriculumAccess;
       var recorded = false;
       if (wasNew && access != null) {
@@ -417,18 +427,20 @@ class ReviewController extends ChangeNotifier {
       _schedules[card.id] = updated;
       final Duration? predicted;
       if (wasNew) {
-        _newCardsLearned++;
+        if (!wasReturning) _newCardsLearned++;
         _introducedIds.add(card.id);
         predicted = await _recordPace(
           schedule: existing,
           isNew: true,
           duration: active,
         );
-        final daily = (await progressRepository.getDailyNewKanji()).forDay(
-          _onSessionDay(now),
-          startOfDay: dayBoundary,
-        );
-        await progressRepository.saveDailyNewKanji(daily.increment());
+        if (!wasReturning) {
+          final daily = (await progressRepository.getDailyNewKanji()).forDay(
+            _onSessionDay(now),
+            startOfDay: dayBoundary,
+          );
+          await progressRepository.saveDailyNewKanji(daily.increment());
+        }
         await _countStudyDay(_onSessionDay(now), dayBoundary);
       } else {
         predicted = null;

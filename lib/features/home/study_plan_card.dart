@@ -41,7 +41,8 @@ class StudyPlanCard extends StatelessWidget {
     final total = plan.totalKnown
         ? formatPlanDuration(
             roundPlanSeconds(plan.reviewSeconds) +
-                roundPlanSeconds(plan.newSeconds),
+                roundPlanSeconds(plan.newSeconds) +
+                roundPlanSeconds(plan.returningSeconds),
           )
         : _unavailableTime;
 
@@ -92,6 +93,20 @@ class StudyPlanCard extends StatelessWidget {
             count: _cardsLabel(plan.newCards),
             time: _categoryTime(plan.newSeconds, known: plan.newTimeKnown),
           ),
+          if (plan.returningCards > 0) ...[
+            const SizedBox(height: 10),
+            // Shares the review colour: the bar counts it with kanji
+            // already met.
+            _PlanCategory(
+              color: AppColors.indigo,
+              label: 'Returning',
+              count: _cardsLabel(plan.returningCards),
+              time: _categoryTime(
+                plan.returningSeconds,
+                known: plan.returningTimeKnown,
+              ),
+            ),
+          ],
           if (trial != null) ...[
             const SizedBox(height: 12),
             const Divider(height: 1, thickness: 1, color: _line),
@@ -352,7 +367,8 @@ class _PlanBar extends StatelessWidget {
         ? 'Estimated time split unavailable'
         : 'Estimated time split. '
               'Reviews ${formatPlanDurationSpoken(plan.reviewSeconds)}. '
-              'New kanji ${formatPlanDurationSpoken(plan.newSeconds)}.';
+              'New kanji ${formatPlanDurationSpoken(plan.newSeconds)}.'
+              '${plan.returningCards > 0 ? ' Returning ${formatPlanDurationSpoken(plan.returningSeconds)}.' : ''}';
 
     return Semantics(
       label: described,

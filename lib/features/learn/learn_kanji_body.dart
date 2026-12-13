@@ -15,9 +15,15 @@ import '../stroke_order/kanji_stroke_animation.dart';
 /// Component characters are not listed here. The mnemonic already links each
 /// building block, and a second list only repeated that.
 class LearnKanjiBody extends StatelessWidget {
-  const LearnKanjiBody({super.key, required this.card});
+  const LearnKanjiBody({super.key, required this.card, this.returning = false});
 
   final KanjiCard card;
+
+  /// A tricky kanji back from its rest, so the learner knows why a familiar
+  /// character is being taught again.
+  final bool returning;
+
+  static const returningNote = 'Back for another try';
 
   /// Large enough to lead the screen, small enough that the meaning stays
   /// close underneath on a phone.
@@ -35,6 +41,16 @@ class LearnKanjiBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (returning) ...[
+              Text(
+                returningNote,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             Center(
               child: KanjiStrokeAnimation(
                 character: card.character,

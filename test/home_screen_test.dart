@@ -302,7 +302,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('nothing due shows a calm empty state', (tester) async {
+  testWidgets('nothing due shows the same completed screen', (tester) async {
     final now = DateTime(2026, 10, 26, 9);
     final cards = [testCard('r1')];
     final controller = HomeController(
@@ -321,11 +321,15 @@ void main() {
     await controller.load();
     await pumpController(tester, controller);
 
-    expect(find.text("You're all caught up."), findsOneWidget);
+    expect(find.text("You're done for today!"), findsOneWidget);
+    expect(find.text('Nice work!'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(greeting(), findsNothing);
     expect(find.text('STUDY PLAN'), findsNothing);
     expect(find.text('Start Review'), findsNothing);
-    expect(find.textContaining('Next review:'), findsOneWidget);
-    expect(planCards(tester), isNotEmpty);
+    expect(find.text('Optional Practice'), findsNothing);
+    expect(find.textContaining('Next review:'), findsNothing);
+    expect(planCards(tester), isEmpty);
     expect(find.textContaining('NaN'), findsNothing);
     expect(barSegments(tester, AppColors.indigo), isEmpty);
     expect(barSegments(tester, const Color(0xFF8E96C4)), isEmpty);
@@ -347,21 +351,18 @@ void main() {
     expect(find.text('Nice work!'), findsOneWidget);
     expect(find.text('Optional Practice'), findsOneWidget);
     expect(find.byIcon(Icons.check), findsOneWidget);
-    expect(greeting(), findsOneWidget);
+    expect(greeting(), findsNothing);
     expect(find.byTooltip('Settings'), findsOneWidget);
     expect(find.byTooltip('Kanji list'), findsOneWidget);
     expect(find.text('days studied'), findsOneWidget);
     expect(find.text('STUDY PLAN'), findsNothing);
-    expect(find.text("You're all caught up."), findsNothing);
     expect(find.text('Start Review'), findsNothing);
     expect(planCards(tester), isEmpty);
 
     final check = tester.getCenter(find.byIcon(Icons.check));
     final title = tester.getCenter(find.text("You're done for today!"));
     final note = tester.getCenter(find.text('Nice work!'));
-    final hello = tester.getCenter(greeting());
     final practice = tester.getCenter(find.text('Optional Practice'));
-    expect(hello.dy, lessThan(check.dy));
     expect(check.dy, lessThan(title.dy));
     expect(title.dy, lessThan(note.dy));
     expect(note.dy, lessThan(practice.dy));

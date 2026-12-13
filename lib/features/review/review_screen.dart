@@ -407,6 +407,7 @@ class _ReviewView extends StatelessWidget {
                             StudyPhase.learn => LearnKanjiBody(
                               key: ValueKey('learn-${card.id}'),
                               card: card,
+                              returning: controller.currentIsReturning,
                             ),
                             StudyPhase.practice => PracticeWritingBody(
                               key: ValueKey(

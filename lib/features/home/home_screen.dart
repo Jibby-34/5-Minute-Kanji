@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/models/start_of_day.dart';
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -19,9 +18,6 @@ const _muted = Color(0xFF5C574E);
 const _line = Color(0xFFD9D2C3);
 const _chip = Color(0xFFE9E2D2);
 const _flame = Color(0xFFC9622B);
-
-/// A step lighter than the page, matching the welcome plan card.
-const _planFill = Color(0xFFFBF9F5);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -322,7 +318,8 @@ class _KanjiListIconPainter extends CustomPainter {
   bool shouldRepaint(covariant _KanjiListIconPainter oldDelegate) => false;
 }
 
-/// Greeting and today's card, centered in whatever height is left.
+/// Today's card, centered in whatever height is left. The greeting sits above
+/// it only while there is a study plan to start.
 ///
 /// The page stays locked when everything fits. Short screens can still
 /// scroll instead of overflowing.
@@ -334,6 +331,9 @@ class _HomeMiddle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Nothing left in today's plan, with or without optional cards.
+    final done = home.studyAnywayAvailable || home.recommendedCount <= 0;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         return ScrollConfiguration(
@@ -349,18 +349,26 @@ class _HomeMiddle extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      greetingFor(now),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: _muted,
-                        fontSize: 21,
-                        fontWeight: FontWeight.w400,
-                        height: 1.2,
+                    if (done)
+                      _CompletedStatus(trial: home.trialProgressLabel)
+                    else ...[
+                      Text(
+                        greetingFor(now),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: _muted,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w400,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 32),
-                    _DailyStudyCard(home: home, now: now),
+                      const SizedBox(height: 32),
+                      StudyPlanCard(
+                        allocation: home.studyAllocation,
+                        dayType: home.studyDayType,
+                        trial: home.trialProgressLabel,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -368,59 +376,6 @@ class _HomeMiddle extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _DailyStudyCard extends StatelessWidget {
-  const _DailyStudyCard({required this.home, required this.now});
-
-  final HomeController home;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    if (home.studyAnywayAvailable) {
-      return _CompletedStatus(trial: home.trialProgressLabel);
-    }
-
-    if (home.recommendedCount <= 0) {
-      return _StatusCard(
-        title: "You're all caught up.",
-        trial: home.trialProgressLabel,
-        footer: _NextReviewLine(
-          nextReviewAt: home.nextReviewAt,
-          now: now,
-          startOfDay: home.startOfDay,
-        ),
-      );
-    }
-
-    return StudyPlanCard(
-      allocation: home.studyAllocation,
-      dayType: home.studyDayType,
-      trial: home.trialProgressLabel,
-    );
-  }
-}
-
-class _HomeCard extends StatelessWidget {
-  const _HomeCard({required this.child, required this.padding});
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: _planFill,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: _line, width: 1.5),
-      ),
-      child: child,
     );
   }
 }
@@ -481,52 +436,6 @@ class _CompletedStatus extends StatelessWidget {
   }
 }
 
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.title, this.trial, this.footer});
-
-  final String title;
-  final String? trial;
-  final Widget? footer;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return _HomeCard(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-      child: Column(
-        children: [
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: _ink,
-              fontSize: 30,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.5,
-              height: 1.15,
-            ),
-          ),
-          if (trial != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              trial!,
-              textAlign: TextAlign.center,
-              style: _trialStyle(theme),
-            ),
-          ],
-          if (footer != null) ...[
-            const SizedBox(height: 18),
-            const Divider(height: 1, thickness: 1, color: _line),
-            const SizedBox(height: 14),
-            footer!,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 TextStyle _trialStyle(ThemeData theme) {
   return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
     color: _muted,
@@ -568,47 +477,6 @@ class _StartButton extends StatelessWidget {
         ),
         child: Text(label),
       ),
-    );
-  }
-}
-
-/// Reassurance that spaced repetition is being handled, kept deliberately
-/// quiet.
-class _NextReviewLine extends StatelessWidget {
-  const _NextReviewLine({
-    required this.nextReviewAt,
-    required this.now,
-    required this.startOfDay,
-  });
-
-  final DateTime? nextReviewAt;
-  final DateTime now;
-  final StartOfDay startOfDay;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const ExcludeSemantics(
-          child: Icon(Icons.schedule_rounded, size: 15, color: _muted),
-        ),
-        const SizedBox(width: 7),
-        Flexible(
-          child: Text(
-            'Next review: '
-            '${formatNextReview(nextReviewAt, now, startOfDay: startOfDay)}',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: _muted,
-              fontSize: 14,
-              height: 1.3,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

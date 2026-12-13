@@ -36,6 +36,8 @@ StudyAllocation allocationForPreview({
   return StudyAllocation(
     reviewCards: sitting.reviewCards,
     reviewSeconds: sitting.reviewSeconds,
+    returningCards: sitting.returningCards,
+    returningSeconds: sitting.returningSeconds,
   );
 }
 

@@ -226,6 +226,52 @@ void main() {
     ).read(now: now);
     expect(progress.schedules['a']!.returningFromTricky, isTrue);
     expect(workload.sessionCards.map((card) => card.id), contains('a'));
+    // Listed as returning, not as a new kanji.
+    expect(workload.allocation.returningCards, 1);
+    expect(workload.allocation.returningSeconds, greaterThan(0));
+    expect(workload.allocation.newCards, 0);
+    expect(workload.newRemainingToday, 0);
+  });
+
+  test('a returning kanji leaves the new-kanji allowance whole', () async {
+    final progress = MemoryProgressRepository(
+      settings: const AppSettings(newKanjiPerDay: 1),
+      schedules: {
+        'a': CardSchedule.fresh('a', now).copyWith(returningFromTricky: true),
+      },
+    );
+    final workload = await DailyWorkloadService(
+      kanjiRepository: FakeKanjiRepository([testCard('a'), testCard('b')]),
+      progressRepository: progress,
+    ).read(now: now);
+    expect(workload.allocation.returningCards, 1);
+    expect(workload.allocation.newCards, 1);
+    expect(workload.newRemainingToday, 1);
+  });
+
+  test('learning a returning kanji does not use a new-kanji slot', () async {
+    final returning = CardSchedule.fresh(
+      'a',
+      now,
+    ).copyWith(returningFromTricky: true);
+    final progress = MemoryProgressRepository(schedules: {'a': returning});
+    final controller = ReviewController(
+      progressRepository: progress,
+      srsEngine: engine,
+      cards: [testCard('a')],
+      config: const ReviewSessionConfig(duration: Duration(minutes: 5)),
+      startTime: now,
+      clock: () => now,
+      schedules: {'a': returning},
+    );
+    expect(controller.currentIsReturning, isTrue);
+
+    controller.beginPractice();
+    await controller.completePractice();
+
+    expect(progress.schedules['a']!.returningFromTricky, isFalse);
+    expect(progress.schedules['a']!.isLearningProtected, isTrue);
+    expect(progress.dailyNewKanji.count, 0);
   });
 
   test('only one tricky kanji comes back on a day', () async {

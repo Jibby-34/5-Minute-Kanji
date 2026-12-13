@@ -177,6 +177,8 @@ class DailyWorkloadService {
     );
     final remainingDaily = daily.remainingAllowance(settings.newKanjiPerDay);
     final unencountered = selector.countNew(cards: cards, schedules: schedules);
+    // A returning tricky kanji is not part of the new-kanji allowance.
+    final returning = _countReturning(cards, schedules);
     final due = selector.countDue(
       cards: cards,
       schedules: schedules,
@@ -184,7 +186,9 @@ class DailyWorkloadService {
       startOfDay: dayBoundary,
     );
     final allowNew = await _allowsNewKanji();
-    final remainingNew = allowNew ? math.min(unencountered, remainingDaily) : 0;
+    final remainingNew = allowNew
+        ? math.min(unencountered - returning, remainingDaily)
+        : 0;
     final curriculum = CurriculumPriorityService(cards);
     final knownCardIds = {
       for (final card in cards)
@@ -284,7 +288,7 @@ class DailyWorkloadService {
         settings: settings,
         dueCount: due,
         unencountered: unencountered,
-        remainingNew: day.maxNewCards,
+        remainingNew: day.maxNewCards + returning,
         allowNewKanji: allowNew,
       ),
       sessionCards: session,
@@ -318,7 +322,8 @@ class DailyWorkloadService {
     final allowNew = await _allowsNewKanji();
     final remainingNew = allowNew
         ? math.min(
-            selector.countNew(cards: cards, schedules: schedules),
+            selector.countNew(cards: cards, schedules: schedules) -
+                _countReturning(cards, schedules),
             daily.remainingAllowance(settings.newKanjiPerDay),
           )
         : 0;
@@ -556,6 +561,15 @@ class DailyWorkloadService {
     );
   }
 
+  int _countReturning(
+    List<KanjiCard> cards,
+    Map<String, CardSchedule> schedules,
+  ) {
+    return cards
+        .where((card) => schedules[card.id]?.returningFromTricky ?? false)
+        .length;
+  }
+
   /// Cards and reserved seconds for the sitting Home draws.
   ///
   /// A card with no timing is left out rather than given a made-up pace.
@@ -573,10 +587,16 @@ class DailyWorkloadService {
     var reviewSeconds = 0;
     var newCards = 0;
     var newSeconds = 0;
+    var returningCards = 0;
+    var returningSeconds = 0;
     for (final card in session) {
       final candidate = byId[card.id];
       if (candidate == null) continue;
-      if (candidate.isNew) {
+      // Only a returning kanji is both new to the queue and always included.
+      if (candidate.isNew && candidate.mustInclude) {
+        returningCards += 1;
+        returningSeconds += candidate.reservedSeconds;
+      } else if (candidate.isNew) {
         newCards += 1;
         newSeconds += candidate.reservedSeconds;
       } else {
@@ -589,6 +609,8 @@ class DailyWorkloadService {
       reviewSeconds: reviewSeconds,
       newCards: newCards,
       newSeconds: newSeconds,
+      returningCards: returningCards,
+      returningSeconds: returningSeconds,
     );
   }
 
