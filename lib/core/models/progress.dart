@@ -1,3 +1,4 @@
+import 'daily_goal.dart';
 import 'curriculum_mode.dart';
 import 'notification_settings.dart';
 import 'review.dart';
@@ -236,14 +237,16 @@ class DailyReviewTime {
 class AppSettings {
   const AppSettings({
     this.averageSecondsPerCard = 12,
-    this.newKanjiPerDay = defaultNewKanjiPerDay,
+    int? newKanjiPerDay,
     this.dailyStudyMinutes = defaultDailyStudyMinutes,
     this.startOfDay = StartOfDay.defaults,
     this.notifications = NotificationSettings.defaults,
     this.curriculumMode = CurriculumMode.defaultMode,
-  });
+  }) : customNewKanjiPerDay = newKanjiPerDay;
 
-  static const int defaultNewKanjiPerDay = 5;
+  /// The allowance every install started with before it followed the study
+  /// time. Only used to read older saves.
+  static const int legacyDefaultNewKanjiPerDay = 5;
   static const int minNewKanjiPerDay = 0;
   static const int maxNewKanjiPerDay = 50;
 
@@ -253,7 +256,15 @@ class AppSettings {
   static const int maxDailyStudyMinutes = 60;
 
   final int averageSecondsPerCard;
-  final int newKanjiPerDay;
+
+  /// The new-kanji count the learner chose in Settings. Null follows the
+  /// recommendation for [dailyStudyMinutes].
+  final int? customNewKanjiPerDay;
+
+  /// Base new kanji a day. A backlog of overdue reviews can lower the number
+  /// actually planned, without changing this.
+  int get newKanjiPerDay =>
+      customNewKanjiPerDay ?? DailyGoal.newKanjiFor(dailyStudyMinutes);
 
   /// Minutes the normal daily session is planned to fit.
   final int dailyStudyMinutes;
@@ -271,13 +282,14 @@ class AppSettings {
     StartOfDay? startOfDay,
     NotificationSettings? notifications,
     CurriculumMode? curriculumMode,
+    bool useRecommendedNewKanji = false,
   }) {
     return AppSettings(
       averageSecondsPerCard:
           averageSecondsPerCard ?? this.averageSecondsPerCard,
-      newKanjiPerDay: newKanjiPerDay == null
-          ? this.newKanjiPerDay
-          : clampNewKanjiPerDay(newKanjiPerDay),
+      newKanjiPerDay: newKanjiPerDay != null
+          ? clampNewKanjiPerDay(newKanjiPerDay)
+          : (useRecommendedNewKanji ? null : customNewKanjiPerDay),
       dailyStudyMinutes: dailyStudyMinutes == null
           ? this.dailyStudyMinutes
           : clampDailyStudyMinutes(dailyStudyMinutes),
@@ -299,6 +311,7 @@ class AppSettings {
     return {
       'averageSecondsPerCard': averageSecondsPerCard,
       'newKanjiPerDay': newKanjiPerDay,
+      'newKanjiCustom': customNewKanjiPerDay != null,
       'dailyStudyMinutes': dailyStudyMinutes,
       'startOfDayHour': startOfDay.hour,
       'startOfDayMinute': startOfDay.minute,
@@ -311,18 +324,32 @@ class AppSettings {
     if (json == null) return const AppSettings();
     final averageSecondsPerCard =
         (json['averageSecondsPerCard'] as num?)?.toInt() ?? 12;
+    final storedNewKanji = (json['newKanjiPerDay'] as num?)?.toInt();
     final newKanjiPerDay = clampNewKanjiPerDay(
-      (json['newKanjiPerDay'] as num?)?.toInt() ?? defaultNewKanjiPerDay,
+      storedNewKanji ?? legacyDefaultNewKanjiPerDay,
     );
+    final dailyStudyMinutes = json['dailyStudyMinutes'] == null
+        ? _minutesFromLegacyNewKanji(
+            newKanjiPerDay: newKanjiPerDay,
+            averageSecondsPerCard: averageSecondsPerCard,
+          )
+        : clampDailyStudyMinutes((json['dailyStudyMinutes'] as num).toInt());
+    // Older saves did not record who picked the number. The old default and
+    // the figure onboarding derived from the study time were automatic.
+    final custom =
+        json['newKanjiCustom'] as bool? ??
+        (storedNewKanji != null &&
+            newKanjiPerDay != legacyDefaultNewKanjiPerDay &&
+            (json['dailyStudyMinutes'] == null ||
+                newKanjiPerDay !=
+                    _legacyOnboardingNewKanji(
+                      minutes: dailyStudyMinutes,
+                      averageSecondsPerCard: averageSecondsPerCard,
+                    )));
     return AppSettings(
       averageSecondsPerCard: averageSecondsPerCard,
-      newKanjiPerDay: newKanjiPerDay,
-      dailyStudyMinutes: json['dailyStudyMinutes'] == null
-          ? _minutesFromLegacyNewKanji(
-              newKanjiPerDay: newKanjiPerDay,
-              averageSecondsPerCard: averageSecondsPerCard,
-            )
-          : clampDailyStudyMinutes((json['dailyStudyMinutes'] as num).toInt()),
+      newKanjiPerDay: custom ? newKanjiPerDay : null,
+      dailyStudyMinutes: dailyStudyMinutes,
       startOfDay: StartOfDay.normalize(
         hour:
             (json['startOfDayHour'] as num?)?.toInt() ?? StartOfDay.defaultHour,
@@ -339,6 +366,20 @@ class AppSettings {
     );
   }
 
+  /// The allowance onboarding used to derive from a study time.
+  static int _legacyOnboardingNewKanji({
+    required int minutes,
+    required int averageSecondsPerCard,
+  }) {
+    final perCard = 30 + 3.5 * averageSecondsPerCard;
+    var result = 1;
+    for (var count = 1; count <= maxNewKanjiPerDay; count++) {
+      if ((count * perCard / 60).round() > minutes) break;
+      result = count;
+    }
+    return result;
+  }
+
   /// Older installs stored a time goal only as [newKanjiPerDay].
   ///
   /// The default allowance stays 5 minutes. Anything else is mapped back with
@@ -348,7 +389,7 @@ class AppSettings {
     required int newKanjiPerDay,
     required int averageSecondsPerCard,
   }) {
-    if (newKanjiPerDay <= 0 || newKanjiPerDay == defaultNewKanjiPerDay) {
+    if (newKanjiPerDay <= 0 || newKanjiPerDay == legacyDefaultNewKanjiPerDay) {
       return defaultDailyStudyMinutes;
     }
     final seconds = averageSecondsPerCard < 1 ? 12 : averageSecondsPerCard;

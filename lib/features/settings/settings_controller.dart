@@ -102,7 +102,12 @@ class SettingsController extends ChangeNotifier {
     final clamped = AppSettings.clampDailyStudyMinutes(value);
     if (clamped == settings.dailyStudyMinutes && !loading) return;
 
-    settings = settings.copyWith(dailyStudyMinutes: clamped);
+    // A new study time brings its own recommended new-kanji count.
+    settings = settings.copyWith(
+      dailyStudyMinutes: clamped,
+      useRecommendedNewKanji: true,
+    );
+    _refreshEstimate();
     notifyListeners();
     await progressRepository.saveSettings(settings);
     analytics.dailyGoalChanged(dailyGoalMinutes: clamped);

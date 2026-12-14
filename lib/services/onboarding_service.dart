@@ -1,21 +1,15 @@
 import '../core/models/daily_goal.dart';
 import '../core/models/onboarding.dart';
-import '../core/models/progress.dart';
 import '../repositories/progress_repository.dart';
-import 'daily_workload_estimator.dart';
 
 /// Owns where the user is in the first-launch flow.
 ///
 /// Reads and writes the app's existing progress store; the stage is the only
 /// new state, and it never moves backwards.
 class OnboardingService {
-  OnboardingService({
-    required this.progressRepository,
-    this.estimator = const DailyWorkloadEstimator(),
-  });
+  OnboardingService({required this.progressRepository});
 
   final ProgressRepository progressRepository;
-  final DailyWorkloadEstimator estimator;
 
   Future<OnboardingProgress> progress() => progressRepository.getOnboarding();
 
@@ -65,30 +59,15 @@ class OnboardingService {
     final settings = await progressRepository.getSettings();
     await progressRepository.saveSettings(
       settings.copyWith(
-        newKanjiPerDay: newKanjiPerDayFor(goal, settings),
         dailyStudyMinutes: goal.minutes,
+        useRecommendedNewKanji: true,
       ),
     );
     await advanceTo(OnboardingStage.dailyGoalSelected);
   }
 
-  /// The largest daily allowance whose estimated time still fits [goal].
-  ///
-  /// Uses the same estimator Settings shows, so the goal and the number the
-  /// user sees later cannot drift apart.
-  int newKanjiPerDayFor(DailyGoal goal, [AppSettings? settings]) {
-    final seconds = (settings ?? const AppSettings()).averageSecondsPerCard;
-    var result = 1;
-    for (var count = 1; count <= AppSettings.maxNewKanjiPerDay; count++) {
-      final estimate = estimator.estimate(
-        newKanjiPerDay: count,
-        averageSecondsPerCard: seconds,
-      );
-      if (estimate.minMinutes > goal.minutes) break;
-      result = count;
-    }
-    return result;
-  }
+  /// The recommended daily allowance for [goal].
+  int newKanjiPerDayFor(DailyGoal goal) => DailyGoal.newKanjiFor(goal.minutes);
 
   Future<bool> hasSeenHint(OnboardingHint hint) async {
     try {

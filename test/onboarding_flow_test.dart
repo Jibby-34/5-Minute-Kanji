@@ -16,7 +16,6 @@ import 'package:fiveminutekanji/core/models/progress.dart';
 import 'package:fiveminutekanji/data/shared_prefs_progress_repository.dart';
 import 'package:fiveminutekanji/repositories/progress_repository.dart';
 import 'package:fiveminutekanji/services/daily_workload.dart';
-import 'package:fiveminutekanji/services/daily_workload_estimator.dart';
 import 'package:fiveminutekanji/services/notification_gateway.dart';
 import 'package:fiveminutekanji/services/onboarding_service.dart';
 import 'package:fiveminutekanji/services/reminder_scheduler.dart';
@@ -103,27 +102,15 @@ void main() {
       expect(progress.onboarding.stage, OnboardingStage.firstSessionCompleted);
     });
 
-    test('a goal becomes a daily allowance that fits inside it', () async {
-      const estimator = DailyWorkloadEstimator();
+    test('a goal brings its recommended new kanji a day', () async {
+      const expected = {5: 3, 10: 5, 15: 7, 20: 10, 30: 16};
 
       for (final goal in DailyGoal.presets) {
         final progress = MemoryProgressRepository();
         await serviceFor(progress).selectDailyGoal(goal);
 
-        final perDay = progress.settings.newKanjiPerDay;
-        expect(perDay, greaterThan(0));
-        expect(
-          estimator
-              .estimate(newKanjiPerDay: perDay, averageSecondsPerCard: 12)
-              .minMinutes,
-          lessThanOrEqualTo(goal.minutes),
-        );
-        expect(
-          estimator
-              .estimate(newKanjiPerDay: perDay + 1, averageSecondsPerCard: 12)
-              .minMinutes,
-          greaterThan(goal.minutes),
-        );
+        expect(progress.settings.newKanjiPerDay, expected[goal.minutes]);
+        expect(progress.settings.customNewKanjiPerDay, isNull);
       }
     });
 
@@ -350,7 +337,7 @@ void main() {
 
       // The goal lands in the setting the user can change later.
       final settings = await progress.getSettings();
-      expect(settings.newKanjiPerDay, 4);
+      expect(settings.newKanjiPerDay, 3);
       expect(settings.dailyStudyMinutes, 5);
 
       // 5. The real learning screen, with its first-time pointers.

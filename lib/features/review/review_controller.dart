@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/models/card_schedule.dart';
 import '../../core/models/handwriting.dart';
 import '../../core/models/kanji_card.dart';
+import '../../core/models/practice_offer.dart';
 import '../../core/models/progress.dart';
 import '../../core/models/start_of_day.dart';
 import '../../core/models/review.dart';
@@ -27,6 +28,7 @@ import '../../services/daily_workload.dart';
 import '../../services/due_card_selector.dart';
 import '../../services/kanji_status_resolver.dart';
 import '../../services/mark_as_known.dart';
+import '../../services/practice_offer_builder.dart';
 import '../../services/review_session.dart';
 import '../../services/session_planner.dart';
 import '../../services/srs_scheduler.dart';
@@ -104,7 +106,7 @@ class ReviewController extends ChangeNotifier {
   /// Null loads them from [workloadService].
   final List<KanjiCard>? extraDueReviews;
 
-  /// When set, an unfinished daily time goal can draw the next priority card.
+  /// When set, an unfinished daily time goal can offer more reviews.
   final DailyWorkloadService? workloadService;
 
   /// When set, new kanji stop once the free trial is used up.
@@ -142,6 +144,9 @@ class ReviewController extends ChangeNotifier {
   int padGeneration = 0;
   bool _disposed = false;
   bool _acceptedExtraTime = false;
+
+  /// The optional practice shown on the summary. Continue studies these.
+  PracticeOffer? _practiceOffer;
   bool _holdingForContinue = false;
   bool _reviewTimeReady = false;
   bool _deferredReviewTimeSave = false;
@@ -267,7 +272,7 @@ class ReviewController extends ChangeNotifier {
     _cardTimer.resume(now);
   }
 
-  /// Starts the extra cards after the learner chooses Continue.
+  /// Starts the offered practice after the learner chooses to keep going.
   ///
   /// Returns the final summary when nothing is left to study. A null return
   /// means the next card is ready.
@@ -282,7 +287,11 @@ class ReviewController extends ChangeNotifier {
     final now = clock();
     resumeReviewTime();
     try {
-      if (await _continueForTimeGoal(now)) {
+      var added = false;
+      for (final card in _practiceOffer?.cards ?? const <KanjiCard>[]) {
+        if (session.continueWith(card)) added = true;
+      }
+      if (added) {
         summary = null;
         _visibleCard = session.current;
         _resetForNextCard();
@@ -452,10 +461,6 @@ class ReviewController extends ChangeNotifier {
       await _adaptAssignedQueue(now);
       _visibleCard = session.current ?? card;
 
-      if (session.isComplete && await _continueForTimeGoal(now)) {
-        _visibleCard = session.current ?? card;
-      }
-
       if (session.isComplete) {
         return _closeSession(now, dayBoundary);
       }
@@ -489,10 +494,6 @@ class ReviewController extends ChangeNotifier {
       _offerDueCards(now);
       await _adaptAssignedQueue(now);
       _visibleCard = session.current ?? card;
-
-      if (session.isComplete && await _continueForTimeGoal(now)) {
-        _visibleCard = session.current ?? card;
-      }
 
       if (session.isComplete) {
         return _closeSession(now, dayBoundary);
@@ -604,10 +605,6 @@ class ReviewController extends ChangeNotifier {
         await _adaptAssignedQueue(now);
       }
       _visibleCard = session.current ?? card;
-
-      if (session.isComplete && await _continueForTimeGoal(now)) {
-        _visibleCard = session.current ?? card;
-      }
 
       if (session.isComplete) {
         summary = await _closeSession(now, dayBoundary);
@@ -735,7 +732,8 @@ class ReviewController extends ChangeNotifier {
   ) async {
     _undo.clear();
     _flushPendingReviews();
-    final offerContinue = await _canOfferContinue(now);
+    _practiceOffer = await _buildPracticeOffer(now);
+    final offerContinue = _practiceOffer != null;
     if (offerContinue) {
       _holdingForContinue = true;
       reviewClock.pause(now);
@@ -751,6 +749,7 @@ class ReviewController extends ChangeNotifier {
       againCount: base.againCount,
       nextReviewAt: base.nextReviewAt,
       canContinue: offerContinue,
+      practice: _practiceOffer,
     );
     return summary!;
   }
@@ -828,10 +827,6 @@ class ReviewController extends ChangeNotifier {
     _offerDueCards(now);
     _visibleCard = session.current;
 
-    if (session.isComplete && await _continueForTimeGoal(now)) {
-      _visibleCard = session.current ?? _visibleCard;
-    }
-
     if (session.isComplete) {
       return _closeSession(now, dayBoundary);
     }
@@ -846,23 +841,13 @@ class ReviewController extends ChangeNotifier {
     return schedule == null || schedule.state == CardLearningState.newCard;
   }
 
-  /// After Continue, pull the next priority card while today's goal is ahead.
+  /// The extra reviews to offer while today's time goal is still ahead.
   ///
-  /// Checked only between cards, using [reviewClock], so the current card is
-  /// never cut off and background time stays uncounted.
-  Future<bool> _continueForTimeGoal(DateTime now) async {
-    if (!_acceptedExtraTime) return false;
-    final next = await _nextContinuationCard(now);
-    if (next == null) return false;
-    return session.continueWith(next);
-  }
-
-  Future<bool> _canOfferContinue(DateTime now) async {
-    if (_acceptedExtraTime) return false;
-    return await _nextContinuationCard(now) != null;
-  }
-
-  Future<KanjiCard?> _nextContinuationCard(DateTime now) async {
+  /// Offered once a day's sitting. The cards are chosen here so the summary
+  /// describes exactly what Continue will show. New kanji are never included,
+  /// so practice does not spend the day's allowance.
+  Future<PracticeOffer?> _buildPracticeOffer(DateTime now) async {
+    if (_acceptedExtraTime) return null;
     final workload = workloadService;
     if (workload == null || isPractice || isStudyAnyway || _disposed) {
       return null;
@@ -873,19 +858,34 @@ class ReviewController extends ChangeNotifier {
     final settings = await progressRepository.getSettings();
     _startOfDay = settings.startOfDay;
     reviewClock.startOfDay = _startOfDay;
-    final goal = Duration(minutes: settings.dailyStudyMinutes);
-    if (reviewClock.totalAt(now) >= goal) return null;
+    final remaining =
+        Duration(minutes: settings.dailyStudyMinutes) -
+        reviewClock.totalAt(now);
+    if (remaining <= Duration.zero) return null;
 
     final ranked = await workload.eligibleByPriority(now: _onSessionDay(now));
     if (_disposed || !session.isComplete) return null;
-    final latest = await progressRepository.getSchedules();
-    _schedules.addAll(latest);
+    _schedules.addAll(await progressRepository.getSchedules());
+    final estimator = timeEstimator.withModel(
+      await progressRepository.getReviewDurationModel(),
+    );
+    final streak = await progressRepository.getStreak();
 
-    for (final card in ranked) {
-      if (!_canContinueWith(card, now)) continue;
-      return card;
-    }
-    return null;
+    return PracticeOfferBuilder(
+      scheduler: srsEngine,
+      recall: priorityScorer.recall,
+    ).build(
+      ranked: [
+        for (final card in ranked)
+          if (_canContinueWith(card, now)) card,
+      ],
+      schedules: _schedules,
+      remaining: remaining,
+      now: now,
+      startOfDay: _startOfDay,
+      estimator: estimator,
+      studyDays: streak.studyDays,
+    );
   }
 
   bool _canContinueWith(KanjiCard card, DateTime now) {
@@ -893,7 +893,7 @@ class ReviewController extends ChangeNotifier {
     if (session.hasReviewed(card.id)) return false;
     if (session.queued.any((queued) => queued.id == card.id)) return false;
     if (session.pool.any((pooled) => pooled.id == card.id)) return false;
-    if (_introductionBlocked(card)) return false;
+    if (selector.isNew(_schedules[card.id])) return false;
     return selector.isDue(
       _schedules[card.id],
       _onSessionDay(now),
@@ -988,7 +988,7 @@ class ReviewController extends ChangeNotifier {
   /// Fills are due reviews that were not in today's sitting — never new
   /// kanji, and never cards that are not due.
   Future<void> _adaptAssignedQueue(DateTime now) async {
-    if (isPractice || isStudyAnyway || _disposed) return;
+    if (isPractice || isStudyAnyway || _acceptedExtraTime || _disposed) return;
     try {
       if (!_reviewTimeReady) await hydrate();
       if (_disposed) return;

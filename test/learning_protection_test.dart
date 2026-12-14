@@ -3,6 +3,7 @@ import 'package:fiveminutekanji/core/models/card_schedule.dart';
 import 'package:fiveminutekanji/core/models/kanji_card.dart';
 import 'package:fiveminutekanji/core/models/progress.dart';
 import 'package:fiveminutekanji/core/models/review.dart';
+import 'package:fiveminutekanji/services/new_card_target.dart';
 import 'package:fiveminutekanji/services/adaptive_session_adjuster.dart';
 import 'package:fiveminutekanji/services/daily_workload.dart';
 import 'package:fiveminutekanji/services/session_planner.dart';
@@ -308,11 +309,19 @@ void main() {
   });
 
   group('daily plan', () {
+    // These are about what the planner protects, so the backlog adjustment to
+    // the new-kanji target is kept out of the way.
     DailyWorkloadService service(
       MemoryProgressRepository progress,
       List<KanjiCard> cards,
     ) {
       return DailyWorkloadService(
+        newCardPolicy: const NewCardTargetPolicy(
+          config: NewCardTargetConfig(
+            healthyBacklogRatio: 100,
+            severeBacklogRatio: 101,
+          ),
+        ),
         kanjiRepository: FakeKanjiRepository(cards),
         progressRepository: progress,
       );

@@ -20,6 +20,7 @@ class DailySessionPlan {
     this.curriculumMode = CurriculumMode.defaultMode,
     this.allowsNewKanji = true,
     this.dayType = StudyDayType.normal,
+    this.newCardTarget,
     this.cardIds = const [],
     this.completed = false,
   });
@@ -44,6 +45,11 @@ class DailySessionPlan {
   /// Normal or Reinforcement for this plan. Older saves omit it and stay
   /// on a Normal Day.
   final StudyDayType dayType;
+
+  /// Today's new-kanji target after the overdue adjustment, fixed with the
+  /// queue so it does not move as reviews are cleared. [newKanjiPerDay] stays
+  /// the base it was worked out from. Older saves omit it.
+  final int? newCardTarget;
 
   final List<String> cardIds;
   final bool completed;
@@ -77,6 +83,7 @@ class DailySessionPlan {
       curriculumMode: curriculumMode,
       allowsNewKanji: allowsNewKanji,
       dayType: dayType,
+      newCardTarget: newCardTarget,
       cardIds: cardIds,
       completed: completed ?? this.completed,
     );
@@ -92,6 +99,7 @@ class DailySessionPlan {
       'curriculumMode': curriculumMode.name,
       'allowsNewKanji': allowsNewKanji,
       'dayType': dayType.name,
+      if (newCardTarget != null) 'newCardTarget': newCardTarget,
       'cardIds': cardIds,
       'completed': completed,
     };
@@ -125,6 +133,7 @@ class DailySessionPlan {
         ),
         allowsNewKanji: json['allowsNewKanji'] as bool? ?? true,
         dayType: StudyDayType.fromStorage(json['dayType'] as String?),
+        newCardTarget: (json['newCardTarget'] as num?)?.toInt(),
         cardIds: ids,
         completed: json['completed'] as bool? ?? false,
       );

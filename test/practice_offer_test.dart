@@ -1,0 +1,330 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'package:fiveminutekanji/core/models/card_schedule.dart';
+import 'package:fiveminutekanji/core/models/kanji_card.dart';
+import 'package:fiveminutekanji/core/models/practice_offer.dart';
+import 'package:fiveminutekanji/core/models/progress.dart';
+import 'package:fiveminutekanji/core/models/review.dart';
+import 'package:fiveminutekanji/core/theme/app_theme.dart';
+import 'package:fiveminutekanji/features/review/review_controller.dart';
+import 'package:fiveminutekanji/features/session_complete/session_complete_screen.dart';
+import 'package:fiveminutekanji/services/card_time_estimator.dart';
+import 'package:fiveminutekanji/services/daily_workload.dart';
+import 'package:fiveminutekanji/services/recall_estimator.dart';
+import 'package:fiveminutekanji/services/srs_engine.dart';
+import 'package:fiveminutekanji/widgets/primary_button.dart';
+
+import 'support/fakes.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  final now = DateTime(2026, 9, 2, 8);
+  final current = now.add(const Duration(minutes: 1));
+
+  CardSchedule review(String id, {int daysOverdue = 0, int incorrect = 0}) {
+    final dueAt = now.subtract(Duration(days: daysOverdue));
+    return CardSchedule(
+      cardId: id,
+      state: CardLearningState.review,
+      reviewCount: incorrect + 2,
+      correctCount: 2,
+      incorrectCount: incorrect,
+      dueAt: dueAt,
+      interval: const Duration(days: 3),
+      ease: 2.5,
+      lastReviewedAt: dueAt.subtract(const Duration(days: 3)),
+      consecutiveGoodCount: 1,
+    );
+  }
+
+  Map<String, CardSchedule> schedulesFor() => {
+    'planned': review('planned'),
+    'a': review('a', daysOverdue: 2, incorrect: 3),
+    'b': review('b', incorrect: 2),
+    'c': review('c'),
+  };
+
+  Future<(ReviewController, MemoryProgressRepository)> open({
+    Map<String, CardSchedule>? schedules,
+    List<String> fresh = const ['unlearned'],
+  }) async {
+    final saved = schedules ?? schedulesFor();
+    final progress = MemoryProgressRepository(
+      settings: const AppSettings(dailyStudyMinutes: 5, newKanjiPerDay: 3),
+      schedules: saved,
+    );
+    final deck = <KanjiCard>[
+      for (final id in saved.keys) testCard(id),
+      for (final id in fresh) testCard(id),
+    ];
+    final controller = ReviewController(
+      progressRepository: progress,
+      srsEngine: const SrsEngine(),
+      cards: [deck.first],
+      config: ReviewSessionConfig.fiveMinute,
+      startTime: now,
+      clock: () => current,
+      schedules: Map.of(saved),
+      // Keep the sitting to its one card so the rest is left to offer.
+      extraDueReviews: const [],
+      workloadService: DailyWorkloadService(
+        kanjiRepository: FakeKanjiRepository(deck),
+        progressRepository: progress,
+      ),
+    );
+    return (controller, progress);
+  }
+
+  Future<SessionSummary?> good(ReviewController controller) {
+    controller.submit();
+    return controller.rate(ReviewResult.good);
+  }
+
+  group('offer', () {
+    test('lists the due reviews left, without new kanji', () async {
+      final (controller, _) = await open();
+      final summary = await good(controller);
+      final offer = summary!.practice!;
+
+      expect(summary.canContinue, isTrue);
+      expect(offer.cards.map((card) => card.id).toSet(), {'a', 'b', 'c'});
+      expect(offer.count, 3);
+      expect(offer.overdueCount, 1);
+    });
+
+    test('is absent when only new kanji remain', () async {
+      final (controller, _) = await open(
+        schedules: {'planned': review('planned')},
+      );
+      final summary = await good(controller);
+
+      expect(summary!.canContinue, isFalse);
+      expect(summary.practice, isNull);
+    });
+
+    test('adds up the estimate of each offered card', () async {
+      final (controller, progress) = await open();
+      final offer = (await good(controller))!.practice!;
+      final estimator = const CardTimeEstimator().withModel(
+        progress.reviewDurations,
+      );
+
+      var expected = Duration.zero;
+      for (final card in offer.cards) {
+        expected += estimator.estimate(
+          progress.schedules[card.id],
+          isNew: false,
+        );
+      }
+      expect(offer.estimated, expected);
+    });
+
+    test('rounds to the nearest minute, never below one', () {
+      int minutes(int seconds) => PracticeOffer(
+        cards: const [],
+        estimated: Duration(seconds: seconds),
+      ).minutes;
+
+      expect([20, 89, 90, 200, 240].map(minutes), [1, 1, 2, 3, 4]);
+    });
+
+    test('predicts recall with the estimator and scheduler', () async {
+      final (controller, progress) = await open();
+      final offer = (await good(controller))!.practice!;
+      const recall = RecallEstimator();
+      const engine = SrsEngine();
+      final later = current.add(const Duration(days: 1));
+      double at(CardSchedule schedule, DateTime when) =>
+          recall.probability(schedule: schedule, now: when, isNew: false);
+
+      var stopped = 0.0;
+      var practiced = 0.0;
+      for (final card in offer.cards) {
+        final schedule = progress.schedules[card.id]!;
+        final chance = at(schedule, current);
+        double after(ReviewResult result) => at(
+          engine.schedule(current: schedule, result: result, now: current),
+          later,
+        );
+        stopped += at(schedule, later);
+        practiced +=
+            chance * after(ReviewResult.good) +
+            (1 - chance) * after(ReviewResult.again);
+      }
+
+      expect(offer.recallIfStopped, closeTo(stopped / offer.count, 1e-9));
+      expect(offer.recallIfPracticed, closeTo(practiced / offer.count, 1e-9));
+      expect(offer.recallGainPoints, greaterThan(0));
+      expect(
+        offer.recallGainPoints,
+        offer.practicedPercent! - offer.stoppedPercent!,
+      );
+    });
+
+    test('reports no gain under one point', () {
+      const offer = PracticeOffer(
+        cards: [],
+        estimated: Duration.zero,
+        recallIfStopped: 0.902,
+        recallIfPracticed: 0.904,
+      );
+
+      expect(offer.recallGainPoints, isNull);
+    });
+  });
+
+  group('session', () {
+    test('keeping going studies exactly the offered cards', () async {
+      final (controller, progress) = await open();
+      final offer = (await good(controller))!.practice!;
+      final daily = progress.dailyNewKanji.count;
+
+      expect(await controller.continuePastAllotment(), isNull);
+      expect(controller.remainingToDraw, offer.count);
+
+      final shown = <String>[];
+      SessionSummary? summary;
+      while (summary == null && shown.length < 8) {
+        shown.add(controller.current!.id);
+        summary = await good(controller);
+      }
+
+      expect(shown, offer.cards.map((card) => card.id));
+      expect(summary!.canContinue, isFalse);
+      expect(summary.practice, isNull);
+      expect(summary.reviewedCount, 1 + offer.count);
+      expect(progress.history.map((entry) => entry.cardId), [
+        'planned',
+        ...shown,
+      ]);
+      expect(progress.schedules['a']!.lastReviewedAt, current);
+      expect(progress.schedules.containsKey('unlearned'), isFalse);
+      expect(progress.dailyNewKanji.count, daily);
+    });
+
+    test('stopping leaves the offered cards as they were', () async {
+      final (controller, progress) = await open();
+      final offer = (await good(controller))!.practice!;
+      final before = {
+        for (final card in offer.cards)
+          card.id: progress.schedules[card.id]!.toJson(),
+      };
+
+      controller.completeHeldSession();
+
+      for (final card in offer.cards) {
+        expect(progress.schedules[card.id]!.toJson(), before[card.id]);
+      }
+      expect(progress.history.map((entry) => entry.cardId), ['planned']);
+    });
+  });
+
+  group('screen', () {
+    Future<List<bool?>> pump(WidgetTester tester, PracticeOffer offer) async {
+      final results = <bool?>[];
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                results.add(
+                  await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(
+                      builder: (_) => SessionCompleteScreen(
+                        summary: SessionSummary(
+                          duration: const Duration(minutes: 1),
+                          reviewedCount: 8,
+                          successfulCount: 7,
+                          againCount: 1,
+                          canContinue: true,
+                          practice: offer,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      return results;
+    }
+
+    final cards = [for (var i = 0; i < 12; i++) testCard('k$i')];
+
+    testWidgets('shows the count, time and recall, and both choices', (
+      tester,
+    ) async {
+      final results = await pump(
+        tester,
+        PracticeOffer(
+          cards: cards,
+          estimated: const Duration(seconds: 220),
+          recallIfStopped: 0.82,
+          recallIfPracticed: 0.89,
+        ),
+      );
+
+      expect(find.text('Keep reviewing for 4 more minutes'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('additional kanji'), findsOneWidget);
+      expect(find.text('82% → 89%'), findsOneWidget);
+      expect(
+        find.text('+7 percentage points for these kanji (estimate)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('8 reviewed · 7 successful · 1 to revisit'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(PrimaryButton, 'Done'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.widgetWithText(SecondaryButton, 'Keep reviewing'));
+      await tester.pumpAndSettle();
+      expect(results, [true]);
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Done'));
+      await tester.pumpAndSettle();
+      expect(results, [true, false]);
+    });
+
+    testWidgets('counts reviews cleared when there is no recall gain', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        PracticeOffer(
+          cards: [cards.first],
+          estimated: const Duration(seconds: 13),
+          recallIfStopped: 0.95,
+          recallIfPracticed: 0.95,
+          overdueCount: 1,
+        ),
+      );
+
+      expect(find.text('Keep reviewing for 1 more minute'), findsOneWidget);
+      expect(find.text('Clears 1 overdue review'), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+      expect(find.textContaining('Expected recall'), findsNothing);
+    });
+  });
+}

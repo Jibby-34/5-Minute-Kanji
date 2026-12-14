@@ -1,3 +1,5 @@
+import 'practice_offer.dart';
+
 enum ReviewResult { again, hard, good }
 
 /// Answer types a review card can use. MVP implements [handwriting] only.
@@ -52,6 +54,7 @@ class SessionSummary {
     required this.againCount,
     this.nextReviewAt,
     this.canContinue = false,
+    this.practice,
   });
 
   /// Active review time for the current study day, including earlier sittings.
@@ -63,4 +66,7 @@ class SessionSummary {
 
   /// The day's time goal is still ahead and another due card can be studied.
   final bool canContinue;
+
+  /// The reviews offered when [canContinue] is true.
+  final PracticeOffer? practice;
 }

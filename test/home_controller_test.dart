@@ -281,6 +281,7 @@ void main() {
       testCard('n5'),
     ];
     final progress = MemoryProgressRepository(
+      settings: const AppSettings(newKanjiPerDay: 5),
       schedules: {
         for (final card in newCards) card.id: CardSchedule.fresh(card.id, now),
       },
@@ -325,6 +326,7 @@ void main() {
       testCard('n5'),
     ];
     final progress = MemoryProgressRepository(
+      settings: const AppSettings(newKanjiPerDay: 5),
       schedules: {
         'r1': CardSchedule(
           cardId: 'r1',
@@ -386,6 +388,7 @@ void main() {
         testCard('n5'),
       ];
       final progress = MemoryProgressRepository(
+        settings: const AppSettings(newKanjiPerDay: 5),
         schedules: {
           for (final card in newCards)
             card.id: CardSchedule.fresh(card.id, now),

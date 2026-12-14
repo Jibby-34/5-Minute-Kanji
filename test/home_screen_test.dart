@@ -84,7 +84,7 @@ void main() {
       expect(find.text('study items today'), findsNothing);
       expect(find.text('10'), findsNothing);
       expect(find.text('~5 min'), findsNothing);
-      expect(plan.newCards, 5);
+      expect(plan.newCards, 3);
       expect(plan.reviewCards, 0);
       expect(plan.newSeconds, greaterThan(0));
       expect(plan.reviewSeconds, 0);
@@ -92,7 +92,7 @@ void main() {
         find.text(formatPlanDuration(plan.totalSeconds)),
         findsNWidgets(2),
       );
-      expect(find.text('5 cards'), findsOneWidget);
+      expect(find.text('3 cards'), findsOneWidget);
       expect(find.text('0 cards'), findsOneWidget);
       expect(find.text('Reviews'), findsOneWidget);
       expect(find.text('New kanji'), findsOneWidget);

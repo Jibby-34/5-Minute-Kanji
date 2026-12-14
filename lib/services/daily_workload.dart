@@ -15,6 +15,7 @@ import 'card_time_estimator.dart';
 import 'curriculum/curriculum_access.dart';
 import 'curriculum_priority_service.dart';
 import 'due_card_selector.dart';
+import 'new_card_target.dart';
 import 'reinforcement_day.dart';
 import 'session_planner.dart';
 import 'srs_engine.dart';
@@ -122,6 +123,7 @@ class DailyWorkloadService {
     this.timeEstimator = const CardTimeEstimator(),
     this.planner = const SessionPlanner(),
     this.dayPolicy = const ReinforcementDayPolicy(),
+    this.newCardPolicy = const NewCardTargetPolicy(),
     this.srsEngine = const SrsEngine(),
     this.curriculumAccess,
     this.analytics,
@@ -137,6 +139,9 @@ class DailyWorkloadService {
 
   /// Recall thresholds for a Reinforcement Day. The estimator is [scorer]'s.
   final ReinforcementDayPolicy dayPolicy;
+
+  /// Lowers the new-kanji target while reviews are overdue.
+  final NewCardTargetPolicy newCardPolicy;
 
   /// When set, new kanji are left out once the free trial is used up.
   final CurriculumAccess? curriculumAccess;
@@ -175,7 +180,6 @@ class DailyWorkloadService {
       now,
       startOfDay: dayBoundary,
     );
-    final remainingDaily = daily.remainingAllowance(settings.newKanjiPerDay);
     final unencountered = selector.countNew(cards: cards, schedules: schedules);
     // A returning tricky kanji is not part of the new-kanji allowance.
     final returning = _countReturning(cards, schedules);
@@ -186,8 +190,24 @@ class DailyWorkloadService {
       startOfDay: dayBoundary,
     );
     final allowNew = await _allowsNewKanji();
+    final estimator = await _estimator();
+    final studyDate = dayBoundary.studyDate(now);
+    final stored = await progressRepository.getDailySessionPlan();
+    final newCardTarget = _newCardTarget(
+      stored: stored,
+      studyDate: studyDate,
+      settings: settings,
+      allowNew: allowNew,
+      cards: cards,
+      schedules: schedules,
+      now: now,
+      estimator: estimator,
+    );
     final remainingNew = allowNew
-        ? math.min(unencountered - returning, remainingDaily)
+        ? math.min(
+            unencountered - returning,
+            daily.remainingAllowance(newCardTarget),
+          )
         : 0;
     final curriculum = CurriculumPriorityService(cards);
     final knownCardIds = {
@@ -198,9 +218,6 @@ class DailyWorkloadService {
       mode: settings.curriculumMode,
       knownCardIds: knownCardIds,
     );
-    final estimator = await _estimator();
-    final studyDate = dayBoundary.studyDate(now);
-    final stored = await progressRepository.getDailySessionPlan();
     final day = _resolveDay(
       stored: stored,
       studyDate: studyDate,
@@ -264,6 +281,7 @@ class DailyWorkloadService {
         curriculumMode: settings.curriculumMode,
         allowsNewKanji: allowNew,
         dayType: day.dayType,
+        newCardTarget: newCardTarget,
         cardIds: planned.selected
             .map((candidate) => candidate.card.id)
             .toList(),
@@ -320,11 +338,23 @@ class DailyWorkloadService {
       startOfDay: dayBoundary,
     );
     final allowNew = await _allowsNewKanji();
+    final estimator = await _estimator();
+    final stored = await progressRepository.getDailySessionPlan();
+    final newCardTarget = _newCardTarget(
+      stored: stored,
+      studyDate: dayBoundary.studyDate(now),
+      settings: settings,
+      allowNew: allowNew,
+      cards: cards,
+      schedules: schedules,
+      now: now,
+      estimator: estimator,
+    );
     final remainingNew = allowNew
         ? math.min(
             selector.countNew(cards: cards, schedules: schedules) -
                 _countReturning(cards, schedules),
-            daily.remainingAllowance(settings.newKanjiPerDay),
+            daily.remainingAllowance(newCardTarget),
           )
         : 0;
     final curriculum = CurriculumPriorityService(cards);
@@ -332,7 +362,6 @@ class DailyWorkloadService {
       for (final card in cards)
         if (!selector.isNew(schedules[card.id])) card.id,
     };
-    final stored = await progressRepository.getDailySessionPlan();
     final day = _resolveDay(
       stored: stored,
       studyDate: dayBoundary.studyDate(now),
@@ -355,7 +384,7 @@ class DailyWorkloadService {
           mode: settings.curriculumMode,
           knownCardIds: knownCardIds,
         ),
-        estimator: await _estimator(),
+        estimator: estimator,
       ),
     );
   }
@@ -459,6 +488,44 @@ class DailyWorkloadService {
       dayType: dayType,
       maxNewCards: maxNewCards,
       trigger: trigger,
+    );
+  }
+
+  /// The target saved with today's plan, or a fresh one when that plan is
+  /// about to be rebuilt.
+  int _newCardTarget({
+    required DailySessionPlan stored,
+    required DateTime studyDate,
+    required AppSettings settings,
+    required bool allowNew,
+    required List<KanjiCard> cards,
+    required Map<String, CardSchedule> schedules,
+    required DateTime now,
+    required CardTimeEstimator estimator,
+  }) {
+    final saved = stored.newCardTarget;
+    if (saved != null &&
+        stored.matches(
+          studyDate: studyDate,
+          budgetMinutes: settings.dailyStudyMinutes,
+          newKanjiPerDay: settings.newKanjiPerDay,
+          startOfDay: settings.startOfDay,
+          curriculumMode: settings.curriculumMode,
+          allowsNewKanji: allowNew,
+        )) {
+      return saved;
+    }
+    return newCardPolicy.target(
+      base: settings.newKanjiPerDay,
+      overdue: newCardPolicy.overdueReviewTime(
+        cards: cards,
+        schedules: schedules,
+        now: now,
+        startOfDay: settings.startOfDay,
+        estimator: estimator,
+        selector: selector,
+      ),
+      dailyGoal: Duration(minutes: settings.dailyStudyMinutes),
     );
   }
 

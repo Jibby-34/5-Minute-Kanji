@@ -356,6 +356,8 @@ class _StudySection extends StatelessWidget {
                 const SizedBox(height: 2),
                 _NewKanjiSlider(controller: controller),
                 Text(controller.estimate.label, style: quiet),
+                const SizedBox(height: 4),
+                Text('Fewer are added while reviews are overdue', style: quiet),
               ],
             ),
           ),

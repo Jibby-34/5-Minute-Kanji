@@ -219,7 +219,7 @@ void main() {
     final progress = MemoryProgressRepository();
     final settings = SettingsController(progressRepository: progress);
     await settings.load();
-    expect(settings.newKanjiPerDay, 5);
+    expect(settings.newKanjiPerDay, 3);
     final fiveLabel = settings.estimate.label;
 
     await settings.setNewKanjiPerDay(20);

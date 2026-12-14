@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/practice_offer.dart';
 import '../../core/models/review.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
@@ -44,7 +45,9 @@ class SessionCompleteScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         SecondaryButton(
-                          label: 'Optional Practice',
+                          label: summary.practice == null
+                              ? 'Optional Practice'
+                              : 'Keep reviewing',
                           onPressed: () => Navigator.of(context).pop(true),
                         ),
                       ],
@@ -69,8 +72,11 @@ class _CompletionBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = compact ? 22.0 : 36.0;
-    final top = compact ? 16.0 : 32.0;
+    // The practice offer takes the room the full results panel would use.
+    final offer = summary.canContinue ? summary.practice : null;
+    final tight = compact || offer != null;
+    final gap = tight ? 22.0 : 36.0;
+    final top = tight ? 16.0 : 32.0;
     const bottom = 20.0;
 
     return LayoutBuilder(
@@ -81,10 +87,9 @@ class _CompletionBody extends StatelessWidget {
         );
 
         return ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(
-            overscroll: false,
-            physics: const ClampingScrollPhysics(),
-          ),
+          behavior: ScrollConfiguration.of(
+            context,
+          ).copyWith(overscroll: false, physics: const ClampingScrollPhysics()),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.fromLTRB(24, top, 24, bottom),
@@ -115,10 +120,16 @@ class _CompletionBody extends StatelessWidget {
                         _CompletionHeader(
                           duration: summary.duration,
                           note: _completionNote(summary),
-                          compact: compact,
+                          compact: tight,
                         ),
                         SizedBox(height: gap),
-                        _ReviewPanel(summary: summary, compact: compact),
+                        if (offer == null)
+                          _ReviewPanel(summary: summary, compact: compact)
+                        else ...[
+                          _PracticePanel(offer: offer, compact: compact),
+                          const SizedBox(height: 14),
+                          _ResultLine(summary: summary),
+                        ],
                       ],
                     ),
                   ),
@@ -265,6 +276,140 @@ class _ReviewPanel extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The sitting's counts in one line, under the practice offer.
+class _ResultLine extends StatelessWidget {
+  const _ResultLine({required this.summary});
+
+  final SessionSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      '${summary.reviewedCount} reviewed · '
+      '${summary.successfulCount} successful · '
+      '${summary.againCount} to revisit',
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.mutedText,
+        fontSize: 14,
+        height: 1.3,
+      ),
+    );
+  }
+}
+
+/// What the optional practice holds: how many cards, how long, and what it
+/// is expected to change.
+class _PracticePanel extends StatelessWidget {
+  const _PracticePanel({required this.offer, required this.compact});
+
+  final PracticeOffer offer;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final quiet = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.mutedText,
+      fontSize: compact ? 14 : 15,
+      height: 1.35,
+    );
+    final strong = theme.textTheme.titleMedium?.copyWith(
+      fontSize: compact ? 18 : 20,
+      fontWeight: FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
+      height: 1.25,
+    );
+    final minutes = offer.minutes;
+    final count = offer.count;
+
+    return SoftCard(
+      padding: compact
+          ? const EdgeInsets.fromLTRB(18, 18, 18, 16)
+          : const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      child: Column(
+        children: [
+          Text(
+            'Keep reviewing for $minutes more '
+            '${minutes == 1 ? 'minute' : 'minutes'}',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: compact ? 16 : 17,
+              fontWeight: FontWeight.w500,
+              height: 1.3,
+            ),
+          ),
+          SizedBox(height: compact ? 12 : 16),
+          Semantics(
+            label: '$count additional kanji',
+            excludeSemantics: true,
+            child: Column(
+              children: [
+                Text(
+                  '$count',
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontSize: compact ? 52 : 68,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -1.6,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: theme.colorScheme.primary,
+                    height: 1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text('additional kanji', style: quiet),
+              ],
+            ),
+          ),
+          SizedBox(height: compact ? 14 : 18),
+          Divider(height: 1, thickness: 1, color: theme.hairline),
+          SizedBox(height: compact ? 12 : 16),
+          ..._benefit(strong, quiet),
+        ],
+      ),
+    );
+  }
+
+  /// The predicted recall gain, or a plain count of reviews cleared when
+  /// there is no gain of at least a point to report.
+  List<Widget> _benefit(TextStyle? strong, TextStyle? quiet) {
+    final gain = offer.recallGainPoints;
+    if (gain == null) {
+      final overdue = offer.overdueCount;
+      final cleared = overdue > 0 ? overdue : offer.count;
+      final kind = overdue > 0 ? 'overdue' : 'due';
+      return [
+        Text(
+          'Clears $cleared $kind ${cleared == 1 ? 'review' : 'reviews'}',
+          textAlign: TextAlign.center,
+          style: strong,
+        ),
+      ];
+    }
+    return [
+      Text(
+        'Expected recall tomorrow',
+        textAlign: TextAlign.center,
+        style: quiet,
+      ),
+      const SizedBox(height: 4),
+      Text(
+        '${offer.stoppedPercent}% → ${offer.practicedPercent}%',
+        textAlign: TextAlign.center,
+        style: strong,
+      ),
+      const SizedBox(height: 4),
+      Text(
+        '+$gain percentage ${gain == 1 ? 'point' : 'points'} for '
+        '${offer.count == 1 ? 'this kanji' : 'these kanji'} (estimate)',
+        textAlign: TextAlign.center,
+        style: quiet,
+      ),
+    ];
   }
 }
 

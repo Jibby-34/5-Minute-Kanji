@@ -213,14 +213,8 @@ void main() {
         expect(workload.sessionCards.map((card) => card.id), [
           for (final card in built.reviews) card.id,
         ]);
-        expect(
-          built.progress.settings.newKanjiPerDay,
-          AppSettings.defaultNewKanjiPerDay,
-        );
-        expect(
-          built.progress.dailySessionPlan.newKanjiPerDay,
-          AppSettings.defaultNewKanjiPerDay,
-        );
+        expect(built.progress.settings.newKanjiPerDay, 5);
+        expect(built.progress.dailySessionPlan.newKanjiPerDay, 5);
         expect(
           built.progress.dailySessionPlan.budgetMinutes,
           built.progress.settings.dailyStudyMinutes,

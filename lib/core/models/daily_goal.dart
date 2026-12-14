@@ -21,6 +21,34 @@ class DailyGoal {
 
   final int minutes;
 
+  /// Recommended new kanji a day for each study time, before any reduction
+  /// for overdue reviews.
+  static const Map<int, int> _newKanjiByMinutes = {5: 3, 10: 5, 15: 7, 20: 10};
+
+  /// The recommended new kanji a day for [minutes].
+  ///
+  /// Times between the listed goals are interpolated. Shorter ones scale down
+  /// from the 5-minute figure and longer ones continue the 15-to-20 slope.
+  static int newKanjiFor(int minutes) {
+    final points = _newKanjiByMinutes.entries.toList();
+    final first = points.first;
+    if (minutes <= first.key) {
+      final scaled = (first.value * minutes / first.key).round();
+      return scaled < 1 ? 1 : scaled;
+    }
+    var low = points[points.length - 2];
+    var high = points.last;
+    for (var i = 1; i < points.length; i++) {
+      if (minutes <= points[i].key) {
+        low = points[i - 1];
+        high = points[i];
+        break;
+      }
+    }
+    final slope = (high.value - low.value) / (high.key - low.key);
+    return (low.value + (minutes - low.key) * slope).round();
+  }
+
   String get label => '$minutes minutes';
 
   @override
