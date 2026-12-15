@@ -10,7 +10,7 @@ The app uses Firebase for two things: **Analytics** (custom events) and **Crashl
 | Android app `com.blinklabsapps.fiveminutekanji` | Registered. `android/app/google-services.json` is committed and matches |
 | iOS app `com.5minutekanji.app` | Registered. `ios/Runner/GoogleService-Info.plist` is committed and matches |
 | Android Gradle plugins | Wired (applied when the JSON file exists) |
-| iOS plist in the Xcode project | **Missing.** `project.pbxproj` does not reference it |
+| iOS plist in the Xcode project | Added to the Runner target. Not yet verified with a Mac build |
 | iOS crash symbol upload script | **Missing** |
 | Privacy policy | **Missing.** The in-app screen is a placeholder |
 
@@ -67,13 +67,14 @@ xmlns:tools="http://schemas.android.com/tools"
 
 ## 3. iOS (needs a Mac)
 
-### Add the plist to the Runner target
+### Check the plist is in the Runner target
+
+`project.pbxproj` already lists `GoogleService-Info.plist` under the Runner target.
 
 1. Run `flutter pub get`, then `flutter build ios --config-only`.
 2. Open `ios/Runner.xcworkspace` in Xcode.
-3. Right-click the **Runner** folder → **Add Files to "Runner"** → pick `GoogleService-Info.plist`.
-4. Tick the **Runner** target and add it.
-5. Commit the change to `ios/Runner.xcodeproj/project.pbxproj`.
+3. Select `Runner/GoogleService-Info.plist` and confirm **Runner** is ticked under Target Membership in the File inspector. Do not add the file a second time.
+4. Run the app and confirm `Firebase did not start` does not appear in the log.
 
 ### Add the symbol upload script
 
