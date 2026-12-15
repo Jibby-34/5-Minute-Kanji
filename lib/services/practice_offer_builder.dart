@@ -24,15 +24,15 @@ class PracticeOfferBuilder {
   final SrsScheduler scheduler;
   final RecallEstimator recall;
 
-  /// Takes cards from [ranked] until their estimates cover [remaining], the
-  /// time left in today's goal. The last card may run past it.
+  /// Takes cards from [ranked] until their estimates cover [budget]. The last
+  /// card may run past it.
   ///
   /// [ranked] must already hold only reviews that can be studied now. Returns
   /// null when there is nothing to offer.
   PracticeOffer? build({
     required List<KanjiCard> ranked,
     required Map<String, CardSchedule> schedules,
-    required Duration remaining,
+    required Duration budget,
     required DateTime now,
     required StartOfDay startOfDay,
     required CardTimeEstimator estimator,
@@ -48,7 +48,7 @@ class PracticeOfferBuilder {
     var predicted = 0;
 
     for (final card in ranked) {
-      if (estimated >= remaining) break;
+      if (estimated >= budget) break;
       final schedule = schedules[card.id];
       if (schedule == null || schedule.state == CardLearningState.newCard) {
         continue;

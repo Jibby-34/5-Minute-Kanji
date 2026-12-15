@@ -139,52 +139,49 @@ void main() {
     },
   );
 
-  test(
-    'reaching the time goal stops continuation while due cards remain',
-    () async {
-      final deck = [testCard('first'), testCard('second'), testCard('third')];
-      final progress = progressFor({
-        'first': reviewCard('first', incorrect: 1),
-        'second': reviewCard('second', incorrect: 3),
-        'third': reviewCard('third', incorrect: 2),
-      });
-      await progress.saveDailySessionPlan(
-        DailySessionPlan(
-          studyDate: DateTime(2026, 9, 2),
-          budgetMinutes: 5,
-          newKanjiPerDay: 0,
-          cardIds: const ['first'],
-        ),
-      );
-      final current = now.add(goal);
-      final controller = await open(
-        progress: progress,
-        deck: deck,
-        sessionCards: [deck.first],
-        clock: () => current,
-      );
+  test('reaching the time goal still offers the cards left due', () async {
+    final deck = [testCard('first'), testCard('second'), testCard('third')];
+    final progress = progressFor({
+      'first': reviewCard('first', incorrect: 1),
+      'second': reviewCard('second', incorrect: 3),
+      'third': reviewCard('third', incorrect: 2),
+    });
+    await progress.saveDailySessionPlan(
+      DailySessionPlan(
+        studyDate: DateTime(2026, 9, 2),
+        budgetMinutes: 5,
+        newKanjiPerDay: 0,
+        cardIds: const ['first'],
+      ),
+    );
+    final current = now.add(goal);
+    final controller = await open(
+      progress: progress,
+      deck: deck,
+      sessionCards: [deck.first],
+      clock: () => current,
+    );
 
-      final summary = await pass(controller);
-      expect(summary, isNotNull);
-      expect(summary!.canContinue, isFalse);
-      expect(controller.isComplete, isTrue);
-      expect(summary.reviewedCount, 1);
-      expect(progress.history.map((entry) => entry.cardId), ['first']);
-      expect(progress.schedules['second']!.reviewCount, 4);
-      expect(progress.schedules['third']!.reviewCount, 3);
-      expect(progress.dailySessionPlan.completed, isTrue);
+    final summary = await pass(controller);
+    expect(summary, isNotNull);
+    expect(summary!.canContinue, isTrue);
+    expect(controller.isComplete, isTrue);
+    expect(summary.reviewedCount, 1);
+    expect(progress.history.map((entry) => entry.cardId), ['first']);
+    expect(progress.schedules['second']!.reviewCount, 4);
+    expect(progress.schedules['third']!.reviewCount, 3);
+    expect(progress.dailySessionPlan.completed, isTrue);
 
-      final workload = await DailyWorkloadService(
-        kanjiRepository: FakeKanjiRepository(deck),
-        progressRepository: progress,
-      ).read(now: current);
-      expect(workload.studyAnywayAvailable, isTrue);
-      expect(workload.overflowCards.map((card) => card.id), contains('third'));
-    },
-  );
+    final workload = await DailyWorkloadService(
+      kanjiRepository: FakeKanjiRepository(deck),
+      progressRepository: progress,
+    ).read(now: current);
+    expect(workload.studyAnywayAvailable, isTrue);
+    expect(workload.overflowCards.map((card) => card.id), contains('third'));
+  });
 
   test(
-    'an allotment that already meets the time goal is not extended',
+    'an allotment that meets the time goal is not extended on its own',
     () async {
       final deck = [testCard('a'), testCard('b'), testCard('extra')];
       final progress = progressFor({
@@ -205,7 +202,7 @@ void main() {
       final summary = await pass(controller);
 
       expect(summary, isNotNull);
-      expect(summary!.canContinue, isFalse);
+      expect(summary!.canContinue, isTrue);
       expect(controller.isComplete, isTrue);
       expect(progress.history.map((entry) => entry.cardId), ['a', 'b']);
       expect(progress.schedules['extra']!.incorrectCount, 5);
@@ -354,7 +351,7 @@ void main() {
     expect(await pass(underGoal), isNull);
     final finished = await pass(underGoal);
     expect(finished, isNotNull);
-    expect(finished!.canContinue, isFalse);
+    expect(finished!.canContinue, isTrue);
     expect(underGoal.isComplete, isTrue);
     expect(progress.history.map((entry) => entry.cardId), ['given', 'also']);
     expect(progress.schedules['left-out']!.incorrectCount, 4);
@@ -399,7 +396,7 @@ void main() {
 
     final summary = await pass(controller);
     expect(summary, isNotNull);
-    expect(summary!.canContinue, isFalse);
+    expect(summary!.canContinue, isTrue);
     expect(controller.isComplete, isTrue);
     expect(summary.duration, const Duration(minutes: 6));
     expect(progress.history.single.cardId, 'allotted');

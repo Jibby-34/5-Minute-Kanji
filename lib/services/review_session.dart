@@ -127,19 +127,17 @@ class ReviewSession {
     _pool.removeWhere((pooled) => pooled.id == card.id);
   }
 
-  /// Adds the next card after the allotted queue has emptied.
+  /// Queues the optional practice once the sitting's queue has emptied.
   ///
-  /// The card joins the pool so the usual due-card pass can offer it again
-  /// when SRS still wants it. Cards already queued, pooled, or reviewed in
-  /// this sitting are left untouched.
-  bool continueWith(KanjiCard card) {
-    if (_droppedIds.contains(card.id)) return false;
-    if (_seenIds.contains(card.id)) return false;
-    if (_queue.any((queued) => queued.id == card.id)) return false;
-    if (_pool.any((pooled) => pooled.id == card.id)) return false;
-    _pool.add(card);
-    _queue.add(card);
-    return true;
+  /// A card the time budget trimmed from this sitting is taken back.
+  void addPractice(Iterable<KanjiCard> cards) {
+    for (final card in cards) {
+      if (_seenIds.contains(card.id)) continue;
+      if (_queue.any((queued) => queued.id == card.id)) continue;
+      _droppedIds.remove(card.id);
+      if (!_pool.any((pooled) => pooled.id == card.id)) _pool.add(card);
+      _queue.add(card);
+    }
   }
 
   /// Put due session cards back in play. Missing cards keep [dueCards] order

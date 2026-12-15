@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'kanji_card.dart';
 
-/// The optional extra reviews offered after the planned sitting.
+/// The optional extra reviews offered after a sitting.
 ///
 /// [cards] is the exact list studied if the learner keeps going, and every
 /// number here is calculated from that list.

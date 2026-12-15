@@ -244,8 +244,7 @@ void main() {
           queue: [
             card('now', priority: 3, seconds: 18, current: true),
             card('missed', priority: 3, seconds: 18, protected: true),
-            for (var i = 0; i < 14; i++)
-              card('r$i', priority: 2, seconds: 18),
+            for (var i = 0; i < 14; i++) card('r$i', priority: 2, seconds: 18),
           ],
           replacements: [
             for (var i = 0; i < 8; i++)
@@ -254,7 +253,10 @@ void main() {
         );
 
         expect(decision.changed, isTrue);
-        expect(decision.steps.every((step) => step.replacement == null), isTrue);
+        expect(
+          decision.steps.every((step) => step.replacement == null),
+          isTrue,
+        );
         expect(decision.steps.map((step) => step.removedId), isNotEmpty);
         expect(
           decision.projectedAfter,
@@ -272,8 +274,7 @@ void main() {
           queue: [
             card('now', priority: 3, seconds: 18, current: true),
             card('missed', priority: 3, seconds: 18, protected: true),
-            for (var i = 0; i < 14; i++)
-              card('r$i', priority: 2, seconds: 18),
+            for (var i = 0; i < 14; i++) card('r$i', priority: 2, seconds: 18),
           ],
           replacements: [
             for (var i = 0; i < 8; i++)
@@ -281,14 +282,8 @@ void main() {
           ],
         );
 
-        expect(
-          decision.steps.any((step) => step.removedId != null),
-          isTrue,
-        );
-        expect(
-          decision.steps.any((step) => step.isAddition),
-          isTrue,
-        );
+        expect(decision.steps.any((step) => step.removedId != null), isTrue);
+        expect(decision.steps.any((step) => step.isAddition), isTrue);
         expect(
           decision.steps.map((step) => step.replacementId),
           contains('left0'),
@@ -602,7 +597,15 @@ void main() {
 
       session.offerDue([testCard('now'), testCard('later'), testCard('low')]);
       expect(session.queued.map((queued) => queued.id), ['now', 'later']);
-      expect(session.continueWith(testCard('low')), isFalse);
+
+      // The optional practice can still take the trimmed card.
+      session.addPractice([testCard('low')]);
+      expect(session.queued.map((queued) => queued.id), [
+        'now',
+        'later',
+        'low',
+      ]);
+      expect(session.isDropped('low'), isFalse);
     });
 
     test('Again protects the requeued card for the rest of the sitting', () {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:fiveminutekanji/core/models/practice_offer.dart';
 import 'package:fiveminutekanji/core/models/review.dart';
 import 'package:fiveminutekanji/core/theme/app_scroll_behavior.dart';
 import 'package:fiveminutekanji/core/theme/app_theme.dart';
@@ -9,6 +10,8 @@ import 'package:fiveminutekanji/features/session_complete/session_complete_scree
 import 'package:fiveminutekanji/widgets/bottom_action_inset.dart';
 import 'package:fiveminutekanji/widgets/primary_button.dart';
 import 'package:fiveminutekanji/widgets/soft_card.dart';
+
+import 'support/fakes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -93,9 +96,7 @@ void main() {
     expect(total.dy, lessThan(done.dy));
   });
 
-  testWidgets('extra cards stay optional after the plan is done', (
-    tester,
-  ) async {
+  testWidgets('Done asks about practice when reviews are left', (tester) async {
     bool? result;
     await tester.pumpWidget(
       MaterialApp(
@@ -107,12 +108,16 @@ void main() {
                 result = await Navigator.of(context).push<bool>(
                   MaterialPageRoute(
                     builder: (_) => SessionCompleteScreen(
-                      summary: const SessionSummary(
-                        duration: Duration(minutes: 3),
+                      summary: SessionSummary(
+                        duration: const Duration(minutes: 3),
                         reviewedCount: 4,
                         successfulCount: 4,
                         againCount: 0,
                         canContinue: true,
+                        practice: PracticeOffer(
+                          cards: [testCard('a')],
+                          estimated: const Duration(seconds: 13),
+                        ),
                       ),
                     ),
                   ),
@@ -139,13 +144,15 @@ void main() {
       findsNothing,
     );
     expect(find.widgetWithText(PrimaryButton, 'Done'), findsOneWidget);
-    expect(
-      find.widgetWithText(SecondaryButton, 'Optional Practice'),
-      findsOneWidget,
-    );
-    expect(find.widgetWithText(PrimaryButton, 'Continue'), findsNothing);
+    expect(find.text('Keep going?'), findsNothing);
+    expect(find.text('Optional practice'), findsNothing);
 
-    await tester.tap(find.text('Optional Practice'));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep going?'), findsOneWidget);
+    expect(result, isNull);
+
+    await tester.tap(find.text('Optional practice'));
     await tester.pumpAndSettle();
     expect(result, isTrue);
     expect(find.text('Open'), findsOneWidget);

@@ -180,6 +180,43 @@ void main() {
     });
   });
 
+  group('after the time goal', () {
+    Map<String, CardSchedule> many() => {
+      'planned': review('planned'),
+      for (var i = 0; i < 40; i++) 'due$i': review('due$i'),
+    };
+
+    test('still offers one goal of cards, and again after those', () async {
+      final (controller, progress) = await open(schedules: many());
+      await progress.saveDailyReviewTime(
+        DailyReviewTime(
+          date: DateTime(2026, 9, 2),
+          duration: const Duration(minutes: 20),
+        ),
+      );
+      await controller.hydrate();
+      final first = (await good(controller))!.practice!;
+
+      expect(first.count, inExclusiveRange(1, 40));
+      expect(first.estimated, greaterThanOrEqualTo(const Duration(minutes: 5)));
+      expect(first.estimated, lessThan(const Duration(minutes: 6)));
+
+      await controller.continuePastAllotment();
+      SessionSummary? summary;
+      while (summary == null) {
+        summary = await good(controller);
+      }
+
+      expect(summary.reviewedCount, 1 + first.count);
+      final second = summary.practice!;
+      expect(second.count, first.count);
+      expect(
+        second.cards.map((card) => card.id),
+        isNot(anyElement(isIn(first.cards.map((card) => card.id)))),
+      );
+    });
+  });
+
   group('session', () {
     test('keeping going studies exactly the offered cards', () async {
       final (controller, progress) = await open();
@@ -263,6 +300,8 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
       return results;
     }
 
@@ -281,28 +320,30 @@ void main() {
         ),
       );
 
-      expect(find.text('Keep reviewing for 4 more minutes'), findsOneWidget);
-      expect(find.text('12'), findsOneWidget);
-      expect(find.text('additional kanji'), findsOneWidget);
-      expect(find.text('82% → 89%'), findsOneWidget);
+      expect(find.text('Keep going?'), findsOneWidget);
       expect(
-        find.text('+7 percentage points for these kanji (estimate)'),
+        find.text(
+          'Do 12 more cards (about 4 minutes) for increased retention.',
+        ),
         findsOneWidget,
       );
+      expect(find.text('82%'), findsOneWidget);
+      expect(find.text('89%'), findsOneWidget);
       expect(
-        find.text('8 reviewed · 7 successful · 1 to revisit'),
+        find.text('Estimated recall of these cards tomorrow'),
         findsOneWidget,
       );
-      expect(find.widgetWithText(PrimaryButton, 'Done'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.widgetWithText(SecondaryButton, 'Keep reviewing'));
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Optional practice'));
       await tester.pumpAndSettle();
       expect(results, [true]);
 
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(PrimaryButton, 'Done'));
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(SecondaryButton, 'No thanks'));
       await tester.pumpAndSettle();
       expect(results, [true, false]);
     });
@@ -321,7 +362,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Keep reviewing for 1 more minute'), findsOneWidget);
+      expect(find.text('Do 1 more card (about 1 minute).'), findsOneWidget);
       expect(find.text('Clears 1 overdue review'), findsOneWidget);
       expect(find.textContaining('%'), findsNothing);
       expect(find.textContaining('Expected recall'), findsNothing);

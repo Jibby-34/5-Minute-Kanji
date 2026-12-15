@@ -1,110 +1,148 @@
 # Firebase setup
 
-Analytics and Crashlytics are wired in the app. This repository does not contain a Firebase project, `google-services.json`, `GoogleService-Info.plist`, or `firebase_options.dart`. Do not invent those files. Until the steps below are done, `Firebase.initializeApp()` fails quietly, Crashlytics stays off, and the analytics client is a no-op. Study, onboarding, and purchases still run.
+The app uses Firebase for two things: **Analytics** (custom events) and **Crashlytics** (crash reports). It does not use Auth, Firestore, Storage or Messaging, so there are no database rules or sign-in providers to set up.
 
-## Identifiers already in the app
+## Where things stand
 
-| Platform | Identifier |
+| Item | State |
 | --- | --- |
-| Android application id | `com.blinklabsapps.fiveminutekanji` |
-| iOS bundle id | `com.5minutekanji.app` |
-| Android min SDK | 24 (Flutter's current minimum) |
-| iOS deployment target | 15.0 |
+| Firebase project | `fiveminutekanji` (number `986459493860`) |
+| Android app `com.blinklabsapps.fiveminutekanji` | Registered. `android/app/google-services.json` is committed and matches |
+| iOS app `com.5minutekanji.app` | Registered. `ios/Runner/GoogleService-Info.plist` is committed and matches |
+| Android Gradle plugins | Wired (applied when the JSON file exists) |
+| iOS plist in the Xcode project | **Missing.** `project.pbxproj` does not reference it |
+| iOS crash symbol upload script | **Missing** |
+| Privacy policy | **Missing.** The in-app screen is a placeholder |
 
-`firebase_core` 5.1 requires iOS 15 and Android 24. The Runner target is already set to 15.0. Register the Firebase apps with the identifiers above. A mismatch makes native initialization fail, and the app will keep launching without analytics.
+`lib/services/analytics/firebase_startup.dart` calls `Firebase.initializeApp()` with no options, so it reads the native files above. `lib/firebase_options.dart` is not needed. If initialization fails, the app still launches, Crashlytics stays off and analytics calls do nothing. A broken setup is therefore silent: look for `Firebase did not start` in the debug log.
 
-## 1. Create the Firebase project
+## 1. Firebase console
 
-1. Open the [Firebase console](https://console.firebase.google.com/) and create a project, or select the existing one for this app.
-2. Enable **Google Analytics** for the project and pick or create an Analytics account. Analytics is required for the custom events in this app. Crashlytics can share the same project.
-3. Add an **Android** app with package name `com.blinklabsapps.fiveminutekanji`. Download `google-services.json` and place it at `android/app/google-services.json`.
-4. Add an **iOS** app with bundle id `com.5minutekanji.app`. Download `GoogleService-Info.plist`, put it in `ios/Runner/`, and add that file to the Runner target in Xcode (the file must be a member of the target, not only present on disk).
-5. Leave the SHA-1 field optional for Analytics. Add the Play App Signing SHA-1 later if you enable Auth or other Google APIs. This app does not use Firebase Auth.
+Open the [Firebase console](https://console.firebase.google.com/) and select `fiveminutekanji`.
 
-The Android Gradle plugins `com.google.gms.google-services` (4.4.2) and `com.google.firebase.crashlytics` (3.0.3) are declared in `android/settings.gradle.kts`. `android/app/build.gradle.kts` applies them only when `android/app/google-services.json` exists, so a checkout without that file still builds.
+1. **Project settings → Integrations → Google Analytics**: confirm an Analytics account is linked. Without it, no events appear.
+2. **Project settings → General**: confirm both apps above are listed. You do not need to download the config files again unless you change something.
+3. **Crashlytics**: open the page once for each app. It shows a waiting state until the first report arrives.
+4. **Analytics → Custom definitions**: register the event parameters you want to see in reports. Unregistered parameters show in DebugView but not in standard reports, and registration is not retroactive, so do this before release.
+   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`
+   - Metrics: `duration_seconds`, `cards_reviewed`, `new_cards_learned`, `available_cards`, `questions_answered`, `estimated_level`, `daily_goal_minutes`
+5. **Analytics → Events**: mark `purchase_completed` and `onboarding_completed` as key events.
+6. **Analytics → Data retention**: change event data retention from 2 months to 14 months.
 
-The app calls `Firebase.initializeApp()` with no Dart options. That uses the native files above. You do not have to generate `lib/firebase_options.dart` unless you want Dart-side options.
+## 2. Android
 
-### Optional: FlutterFire CLI
+No code or config changes are needed. To check it, run a debug build and turn on DebugView:
 
-If you prefer generated options:
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell setprop debug.firebase.analytics.app com.blinklabsapps.fiveminutekanji
+```
+
+```powershell
+flutter run
+```
+
+In the console open **Analytics → DebugView**. Tap Get Started to see `onboarding_started`, or start a review to see `study_session_started`. To turn debug mode off:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell setprop debug.firebase.analytics.app .none.
+```
+
+### Advertising ID
+
+Firebase Analytics adds the `AD_ID` permission to the Android build. Choose one before you submit to Play:
+
+- **Keep it:** answer "Yes" to the advertising ID declaration in Play Console.
+- **Remove it** (the app has no ads): add this to `android/app/src/main/AndroidManifest.xml`, then answer "No".
+
+```xml
+<!-- on the <manifest> tag -->
+xmlns:tools="http://schemas.android.com/tools"
+
+<!-- next to the other permissions -->
+<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+
+<!-- inside <application> -->
+<meta-data android:name="google_analytics_adid_collection_enabled" android:value="false"/>
+```
+
+## 3. iOS (needs a Mac)
+
+### Add the plist to the Runner target
+
+1. Run `flutter pub get`, then `flutter build ios --config-only`.
+2. Open `ios/Runner.xcworkspace` in Xcode.
+3. Right-click the **Runner** folder → **Add Files to "Runner"** → pick `GoogleService-Info.plist`.
+4. Tick the **Runner** target and add it.
+5. Commit the change to `ios/Runner.xcodeproj/project.pbxproj`.
+
+### Add the symbol upload script
+
+Without it, iOS crash reports are unreadable. There are two ways.
+
+**FlutterFire CLI (try this first).** Install the [Firebase CLI](https://firebase.google.com/docs/cli), then:
 
 ```bash
+firebase login
 dart pub global activate flutterfire_cli
-flutterfire configure
+flutterfire configure --project=fiveminutekanji
 ```
 
-Select the same Firebase project and the Android and iOS apps above. The CLI writes `lib/firebase_options.dart` and the native config files. After that, pass the generated options into `Firebase.initializeApp` in `lib/services/analytics/firebase_startup.dart`:
+Choose Android and iOS. Then check **Runner → Build Phases** for `[firebase_crashlytics] Crashlytics Upload Symbols`. The CLI only attempts to add it, so confirm it is there. It also writes `lib/firebase_options.dart`; the app does not need it, and you can leave `firebase_startup.dart` unchanged.
 
-```dart
-await Firebase.initializeApp(
-  options: DefaultFirebaseOptions.currentPlatform,
-);
-```
-
-Keep the existing try/catch. A failed init must still return false and let the app launch.
-
-## 2. What the app does at startup
-
-`lib/main.dart` starts Firebase in parallel with `SharedPreferences`. If initialization succeeds, it installs Crashlytics handlers and uses `FirebaseAnalyticsClient`. If it fails, it uses `NoopAnalyticsClient`. Either way, one `AnalyticsService` is created and passed into the purchase system, the daily workload reader, and `FiveMinuteKanjiApp`.
-
-Crashlytics, after a successful init only:
-
-- `FlutterError.onError` is `FirebaseCrashlytics.instance.recordFlutterFatalError` (that method already presents the error).
-- `PlatformDispatcher.instance.onError` records uncaught async errors as fatal and returns true.
-
-Caught errors, including analytics send failures, are not reported as crashes. There is no in-app test-crash button.
-
-## 3. Verify Analytics with DebugView
-
-Events can take a day to appear in standard reports. DebugView shows them within seconds.
-
-### Android emulator or device
+**By hand.** In **Runner → Build Phases**, add a **New Run Script Phase** and keep it last. The script depends on how Flutter installed the iOS packages. If `ios/Podfile` exists (CocoaPods):
 
 ```bash
-adb shell setprop debug.firebase.analytics.app com.blinklabsapps.fiveminutekanji
+"${PODS_ROOT}/FirebaseCrashlytics/run"
 ```
 
-Run a debug build (`flutter run`). In the Firebase console open **Analytics → DebugView** and select the device. To turn debug mode off:
+Otherwise (Swift Package Manager):
 
 ```bash
-adb shell setprop debug.firebase.analytics.app .none.
+"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
 ```
 
-### iOS simulator or device
+The Swift Package Manager path is Xcode's usual checkout location and has not been tested with this project. If the build reports the file is missing, use the CLI route.
 
-Edit the Runner scheme in Xcode: **Product → Scheme → Edit Scheme → Run → Arguments → Arguments Passed On Launch**, and add:
+Add these under **Input Files**:
 
 ```text
--FIRDebugEnabled
+${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
+${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
+${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
+$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
 ```
 
-Run from Xcode or `flutter run` with that argument. Remove `-FIRDebugEnabled` when you are done. `-FIRDebugDisabled` forces it off.
+Release and Profile already produce dSYM files (`dwarf-with-dsym`).
 
-Confirm `onboarding_started` by tapping Get Started, and `study_session_started` by starting a review. Automatic events such as `first_open`, `session_start`, and `user_engagement` come from the SDK. The app does not send duplicates of those.
+### DebugView on iOS
+
+In Xcode: **Product → Scheme → Edit Scheme → Run → Arguments Passed On Launch**, add `-FIRDebugEnabled`, and run from Xcode. Use `-FIRDebugDisabled` once when you are done.
 
 ## 4. Verify Crashlytics
 
-1. Finish the console setup above and install a build that initialized Firebase (the native config files must be present).
-2. Crashlytics needs a run after the SDK has uploaded. Force one non-fatal or fatal report from a temporary debug call, then remove it. Do not leave a crash button in the UI. A local check looks like this, placed once behind a debug-only call you delete before committing:
+1. Temporarily add `FirebaseCrashlytics.instance.crash();` behind a button or startup delay.
+2. Run a release build: `flutter run --release`. On iOS, launch the app from the home screen rather than under the Xcode debugger, which intercepts the crash.
+3. Reopen the app so the report uploads. It can take several minutes to appear.
+4. Delete the test code. Do not commit it.
 
-```dart
-FirebaseCrashlytics.instance.crash();
+If you build with `--obfuscate --split-debug-info=<dir>`, upload the Android Dart symbols after each release build. `<ANDROID_APP_ID>` is `mobilesdk_app_id` in `google-services.json`:
+
+```powershell
+firebase crashlytics:symbols:upload --app=<ANDROID_APP_ID> <dir>
 ```
 
-3. Relaunch the app so the report can upload. Open **Crashlytics** in the console. The first report can take several minutes.
-4. Release builds on Android include the Crashlytics Gradle plugin once `google-services.json` is present, so mapping files upload with the release build.
-5. iOS release builds need dSYM upload. If you ship with `--split-debug-info` or `--obfuscate`, upload symbols with the Firebase CLI:
+iOS symbols go up through the Xcode script instead. Without those two flags, you can skip this.
 
-```bash
-firebase crashlytics:symbols:upload --app=<IOS_APP_ID> <path-to-dsyms>
-```
+## 5. Before release
 
-The iOS app id is in `GoogleService-Info.plist` as `GOOGLE_APP_ID`. Xcode's Crashlytics run script is added by the FlutterFire iOS setup when you add the plist and build; if symbolicated traces stay missing, follow the current [Crashlytics iOS get-started](https://firebase.google.com/docs/crashlytics/get-started?platform=flutter) "upload dSYM" section for the Flutter plugin version in `pubspec.lock`.
+- **Privacy policy.** Publish one that names Firebase Analytics and Crashlytics, and replace the placeholder in `lib/features/purchase/legal_placeholders.dart`. The placeholder text currently mentions only on-device progress and store purchases.
+- **Store forms.** Declare usage data, crash data and device identifiers in App Store privacy labels and Play Data safety.
+- **Consent.** The app has no consent prompt or opt-out; collection starts on first launch. If you distribute in the EU or UK, decide whether you need one.
+- **Test traffic.** Debug and release builds send to the same project, so your own testing shows up in the data.
+- **API keys.** The keys in the two config files identify the app and are not passwords. You can still restrict them in Google Cloud Console → Credentials. If you restrict the Android key by SHA-1, include the Play App Signing certificate, not only your upload key.
 
-Debug-mode crashes are less useful. Verify a release or profile build on a device before treating the console as empty.
-
-## 5. Custom events
+## 6. Custom events
 
 Names and parameters stay within Analytics limits (40-character names, 100-character strings). Booleans are sent as `1` or `0`. The app does not send the kanji character, meaning, mnemonic, database id, email, or name.
 
@@ -133,7 +171,7 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 
 `starting_level` on `onboarding_completed` is the numeric estimate when the placement test just finished in this process. Otherwise it is `new_user`, `beginner`, `intermediate`, or `expert`.
 
-## 6. Behavior that is easy to misread
+## 7. Behavior that is easy to misread
 
 - `kanji_reviewed` is sent when the answer can no longer be undone (the sitting ends, the continue prompt opens, or the user leaves). Undo removes that pending event, so the reversed answer is not counted. A later answer is a new event. One card can produce several events if it is answered more than once (Again, then Good).
 - `cards_reviewed` on the session events is the unique-card count from the session summary. It can be lower than the number of `kanji_reviewed` events.

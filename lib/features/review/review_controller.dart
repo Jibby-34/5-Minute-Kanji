@@ -106,7 +106,7 @@ class ReviewController extends ChangeNotifier {
   /// Null loads them from [workloadService].
   final List<KanjiCard>? extraDueReviews;
 
-  /// When set, an unfinished daily time goal can offer more reviews.
+  /// When set, reviews still due after a sitting are offered as practice.
   final DailyWorkloadService? workloadService;
 
   /// When set, new kanji stop once the free trial is used up.
@@ -143,9 +143,12 @@ class ReviewController extends ChangeNotifier {
   Duration? _protectedExtension;
   int padGeneration = 0;
   bool _disposed = false;
-  bool _acceptedExtraTime = false;
 
-  /// The optional practice shown on the summary. Continue studies these.
+  /// Set once the learner takes the optional practice. It is studied as
+  /// offered, so the queue is no longer trimmed or filled.
+  bool _practisingExtra = false;
+
+  /// The optional practice offered after the summary.
   PracticeOffer? _practiceOffer;
   bool _holdingForContinue = false;
   bool _reviewTimeReady = false;
@@ -278,7 +281,7 @@ class ReviewController extends ChangeNotifier {
   /// means the next card is ready.
   Future<SessionSummary?> continuePastAllotment() async {
     if (summary?.canContinue != true || busy || _disposed) return summary;
-    _acceptedExtraTime = true;
+    _practisingExtra = true;
     _holdingForContinue = false;
     busy = true;
     _visibleCard = null;
@@ -287,11 +290,8 @@ class ReviewController extends ChangeNotifier {
     final now = clock();
     resumeReviewTime();
     try {
-      var added = false;
-      for (final card in _practiceOffer?.cards ?? const <KanjiCard>[]) {
-        if (session.continueWith(card)) added = true;
-      }
-      if (added) {
+      session.addPractice(_practiceOffer?.cards ?? const []);
+      if (!session.isComplete) {
         summary = null;
         _visibleCard = session.current;
         _resetForNextCard();
@@ -841,27 +841,22 @@ class ReviewController extends ChangeNotifier {
     return schedule == null || schedule.state == CardLearningState.newCard;
   }
 
-  /// The extra reviews to offer while today's time goal is still ahead.
+  /// The extra reviews to offer while any due review is left, whether or not
+  /// today's time goal has been reached.
   ///
-  /// Offered once a day's sitting. The cards are chosen here so the summary
-  /// describes exactly what Continue will show. New kanji are never included,
-  /// so practice does not spend the day's allowance.
+  /// Holds up to one more goal's worth of cards, and is offered again after
+  /// those if reviews still remain. The cards are chosen here so the offer
+  /// describes exactly what practice will show. New kanji are never included,
+  /// so it does not spend the day's allowance.
   Future<PracticeOffer?> _buildPracticeOffer(DateTime now) async {
-    if (_acceptedExtraTime) return null;
     final workload = workloadService;
-    if (workload == null || isPractice || isStudyAnyway || _disposed) {
-      return null;
-    }
+    if (workload == null || isPractice || _disposed) return null;
     if (!_reviewTimeReady) await hydrate();
     if (_disposed || !session.isComplete) return null;
 
     final settings = await progressRepository.getSettings();
     _startOfDay = settings.startOfDay;
     reviewClock.startOfDay = _startOfDay;
-    final remaining =
-        Duration(minutes: settings.dailyStudyMinutes) -
-        reviewClock.totalAt(now);
-    if (remaining <= Duration.zero) return null;
 
     final ranked = await workload.eligibleByPriority(now: _onSessionDay(now));
     if (_disposed || !session.isComplete) return null;
@@ -880,7 +875,7 @@ class ReviewController extends ChangeNotifier {
           if (_canContinueWith(card, now)) card,
       ],
       schedules: _schedules,
-      remaining: remaining,
+      budget: Duration(minutes: settings.dailyStudyMinutes),
       now: now,
       startOfDay: _startOfDay,
       estimator: estimator,
@@ -888,14 +883,13 @@ class ReviewController extends ChangeNotifier {
     );
   }
 
+  /// A due review this sitting has not shown, including one it trimmed.
   bool _canContinueWith(KanjiCard card, DateTime now) {
-    if (session.isDropped(card.id)) return false;
     if (session.hasReviewed(card.id)) return false;
-    if (session.queued.any((queued) => queued.id == card.id)) return false;
-    if (session.pool.any((pooled) => pooled.id == card.id)) return false;
-    if (selector.isNew(_schedules[card.id])) return false;
+    final schedule = _schedules[card.id];
+    if (selector.isNew(schedule)) return false;
     return selector.isDue(
-      _schedules[card.id],
+      schedule,
       _onSessionDay(now),
       startOfDay: _startOfDay,
     );
@@ -988,7 +982,7 @@ class ReviewController extends ChangeNotifier {
   /// Fills are due reviews that were not in today's sitting — never new
   /// kanji, and never cards that are not due.
   Future<void> _adaptAssignedQueue(DateTime now) async {
-    if (isPractice || isStudyAnyway || _acceptedExtraTime || _disposed) return;
+    if (isPractice || isStudyAnyway || _practisingExtra || _disposed) return;
     try {
       if (!_reviewTimeReady) await hydrate();
       if (_disposed) return;
