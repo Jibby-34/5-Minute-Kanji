@@ -163,6 +163,31 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
     setState(() => _trickyDaysRemaining = days);
   }
 
+  bool get _canRestoreTricky => !_busy && (_schedule?.isTricky ?? false);
+
+  Future<void> _restoreTricky() async {
+    final current = _schedule;
+    if (current == null || !_canRestoreTricky) return;
+    setState(() => _busy = true);
+    try {
+      final repo = context.read<ProgressRepository>();
+      // The stored card, in case it changed since this screen opened.
+      final stored = await repo.getSchedule(current.cardId) ?? current;
+      final updated = const SrsEngine().restoreTricky(
+        current: stored,
+        now: DateTime.now(),
+      );
+      await repo.saveSchedule(updated);
+      if (!mounted) return;
+      setState(() {
+        _schedule = updated;
+        _status = _resolver.resolve(updated);
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _markAsKnown() async {
     if (!_canMarkAsKnown) return;
     setState(() => _busy = true);
@@ -281,7 +306,9 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
 
     return Scaffold(
       body: SafeArea(
-        bottom: _status != KanjiProgressStatus.notEncountered,
+        bottom:
+            _status != KanjiProgressStatus.notEncountered &&
+            !(_schedule?.isTricky ?? false),
         child: Column(
           children: [
             Padding(
@@ -400,6 +427,13 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
                 child: PrimaryButton(
                   label: 'Mark as Known',
                   onPressed: _canMarkAsKnown ? _markAsKnown : null,
+                ),
+              )
+            else if (_schedule?.isTricky ?? false)
+              BottomActionInset(
+                child: PrimaryButton(
+                  label: 'Return to Reviews',
+                  onPressed: _canRestoreTricky ? _restoreTricky : null,
                 ),
               ),
           ],

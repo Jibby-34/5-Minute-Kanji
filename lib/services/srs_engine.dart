@@ -37,7 +37,7 @@ class SrsEngine implements SrsScheduler {
   static const Duration knownInterval = Duration(days: 30);
 
   /// Misses (Again) before a card is pulled from reviews.
-  static const int incorrectsToBecomeTricky = 4;
+  static const int incorrectsToBecomeTricky = 8;
 
   /// Study days the card sits out before returning as new.
   static const int trickyRestStudyDays = 7;
@@ -205,6 +205,23 @@ class SrsEngine implements SrsScheduler {
       cursor = offset + 1;
     }
     return offsets;
+  }
+
+  /// Ends a tricky kanji's rest by hand and keeps its progress.
+  ///
+  /// Unlike [reviveIfReady], the card does not start over as new: it goes
+  /// back to reviews in the state it was pulled in, due now. The miss count
+  /// restarts, so one more Again does not send it straight back.
+  CardSchedule restoreTricky({
+    required CardSchedule current,
+    required DateTime now,
+  }) {
+    if (!current.isTricky) return current;
+    return current.copyWith(
+      clearTricky: true,
+      incorrectCount: 0,
+      dueAt: current.dueAt.isAfter(now) ? now : current.dueAt,
+    );
   }
 
   CardSchedule? reviveIfReady(

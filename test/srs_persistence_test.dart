@@ -174,7 +174,7 @@ void main() {
     await first.seedIfNeeded(const ['rtk_001'], now: now);
 
     var schedule = (await first.getSchedule('rtk_001'))!;
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 8; i++) {
       schedule = engine.schedule(
         current: schedule,
         result: ReviewResult.again,
@@ -189,7 +189,7 @@ void main() {
 
     expect(loaded!.isTricky, isTrue);
     expect(loaded.trickyAtStudyDay, 9);
-    expect(loaded.incorrectCount, 4);
+    expect(loaded.incorrectCount, 8);
   });
 }
 

@@ -7,6 +7,7 @@ import 'package:fiveminutekanji/core/models/card_schedule.dart';
 import 'package:fiveminutekanji/core/models/kanji_status.dart';
 import 'package:fiveminutekanji/core/models/progress.dart';
 import 'package:fiveminutekanji/core/models/review.dart';
+import 'package:fiveminutekanji/core/models/study_day_type.dart';
 import 'package:fiveminutekanji/core/theme/app_colors.dart';
 import 'package:fiveminutekanji/core/theme/app_theme.dart';
 import 'package:fiveminutekanji/features/kanji_list/kanji_detail_screen.dart';
@@ -50,9 +51,9 @@ void main() {
     );
   }
 
-  test('the fourth Again pulls the card from reviews', () {
+  test('the eighth Again pulls the card from reviews', () {
     var schedule = reviewed('a');
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 7; i++) {
       schedule = engine.schedule(
         current: schedule,
         result: ReviewResult.again,
@@ -67,13 +68,13 @@ void main() {
       now: now,
       studyDays: 4,
     );
-    expect(schedule.incorrectCount, 4);
+    expect(schedule.incorrectCount, 8);
     expect(schedule.isTricky, isTrue);
     expect(schedule.trickyAtStudyDay, 4);
   });
 
   test('misses do not have to be consecutive', () {
-    var schedule = reviewed('a');
+    var schedule = reviewed('a', incorrect: 4);
     schedule = engine.schedule(
       current: schedule,
       result: ReviewResult.again,
@@ -115,21 +116,21 @@ void main() {
   });
 
   test('Hard does not count as a miss', () {
-    var schedule = reviewed('a', incorrect: 3);
+    var schedule = reviewed('a', incorrect: 7);
     schedule = engine.schedule(
       current: schedule,
       result: ReviewResult.hard,
       now: now,
       studyDays: 5,
     );
-    expect(schedule.incorrectCount, 3);
+    expect(schedule.incorrectCount, 7);
     expect(schedule.isTricky, isFalse);
   });
 
   test(
-    'existing cards with four misses are not pulled until the next Again',
+    'existing cards with eight misses are not pulled until the next Again',
     () {
-      final legacy = reviewed('a', incorrect: 6);
+      final legacy = reviewed('a', incorrect: 10);
       expect(legacy.isTricky, isFalse);
       expect(engine.reviveIfReady(legacy, studyDays: 20, now: now), isNull);
     },
@@ -139,7 +140,7 @@ void main() {
     'the rest lasts seven study days, not including the day it was pulled',
     () {
       final tricky = engine.schedule(
-        current: reviewed('a', incorrect: 3),
+        current: reviewed('a', incorrect: 7),
         result: ReviewResult.again,
         now: now,
         studyDays: 10,
@@ -325,9 +326,9 @@ void main() {
     expect(tomorrow.sessionCards.map((card) => card.id), isNot(contains('c')));
   });
 
-  test('the fourth miss leaves the sitting', () async {
+  test('the eighth miss leaves the sitting', () async {
     final progress = MemoryProgressRepository(
-      schedules: {'a': reviewed('a', incorrect: 3), 'b': reviewed('b')},
+      schedules: {'a': reviewed('a', incorrect: 7), 'b': reviewed('b')},
     );
     final controller = ReviewController(
       progressRepository: progress,
@@ -354,7 +355,7 @@ void main() {
 
   test('Practice does not pull a card from reviews', () async {
     final progress = MemoryProgressRepository(
-      schedules: {'a': reviewed('a', incorrect: 3)},
+      schedules: {'a': reviewed('a', incorrect: 7)},
     );
     final controller = ReviewController(
       progressRepository: progress,
@@ -372,7 +373,7 @@ void main() {
     controller.submit();
     await controller.rate(ReviewResult.again);
     expect((await progress.getSchedule('a'))!.isTricky, isFalse);
-    expect((await progress.getSchedule('a'))!.incorrectCount, 3);
+    expect((await progress.getSchedule('a'))!.incorrectCount, 7);
   });
 
   test('the list wash and Tricky filter include tricky kanji', () async {
@@ -400,6 +401,82 @@ void main() {
     expect(controller.visibleItems.map((item) => item.card.id), ['b']);
     controller.setStatusFilter(KanjiListStatusFilter.unlearned);
     expect(controller.visibleItems.map((item) => item.card.id), ['c']);
+  });
+
+  test('restoring by hand keeps progress and restarts the miss count', () {
+    final tricky = reviewed('a', incorrect: 8).copyWith(
+      trickyAtStudyDay: 4,
+      dueAt: now.add(const Duration(days: 2)),
+    );
+    final restored = engine.restoreTricky(current: tricky, now: now);
+
+    expect(restored.isTricky, isFalse);
+    expect(restored.returningFromTricky, isFalse);
+    expect(restored.state, tricky.state);
+    expect(restored.reviewCount, tricky.reviewCount);
+    expect(restored.correctCount, tricky.correctCount);
+    expect(restored.incorrectCount, 0);
+    expect(restored.dueAt, now);
+    final missed = engine.schedule(
+      current: restored,
+      result: ReviewResult.again,
+      now: now,
+    );
+    expect(missed.isTricky, isFalse);
+  });
+
+  test('tricky kanji do not count toward a Reinforcement Day', () async {
+    final forgotten = reviewed('x').copyWith(
+      lastReviewedAt: now.subtract(const Duration(days: 60)),
+    );
+    final cards = [for (var i = 0; i < 8; i++) testCard('k$i')];
+    Future<StudyDayType> dayType({required int tricky}) async {
+      final progress = MemoryProgressRepository(
+        settings: const AppSettings(newKanjiPerDay: 0),
+        schedules: {
+          for (final (index, card) in cards.indexed)
+            card.id: forgotten
+                .withCardId(card.id)
+                .copyWith(trickyAtStudyDay: index < tricky ? 1 : null),
+        },
+      );
+      final workload = await DailyWorkloadService(
+        kanjiRepository: FakeKanjiRepository(cards),
+        progressRepository: progress,
+      ).read(now: now);
+      return workload.dayType;
+    }
+
+    expect(await dayType(tricky: 0), StudyDayType.reinforcement);
+    // Seven cards left is under the minimum of eight.
+    expect(await dayType(tricky: 1), StudyDayType.normal);
+  });
+
+  test('a tricky kanji still returns on a Reinforcement Day', () async {
+    final forgotten = reviewed('x').copyWith(
+      lastReviewedAt: now.subtract(const Duration(days: 60)),
+    );
+    final cards = [
+      testCard('a'),
+      for (var i = 0; i < 8; i++) testCard('k$i'),
+    ];
+    final progress = MemoryProgressRepository(
+      settings: const AppSettings(newKanjiPerDay: 5),
+      schedules: {
+        'a': reviewed('a', incorrect: 8).copyWith(trickyAtStudyDay: 10),
+        for (var i = 0; i < 8; i++) 'k$i': forgotten.withCardId('k$i'),
+      },
+    )..streak = const StreakInfo(current: 17, studyDays: 17);
+
+    final workload = await DailyWorkloadService(
+      kanjiRepository: FakeKanjiRepository(cards),
+      progressRepository: progress,
+    ).read(now: now);
+
+    expect(workload.dayType, StudyDayType.reinforcement);
+    expect(workload.sessionCards.map((card) => card.id), contains('a'));
+    expect(workload.allocation.returningCards, 1);
+    expect(workload.allocation.newCards, 0);
   });
 
   testWidgets('detail shows an info note with days until return', (
@@ -448,6 +525,16 @@ void main() {
     expect(find.text(TrickyKanjiIndicator.title), findsWidgets);
     expect(find.text(TrickyKanjiIndicator.explanationFor(5)), findsOneWidget);
     expect(find.text('leech'), findsNothing);
+
+    // Close the note, then take the card out of its rest by hand.
+    await tester.tapAt(const Offset(5, 300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Return to Reviews'));
+    await tester.pumpAndSettle();
+    expect((await progress.getSchedule('sun'))!.isTricky, isFalse);
+    expect(find.text('Return to Reviews'), findsNothing);
+    expect(find.text('Tricky'), findsNothing);
+    expect(find.byIcon(Icons.info_outline), findsNothing);
   });
 
   test('UI copy never says leech', () {

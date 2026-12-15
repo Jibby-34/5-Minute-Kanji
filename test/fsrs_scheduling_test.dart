@@ -244,7 +244,7 @@ void main() {
       expect(card.incorrectCount, 3);
     });
 
-    test('a fourth miss still rests the kanji as tricky', () {
+    test('the last allowed miss rests the kanji as tricky', () {
       var card = reviewed(stability: 3, daysAgo: 3);
       for (var i = 0; i < SrsEngine.incorrectsToBecomeTricky; i++) {
         card = engine.schedule(

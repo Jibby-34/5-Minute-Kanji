@@ -195,9 +195,9 @@ class ReinforcementDayPolicy {
 
   /// Day type for cards that are due at the planning boundary.
   ///
-  /// Unseen cards, reviews due on a later study day, and untouched
-  /// Mark-as-Known cards are left out of the sample. They are not removed
-  /// from the review queue.
+  /// Unseen cards, tricky kanji, reviews due on a later study day, and
+  /// untouched Mark-as-Known cards are left out of the sample. This does not
+  /// change the review queue.
   StudyDayType dayTypeForCards({
     required List<KanjiCard> cards,
     required Map<String, CardSchedule> schedules,
@@ -220,8 +220,8 @@ class ReinforcementDayPolicy {
 
   /// Probabilities for cards due at the planning boundary.
   ///
-  /// Unseen cards, reviews due on a later study day, and untouched
-  /// Mark-as-Known cards are left out. Unusable estimates stay in the list
+  /// Unseen cards, tricky kanji, reviews due on a later study day, and
+  /// untouched Mark-as-Known cards are left out. Unusable estimates stay in the list
   /// so [diagnose] can count them and then drop them.
   List<double> recallProbabilities({
     required List<KanjiCard> cards,
@@ -326,6 +326,9 @@ class ReinforcementDayPolicy {
     StartOfDay startOfDay,
     DueCardSelector dueCards,
   ) {
+    // A tricky kanji is resting out of reviews, so there is nothing to
+    // reinforce: it counts toward neither the minimum nor the averages.
+    if (dueCards.isPaused(schedule)) return false;
     if (dueCards.isNew(schedule)) return false;
     if (!dueCards.isAvailableToday(schedule, now, startOfDay: startOfDay)) {
       return false;
