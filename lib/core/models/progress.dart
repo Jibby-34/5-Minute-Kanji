@@ -242,6 +242,7 @@ class AppSettings {
     this.startOfDay = StartOfDay.defaults,
     this.notifications = NotificationSettings.defaults,
     this.curriculumMode = CurriculumMode.defaultMode,
+    this.offerExtraPractice = true,
   }) : customNewKanjiPerDay = newKanjiPerDay;
 
   /// The allowance every install started with before it followed the study
@@ -275,6 +276,9 @@ class AppSettings {
   /// How new kanji are ordered. Recommended until the learner chooses another.
   final CurriculumMode curriculumMode;
 
+  /// Whether "Keep going?" is asked after a session with reviews still due.
+  final bool offerExtraPractice;
+
   AppSettings copyWith({
     int? averageSecondsPerCard,
     int? newKanjiPerDay,
@@ -282,6 +286,7 @@ class AppSettings {
     StartOfDay? startOfDay,
     NotificationSettings? notifications,
     CurriculumMode? curriculumMode,
+    bool? offerExtraPractice,
     bool useRecommendedNewKanji = false,
   }) {
     return AppSettings(
@@ -296,6 +301,7 @@ class AppSettings {
       startOfDay: startOfDay ?? this.startOfDay,
       notifications: notifications ?? this.notifications,
       curriculumMode: curriculumMode ?? this.curriculumMode,
+      offerExtraPractice: offerExtraPractice ?? this.offerExtraPractice,
     );
   }
 
@@ -317,6 +323,7 @@ class AppSettings {
       'startOfDayMinute': startOfDay.minute,
       'notifications': notifications.toJson(),
       'curriculumMode': curriculumMode.name,
+      'offerExtraPractice': offerExtraPractice,
     };
   }
 
@@ -363,6 +370,7 @@ class AppSettings {
       curriculumMode: CurriculumMode.fromStorage(
         json['curriculumMode'] as String?,
       ),
+      offerExtraPractice: json['offerExtraPractice'] as bool? ?? true,
     );
   }
 

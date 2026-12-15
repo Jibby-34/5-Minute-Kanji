@@ -9,6 +9,7 @@ import 'package:fiveminutekanji/core/models/progress.dart';
 import 'package:fiveminutekanji/core/models/review.dart';
 import 'package:fiveminutekanji/core/theme/app_theme.dart';
 import 'package:fiveminutekanji/features/review/review_controller.dart';
+import 'package:fiveminutekanji/features/session_complete/keep_going_screen.dart';
 import 'package:fiveminutekanji/features/session_complete/session_complete_screen.dart';
 import 'package:fiveminutekanji/services/card_time_estimator.dart';
 import 'package:fiveminutekanji/services/daily_workload.dart';
@@ -214,6 +215,62 @@ void main() {
         second.cards.map((card) => card.id),
         isNot(anyElement(isIn(first.cards.map((card) => card.id)))),
       );
+    });
+  });
+
+  group('turned off', () {
+    test('offers nothing once the setting is off', () async {
+      final (controller, progress) = await open();
+      await progress.saveSettings(
+        progress.settings.copyWith(offerExtraPractice: false),
+      );
+      final summary = await good(controller);
+
+      expect(summary!.canContinue, isFalse);
+      expect(summary.practice, isNull);
+    });
+
+    test('the checkbox choice is saved and can be undone', () async {
+      final (controller, progress) = await open();
+
+      await controller.setOfferExtraPractice(false);
+      expect(progress.settings.offerExtraPractice, isFalse);
+      expect(progress.settings.dailyStudyMinutes, 5);
+
+      await controller.setOfferExtraPractice(true);
+      expect(progress.settings.offerExtraPractice, isTrue);
+    });
+
+    test('the setting is on by default and survives a save', () {
+      expect(AppSettings.fromJson({}).offerExtraPractice, isTrue);
+      const off = AppSettings(offerExtraPractice: false);
+      expect(AppSettings.fromJson(off.toJson()).offerExtraPractice, isFalse);
+    });
+
+    testWidgets("ticking Don't show this again reports the choice", (
+      tester,
+    ) async {
+      final choices = <bool>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: KeepGoingScreen(
+            offer: PracticeOffer(
+              cards: [testCard('a')],
+              estimated: const Duration(seconds: 13),
+            ),
+            onOfferPracticeChanged: choices.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text("Don't show this again"));
+      await tester.pumpAndSettle();
+      expect(find.text('You can turn it back on in Settings.'), findsOneWidget);
+      await tester.tap(find.text("Don't show this again"));
+      await tester.pumpAndSettle();
+
+      expect(choices, [false, true]);
     });
   });
 

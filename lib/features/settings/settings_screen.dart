@@ -370,6 +370,15 @@ class _StudySection extends StatelessWidget {
             onTap: onPickStartOfDay,
           ),
           const _CardDivider(),
+          _SettingsRow(
+            label: 'Offer extra practice',
+            subtitle: 'Ask to keep going after a session',
+            trailing: Switch.adaptive(
+              value: controller.offerExtraPractice,
+              onChanged: controller.setOfferExtraPractice,
+            ),
+          ),
+          const _CardDivider(),
           const _SettingsRow(
             label: 'Undo last answer',
             subtitle: 'Shake your phone during reviews',

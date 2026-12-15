@@ -154,6 +154,7 @@ class ReviewController extends ChangeNotifier {
   bool _reviewTimeReady = false;
   bool _deferredReviewTimeSave = false;
   Future<void> _reviewTimeWrites = Future<void>.value();
+  Future<void> _practicePreferenceWrites = Future<void>.value();
   StartOfDay _startOfDay = StartOfDay.defaults;
 
   /// Study day this sitting started on. Stays put when the clock crosses the
@@ -303,6 +304,19 @@ class ReviewController extends ChangeNotifier {
       busy = false;
       if (!_disposed) notifyListeners();
     }
+  }
+
+  /// Remembers whether to ask about extra practice after later sessions.
+  Future<void> setOfferExtraPractice(bool value) {
+    // Chained so quick taps on the checkbox are saved in order.
+    final run = _practicePreferenceWrites.then((_) async {
+      final settings = await progressRepository.getSettings();
+      await progressRepository.saveSettings(
+        settings.copyWith(offerExtraPractice: value),
+      );
+    });
+    _practicePreferenceWrites = run.catchError((Object _) {});
+    return run;
   }
 
   /// Writes today's review time. Safe to call again; each save replaces the
@@ -855,6 +869,7 @@ class ReviewController extends ChangeNotifier {
     if (_disposed || !session.isComplete) return null;
 
     final settings = await progressRepository.getSettings();
+    if (!settings.offerExtraPractice) return null;
     _startOfDay = settings.startOfDay;
     reviewClock.startOfDay = _startOfDay;
 

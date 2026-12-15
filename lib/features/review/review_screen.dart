@@ -293,7 +293,13 @@ class _ReviewView extends StatelessWidget {
     final replacement = onSessionComplete?.call(summary, startOfDay);
     if (summary.canContinue && replacement == null) {
       final keepGoing = await Navigator.of(context).push<bool>(
-        AppRoutes.session(context, SessionCompleteScreen(summary: summary)),
+        AppRoutes.session(
+          context,
+          SessionCompleteScreen(
+            summary: summary,
+            onOfferPracticeChanged: controller.setOfferExtraPractice,
+          ),
+        ),
       );
       if (keepGoing == true) {
         if (!context.mounted) return;

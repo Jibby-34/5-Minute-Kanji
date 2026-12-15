@@ -97,6 +97,12 @@ void main() {
   });
 
   group('settings screen', () {
+    /// The settings screen has other switches, so this one is found by row.
+    Finder reminderSwitch() => find.descendant(
+      of: find.widgetWithText(Row, 'Enable notifications'),
+      matching: find.byType(Switch),
+    );
+
     Future<void> openSettings(
       WidgetTester tester, {
       Size size = const Size(390, 844),
@@ -135,7 +141,7 @@ void main() {
       expect(find.text('Days'), findsOneWidget);
       expect(find.text('Every day'), findsOneWidget);
       expect(find.text('7:00 PM'), findsOneWidget);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(tester.widget<Switch>(reminderSwitch()).value, isTrue);
 
       await tester.scrollUntilVisible(find.text('Open source licenses'), 400);
       expect(find.text('Placement test'), findsOneWidget);
@@ -176,11 +182,11 @@ void main() {
     ) async {
       await openSettings(tester);
 
-      await tester.ensureVisible(find.byType(Switch));
-      await tester.tap(find.byType(Switch));
+      await tester.ensureVisible(reminderSwitch());
+      await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
 
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(tester.widget<Switch>(reminderSwitch()).value, isFalse);
       await tester.ensureVisible(find.text('7:00 PM'));
       await tester.tap(find.text('7:00 PM'));
       await tester.pumpAndSettle();

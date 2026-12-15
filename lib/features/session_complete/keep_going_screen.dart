@@ -9,13 +9,33 @@ import '../../widgets/soft_card.dart';
 /// An invitation to review a little more, shown after the session summary.
 ///
 /// Pops true for the practice and false to leave.
-class KeepGoingScreen extends StatelessWidget {
-  const KeepGoingScreen({super.key, required this.offer});
+class KeepGoingScreen extends StatefulWidget {
+  const KeepGoingScreen({
+    super.key,
+    required this.offer,
+    this.onOfferPracticeChanged,
+  });
 
   final PracticeOffer offer;
 
+  /// Called as the checkbox changes: false stops the question being asked.
+  final ValueChanged<bool>? onOfferPracticeChanged;
+
+  @override
+  State<KeepGoingScreen> createState() => _KeepGoingScreenState();
+}
+
+class _KeepGoingScreenState extends State<KeepGoingScreen> {
+  bool _dontShowAgain = false;
+
+  void _setDontShowAgain(bool value) {
+    setState(() => _dontShowAgain = value);
+    widget.onOfferPracticeChanged?.call(!value);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final offer = widget.offer;
     final theme = Theme.of(context);
     final gain = offer.recallGainPoints;
     final count = offer.count;
@@ -84,6 +104,28 @@ class KeepGoingScreen extends StatelessWidget {
                   SecondaryButton(
                     label: 'No thanks',
                     onPressed: () => Navigator.of(context).pop(false),
+                  ),
+                  const SizedBox(height: 4),
+                  CheckboxListTile(
+                    value: _dontShowAgain,
+                    onChanged: (value) => _setDontShowAgain(value ?? false),
+                    title: Text(
+                      "Don't show this again",
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.mutedText,
+                      ),
+                    ),
+                    subtitle: _dontShowAgain
+                        ? Text(
+                            'You can turn it back on in Settings.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.mutedText,
+                            ),
+                          )
+                        : null,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
                   ),
                 ],
               ),

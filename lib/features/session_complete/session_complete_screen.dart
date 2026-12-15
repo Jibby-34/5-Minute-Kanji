@@ -16,9 +16,16 @@ import 'keep_going_screen.dart';
 /// When reviews are still due, Done leads to [KeepGoingScreen] and the route
 /// pops with true if the learner takes the practice.
 class SessionCompleteScreen extends StatefulWidget {
-  const SessionCompleteScreen({super.key, required this.summary});
+  const SessionCompleteScreen({
+    super.key,
+    required this.summary,
+    this.onOfferPracticeChanged,
+  });
 
   final SessionSummary summary;
+
+  /// Saves the "Don't show this again" choice on [KeepGoingScreen].
+  final ValueChanged<bool>? onOfferPracticeChanged;
 
   @override
   State<SessionCompleteScreen> createState() => _SessionCompleteScreenState();
@@ -31,7 +38,12 @@ class _SessionCompleteScreenState extends State<SessionCompleteScreen> {
   Widget build(BuildContext context) {
     final summary = widget.summary;
     final offer = summary.canContinue ? summary.practice : null;
-    if (_asking && offer != null) return KeepGoingScreen(offer: offer);
+    if (_asking && offer != null) {
+      return KeepGoingScreen(
+        offer: offer,
+        onOfferPracticeChanged: widget.onOfferPracticeChanged,
+      );
+    }
 
     return Scaffold(
       body: SafeArea(

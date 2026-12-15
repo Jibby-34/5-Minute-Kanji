@@ -45,6 +45,7 @@ class SettingsController extends ChangeNotifier {
   int get newKanjiPerDay => settings.newKanjiPerDay;
 
   int get dailyStudyMinutes => settings.dailyStudyMinutes;
+  bool get offerExtraPractice => settings.offerExtraPractice;
 
   StartOfDay get startOfDay => settings.startOfDay;
 
@@ -112,6 +113,14 @@ class SettingsController extends ChangeNotifier {
     await progressRepository.saveSettings(settings);
     analytics.dailyGoalChanged(dailyGoalMinutes: clamped);
     await reminderScheduler?.reschedule();
+  }
+
+  Future<void> setOfferExtraPractice(bool value) async {
+    if (value == settings.offerExtraPractice && !loading) return;
+
+    settings = settings.copyWith(offerExtraPractice: value);
+    notifyListeners();
+    await progressRepository.saveSettings(settings);
   }
 
   Future<void> setStartOfDay(StartOfDay value) async {
