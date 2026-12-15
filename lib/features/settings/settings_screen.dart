@@ -24,8 +24,13 @@ import 'open_source_licenses_screen.dart';
 import 'reinforcement_day_debugger_screen.dart';
 import 'settings_controller.dart';
 
-const _sectionGap = 36.0;
-const _screenPadding = 24.0;
+const _sectionGap = 28.0;
+const _screenPadding = 20.0;
+
+/// Inner padding of a card, and the icon column its rows line up on.
+const _rowInset = 16.0;
+const _iconSize = 22.0;
+const _iconGap = 14.0;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -169,31 +174,22 @@ class _SettingsViewState extends State<_SettingsView>
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const _FullVersionSection(),
-                          _StudySection(
-                            controller: controller,
-                            onPickStartOfDay: () =>
-                                _pickStartOfDay(context, controller),
-                          ),
+                          _StudySection(controller: controller),
                           const SizedBox(height: _sectionGap),
                           const _ReminderSection(),
                           const SizedBox(height: _sectionGap),
-                          _OtherSection(
+                          _PreferencesSection(
+                            controller: controller,
+                            onPickStartOfDay: () =>
+                                _pickStartOfDay(context, controller),
                             onRetakePlacement: () =>
                                 _retakePlacementTest(context),
-                            onOpenLicenses: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      const OpenSourceLicensesScreen(),
-                                ),
-                              );
-                            },
                           ),
                           const SizedBox(height: _sectionGap),
-                          _ReplanToday(controller: controller),
+                          const _AboutSection(),
                           if (_showDeveloperTools) ...[
                             const SizedBox(height: _sectionGap),
-                            const _DeveloperSection(),
+                            _DeveloperSection(controller: controller),
                           ],
                         ],
                       ),
@@ -263,6 +259,7 @@ class _FullVersionSection extends StatelessWidget {
           children: [
             if (showUpgrade)
               _SettingsRow(
+                icon: Icons.lock_open_outlined,
                 label: 'Unlock full version',
                 subtitle: access.subscriptionActive
                     ? 'Subscribed monthly'
@@ -279,6 +276,7 @@ class _FullVersionSection extends StatelessWidget {
             if (showUpgrade && showManage) const _CardDivider(),
             if (showManage)
               _SettingsRow(
+                icon: Icons.credit_card_outlined,
                 label: 'Manage subscription',
                 subtitle: access.promptCancelMonthly
                     ? 'Cancel monthly in your store settings'
@@ -296,92 +294,52 @@ class _FullVersionSection extends StatelessWidget {
 }
 
 class _StudySection extends StatelessWidget {
-  const _StudySection({
-    required this.controller,
-    required this.onPickStartOfDay,
-  });
+  const _StudySection({required this.controller});
 
   final SettingsController controller;
-  final VoidCallback onPickStartOfDay;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = _settingTitle(theme);
-    final quiet = _quietText(theme);
 
     return _SettingsSection(
       label: 'Study',
       child: _GroupedCard(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+            padding: const EdgeInsets.all(_rowInset),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Daily study time', style: title),
+                _ControlHeading(
+                  label: 'Daily study time',
+                  value: '${controller.dailyStudyMinutes} minutes',
+                ),
+                const SizedBox(height: 12),
+                _StudyTimeChoices(controller: controller),
+              ],
+            ),
+          ),
+          const _CardDivider(indent: _rowInset),
+          Padding(
+            padding: const EdgeInsets.all(_rowInset),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ControlHeading(
+                  label: 'New kanji per day',
+                  value: '${controller.newKanjiPerDay}',
+                ),
+                const SizedBox(height: 4),
+                _NewKanjiSlider(controller: controller),
                 const SizedBox(height: 4),
                 Text(
-                  'Choose how much time you want to study each day.',
-                  style: quiet,
+                  '${controller.estimate.label}\n'
+                  'Fewer are added while reviews are overdue.',
+                  style: _quietText(theme),
                 ),
-                const SizedBox(height: 14),
-                _StudyTimeChoices(controller: controller),
-                const SizedBox(height: 12),
-                Text('Keep extra reviews optional', style: quiet),
               ],
             ),
-          ),
-          const _CardDivider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(child: Text('New kanji per day', style: title)),
-                    const SizedBox(width: 12),
-                    Text(
-                      '${controller.newKanjiPerDay}',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        height: 1.1,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                _NewKanjiSlider(controller: controller),
-                Text(controller.estimate.label, style: quiet),
-                const SizedBox(height: 4),
-                Text('Fewer are added while reviews are overdue', style: quiet),
-              ],
-            ),
-          ),
-          const _CardDivider(),
-          _SettingsRow(
-            label: 'Start of day',
-            subtitle: 'When a new study day begins',
-            value: formatStartOfDay(controller.startOfDay),
-            showChevron: true,
-            onTap: onPickStartOfDay,
-          ),
-          const _CardDivider(),
-          _SettingsRow(
-            label: 'Offer extra practice',
-            subtitle: 'Ask to keep going after a session',
-            trailing: Switch.adaptive(
-              value: controller.offerExtraPractice,
-              onChanged: controller.setOfferExtraPractice,
-            ),
-          ),
-          const _CardDivider(),
-          const _SettingsRow(
-            label: 'Undo last answer',
-            subtitle: 'Shake your phone during reviews',
           ),
         ],
       ),
@@ -389,6 +347,34 @@ class _StudySection extends StatelessWidget {
   }
 }
 
+/// Names a control and shows its current value.
+class _ControlHeading extends StatelessWidget {
+  const _ControlHeading({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: _settingTitle(theme))),
+        const SizedBox(width: 12),
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.primary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Study time presets side by side. The heading above carries the unit.
 class _StudyTimeChoices extends StatelessWidget {
   const _StudyTimeChoices({required this.controller});
 
@@ -396,19 +382,29 @@ class _StudyTimeChoices extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final choices = _studyMinuteChoices(controller.dailyStudyMinutes);
+    final theme = Theme.of(context);
 
-    return Column(
-      children: [
-        for (var i = 0; i < choices.length; i++) ...[
-          if (i > 0) const SizedBox(height: 8),
-          _StudyTimeOption(
-            label: '${choices[i]} minutes',
-            selected: controller.dailyStudyMinutes == choices[i],
-            onTap: () => controller.setDailyStudyMinutes(choices[i]),
-          ),
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+        border: Border.all(color: theme.hairline),
+      ),
+      child: Row(
+        children: [
+          for (final minutes in _studyMinuteChoices(
+            controller.dailyStudyMinutes,
+          ))
+            Expanded(
+              child: _StudyTimeOption(
+                minutes: minutes,
+                selected: controller.dailyStudyMinutes == minutes,
+                onTap: () => controller.setDailyStudyMinutes(minutes),
+              ),
+            ),
         ],
-      ],
+      ),
     );
   }
 }
@@ -426,75 +422,48 @@ List<int> _studyMinuteChoices(int current) {
 
 class _StudyTimeOption extends StatelessWidget {
   const _StudyTimeOption({
-    required this.label,
+    required this.minutes,
     required this.selected,
     required this.onTap,
   });
 
-  final String label;
+  final int minutes;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
+    final radius = BorderRadius.circular(AppTheme.buttonRadius - 4);
 
     return Semantics(
+      label: '$minutes minutes',
       selected: selected,
       button: true,
+      onTap: onTap,
+      excludeSemantics: true,
       child: Material(
-        color: Colors.transparent,
+        color: selected ? theme.colorScheme.primary : Colors.transparent,
+        borderRadius: radius,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 46),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: selected ? theme.accentWash : null,
-              borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-              border: Border.all(
-                color: selected ? primary : theme.hairline,
-                width: selected ? 1.6 : 1.2,
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected ? primary : null,
-                    ),
+          borderRadius: radius,
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$minutes',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? theme.colorScheme.onPrimary : null,
                   ),
                 ),
-                if (selected) _SelectionMark(color: primary),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SelectionMark extends StatelessWidget {
-  const _SelectionMark({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: Icon(
-        Icons.check,
-        size: 14,
-        color: Theme.of(context).colorScheme.onPrimary,
       ),
     );
   }
@@ -512,19 +481,22 @@ class _NewKanjiSlider extends StatelessWidget {
 
     return SliderTheme(
       data: SliderTheme.of(context).copyWith(
-        trackHeight: 4,
+        trackHeight: 6,
         activeTrackColor: primary,
         inactiveTrackColor: theme.hairline,
+        activeTickMarkColor: Colors.transparent,
+        inactiveTickMarkColor: Colors.transparent,
         thumbColor: primary,
         overlayColor: primary.withValues(alpha: 0.12),
         thumbShape: const RoundSliderThumbShape(
-          enabledThumbRadius: 11,
+          enabledThumbRadius: 10,
           elevation: 0,
           pressedElevation: 0,
         ),
-        overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 20),
       ),
       child: Slider(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         min: 0,
         max: 50,
         divisions: 50,
@@ -571,7 +543,8 @@ class _ReminderSection extends StatelessWidget {
       child: _GroupedCard(
         children: [
           _SettingsRow(
-            label: 'Enable notifications',
+            icon: Icons.notifications_none,
+            label: 'Daily reminder',
             trailing: Switch.adaptive(
               value: enabled,
               onChanged: controller.setDailyReminderEnabled,
@@ -579,26 +552,17 @@ class _ReminderSection extends StatelessWidget {
           ),
           const _CardDivider(),
           _SettingsRow(
+            icon: Icons.schedule,
             label: 'Reminder time',
             value: time,
             enabled: enabled,
             showChevron: true,
             onTap: enabled ? () => _pickReminderTime(context) : null,
           ),
-          const _CardDivider(),
-          // The scheduler sends one reminder every study day. There is no
-          // weekday filter; the row states that cadence.
-          _SettingsRow(
-            label: 'Days',
-            value: 'Every day',
-            enabled: enabled,
-            // Match the disclosure rows so this value lines up with the time.
-            reserveChevronGap: true,
-          ),
           if (controller.remindersBlockedBySystem) ...[
             const _CardDivider(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+              padding: const EdgeInsets.fromLTRB(52, 10, _rowInset, 12),
               child: _SystemNotificationsNotice(controller: controller),
             ),
           ],
@@ -608,34 +572,48 @@ class _ReminderSection extends StatelessWidget {
   }
 }
 
-class _OtherSection extends StatelessWidget {
-  const _OtherSection({
+class _PreferencesSection extends StatelessWidget {
+  const _PreferencesSection({
+    required this.controller,
+    required this.onPickStartOfDay,
     required this.onRetakePlacement,
-    required this.onOpenLicenses,
   });
 
+  final SettingsController controller;
+  final VoidCallback onPickStartOfDay;
   final VoidCallback onRetakePlacement;
-  final VoidCallback onOpenLicenses;
 
   @override
   Widget build(BuildContext context) {
     return _SettingsSection(
-      label: 'Other',
+      label: 'Preferences',
       child: _GroupedCard(
         children: [
           _SettingsRow(
-            label: 'Placement test',
-            subtitle:
-                'Retake the placement test to reset your level and get a new set of kanji.',
-            showChevron: true,
-            onTap: onRetakePlacement,
+            icon: Icons.add_task,
+            label: 'Offer extra practice',
+            subtitle: 'Ask to keep going after a session',
+            trailing: Switch.adaptive(
+              value: controller.offerExtraPractice,
+              onChanged: controller.setOfferExtraPractice,
+            ),
           ),
           const _CardDivider(),
           _SettingsRow(
-            label: 'Open source licenses',
-            subtitle: 'View the licenses for libraries used by 5-Minute Kanji.',
+            icon: Icons.wb_twilight,
+            label: 'Start of day',
+            subtitle: 'When a new study day begins',
+            value: formatStartOfDay(controller.startOfDay),
             showChevron: true,
-            onTap: onOpenLicenses,
+            onTap: onPickStartOfDay,
+          ),
+          const _CardDivider(),
+          _SettingsRow(
+            icon: Icons.school_outlined,
+            label: 'Placement test',
+            subtitle: 'Retake it to reassess your level',
+            showChevron: true,
+            onTap: onRetakePlacement,
           ),
         ],
       ),
@@ -643,8 +621,38 @@ class _OtherSection extends StatelessWidget {
   }
 }
 
+class _AboutSection extends StatelessWidget {
+  const _AboutSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return _SettingsSection(
+      label: 'About',
+      child: _GroupedCard(
+        children: [
+          _SettingsRow(
+            icon: Icons.description_outlined,
+            label: 'Open source licenses',
+            showChevron: true,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const OpenSourceLicensesScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Debug and TestFlight builds only.
 class _DeveloperSection extends StatelessWidget {
-  const _DeveloperSection();
+  const _DeveloperSection({required this.controller});
+
+  final SettingsController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -653,6 +661,7 @@ class _DeveloperSection extends StatelessWidget {
       child: _GroupedCard(
         children: [
           _SettingsRow(
+            icon: Icons.tune,
             label: 'Reinforcement Day Debugger',
             subtitle: 'Tune thresholds and preview day types.',
             showChevron: true,
@@ -664,45 +673,18 @@ class _DeveloperSection extends StatelessWidget {
               );
             },
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReplanToday extends StatelessWidget {
-  const _ReplanToday({required this.controller});
-
-  final SettingsController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'For app updates and changes in the kanji data. Clears today\'s saved queue so the cards are chosen again. Kanji you have already learned stay learned.',
-          style: _quietText(theme),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton(
-          onPressed: controller.replanning
-              ? null
-              : () {
-                  controller.replanToday();
-                },
-          child: const Text('Replan today\'s cards'),
-        ),
-        if (controller.replanDone) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Today\'s cards will be chosen again.',
-            style: _quietText(theme),
+          const _CardDivider(),
+          _SettingsRow(
+            icon: Icons.refresh,
+            label: 'Replan today\'s cards',
+            subtitle: controller.replanDone
+                ? 'Today\'s cards will be chosen again.'
+                : 'For app updates and changes in the kanji data. '
+                      'Learned kanji stay learned.',
+            onTap: controller.replanning ? null : controller.replanToday,
           ),
         ],
-      ],
+      ),
     );
   }
 }
@@ -743,16 +725,25 @@ class _GroupedCard extends StatelessWidget {
 }
 
 class _CardDivider extends StatelessWidget {
-  const _CardDivider();
+  /// Defaults to starting under the row text, clear of the icon.
+  const _CardDivider({this.indent = _rowInset + _iconSize + _iconGap});
+
+  final double indent;
 
   @override
   Widget build(BuildContext context) {
-    return Divider(height: 1, thickness: 1, color: Theme.of(context).hairline);
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: indent,
+      color: Theme.of(context).hairline,
+    );
   }
 }
 
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
+    required this.icon,
     required this.label,
     this.subtitle,
     this.value,
@@ -760,9 +751,9 @@ class _SettingsRow extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.showChevron = false,
-    this.reserveChevronGap = false,
   });
 
+  final IconData icon;
   final String label;
   final String? subtitle;
   final String? value;
@@ -771,33 +762,32 @@ class _SettingsRow extends StatelessWidget {
   final bool enabled;
   final bool showChevron;
 
-  /// Keeps a value aligned with rows that show a disclosure chevron.
-  final bool reserveChevronGap;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final canTap = enabled && onTap != null;
+    final faded = theme.mutedText.withValues(alpha: 0.55);
     final labelStyle = _settingTitle(
       theme,
     )?.copyWith(color: enabled ? null : theme.mutedText);
     final valueStyle = theme.textTheme.bodyLarge?.copyWith(
-      fontWeight: FontWeight.w600,
-      color: enabled ? null : theme.mutedText,
+      color: enabled ? theme.mutedText : faded,
     );
-    final vertical = trailing != null ? 2.0 : (subtitle == null ? 8.0 : 12.0);
 
     final row = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: subtitle == null ? 52 : 72),
+      constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          18,
-          vertical,
-          showChevron ? 10 : 18,
-          vertical,
-        ),
+        padding: EdgeInsets.fromLTRB(_rowInset, 8, showChevron ? 8 : 12, 8),
         child: Row(
           children: [
+            ExcludeSemantics(
+              child: Icon(
+                icon,
+                size: _iconSize,
+                color: enabled ? theme.colorScheme.primary : faded,
+              ),
+            ),
+            const SizedBox(width: _iconGap),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -805,7 +795,7 @@ class _SettingsRow extends StatelessWidget {
                 children: [
                   Text(label, style: labelStyle),
                   if (subtitle case final subtitle?) ...[
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(subtitle, style: _quietText(theme)),
                   ],
                 ],
@@ -815,20 +805,20 @@ class _SettingsRow extends StatelessWidget {
               const SizedBox(width: 12),
               Text(value, style: valueStyle),
             ],
-            ?trailing,
+            if (trailing case final trailing?) ...[
+              const SizedBox(width: 8),
+              trailing,
+            ],
             if (showChevron) ...[
               const SizedBox(width: 2),
               ExcludeSemantics(
                 child: Icon(
                   Icons.chevron_right,
-                  size: 22,
-                  color: enabled
-                      ? theme.mutedText
-                      : theme.mutedText.withValues(alpha: 0.55),
+                  size: 20,
+                  color: enabled ? theme.mutedText : faded,
                 ),
               ),
-            ] else if (reserveChevronGap)
-              const SizedBox(width: 16),
+            ],
           ],
         ),
       ),

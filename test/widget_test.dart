@@ -419,7 +419,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Daily study time'), findsOneWidget);
-    expect(find.text('Keep extra reviews optional'), findsOneWidget);
     expect(find.textContaining('due kanji'), findsNothing);
     expect(find.text('5 minutes'), findsOneWidget);
     expect(find.text('New kanji per day'), findsOneWidget);

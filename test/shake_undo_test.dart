@@ -651,9 +651,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('settings explains shake to undo without a control', (
-      tester,
-    ) async {
+    testWidgets('settings has no shake to undo entry', (tester) async {
       usePhone(tester);
       await tester.pumpWidget(
         MultiProvider(
@@ -671,21 +669,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Undo last answer'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Undo last answer'), findsOneWidget);
-      expect(find.text('Shake your phone during reviews'), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.text('Undo last answer'),
-          matching: find.byType(InkWell),
-        ),
-        findsNothing,
-      );
       expect(find.text('STUDY'), findsOneWidget);
+      expect(find.text('Undo last answer'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

@@ -99,7 +99,7 @@ void main() {
   group('settings screen', () {
     /// The settings screen has other switches, so this one is found by row.
     Finder reminderSwitch() => find.descendant(
-      of: find.widgetWithText(Row, 'Enable notifications'),
+      of: find.widgetWithText(Row, 'Daily reminder'),
       matching: find.byType(Switch),
     );
 
@@ -136,10 +136,8 @@ void main() {
       await openSettings(tester);
 
       expect(find.text('REMINDERS'), findsOneWidget);
-      expect(find.text('Enable notifications'), findsOneWidget);
+      expect(find.text('Daily reminder'), findsOneWidget);
       expect(find.text('Reminder time'), findsOneWidget);
-      expect(find.text('Days'), findsOneWidget);
-      expect(find.text('Every day'), findsOneWidget);
       expect(find.text('7:00 PM'), findsOneWidget);
       expect(tester.widget<Switch>(reminderSwitch()).value, isTrue);
 
