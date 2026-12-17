@@ -265,7 +265,7 @@ class _PlanCategory extends StatelessWidget {
   }
 }
 
-/// The stored trial line is `0 / 50 free kanji learned`. The plan shows the
+/// The stored trial line is `0 / 40 free kanji learned`. The plan shows the
 /// words and the fraction on one row. An unexpected string stays intact.
 class _TrialProgress extends StatelessWidget {
   const _TrialProgress({required this.label});

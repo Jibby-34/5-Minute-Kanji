@@ -84,14 +84,14 @@ void main() {
     await controller.completePractice();
   }
 
-  test('a new user can learn the first 50 unique kanji', () async {
+  test('a new user can learn the first 40 unique kanji', () async {
     final progress = MemoryProgressRepository();
     final access = accessFor(
       progress: progress,
       record: const CurriculumRecord(backfillCompleted: true),
     );
     await access.ensureLoaded();
-    final ids = [for (var i = 0; i < 50; i++) 'k$i'];
+    final ids = [for (var i = 0; i < 40; i++) 'k$i'];
     for (final id in ids) {
       final controller = await learner(
         progress: progress,
@@ -106,18 +106,18 @@ void main() {
       );
     }
 
-    expect(access.studiedCount, 50);
+    expect(access.studiedCount, 40);
     expect(access.canLearnNewKanji, isFalse);
   });
 
-  test('the 50th kanji is allowed and the 51st new kanji is blocked', () async {
+  test('the 40th kanji is allowed and the 41st new kanji is blocked', () async {
     final progress = MemoryProgressRepository();
     final access = accessFor(
       progress: progress,
       record: const CurriculumRecord(backfillCompleted: true),
     );
     await access.ensureLoaded();
-    for (var i = 0; i < 50; i++) {
+    for (var i = 0; i < 40; i++) {
       final controller = await learner(
         progress: progress,
         access: access,
@@ -125,40 +125,40 @@ void main() {
       );
       await learnCurrent(controller);
     }
-    expect(access.studiedCount, 50);
+    expect(access.studiedCount, 40);
 
     final blockedSession = await learner(
       progress: progress,
       access: access,
-      ids: ['k50'],
+      ids: ['k40'],
     );
     expect(blockedSession.current, isNull);
-    expect(access.studiedIds.contains('k50'), isFalse);
+    expect(access.studiedIds.contains('k40'), isFalse);
     expect(
-      (await progress.getSchedule('k50'))!.state,
+      (await progress.getSchedule('k40'))!.state,
       CardLearningState.newCard,
     );
     expect(
-      (await progress.getSchedule('k49'))!.state,
+      (await progress.getSchedule('k39'))!.state,
       CardLearningState.learning,
     );
-    expect((await progress.getDailyNewKanji()).count, 50);
+    expect((await progress.getDailyNewKanji()).count, 40);
 
     final gate = ReviewController(
       progressRepository: progress,
       srsEngine: engine,
-      cards: [testCard('k50')],
+      cards: [testCard('k40')],
       config: config,
       clock: () => now,
       startTime: now,
-      schedules: {'k50': (await progress.getSchedule('k50'))!},
+      schedules: {'k40': (await progress.getSchedule('k40'))!},
       curriculumAccess: access,
     );
     gate.beginPractice();
     await gate.completePractice();
-    expect(access.studiedCount, 50);
+    expect(access.studiedCount, 40);
     expect(
-      (await progress.getSchedule('k50'))!.state,
+      (await progress.getSchedule('k40'))!.state,
       CardLearningState.newCard,
     );
   });
@@ -339,7 +339,7 @@ void main() {
     'users at the limit can still review previously learned cards',
     () async {
       final progress = MemoryProgressRepository();
-      final studied = {for (var i = 0; i < 50; i++) 'done-$i'};
+      final studied = {for (var i = 0; i < 40; i++) 'done-$i'};
       final due = CardSchedule(
         cardId: 'done-0',
         state: CardLearningState.review,
@@ -372,7 +372,7 @@ void main() {
       final updated = await progress.getSchedule('done-0');
       expect(updated!.reviewCount, 3);
       expect(updated.interval, isNot(due.interval));
-      expect(access.studiedCount, 50);
+      expect(access.studiedCount, 40);
       expect(
         (await progress.getSchedule('brand-new'))!.state,
         CardLearningState.newCard,
@@ -384,7 +384,7 @@ void main() {
     final progress = MemoryProgressRepository(
       settings: const AppSettings(dailyStudyMinutes: 30, newKanjiPerDay: 5),
     );
-    final studied = {for (var i = 0; i < 50; i++) 'done-$i'};
+    final studied = {for (var i = 0; i < 40; i++) 'done-$i'};
     await progress.saveSchedule(
       CardSchedule(
         cardId: 'due',
@@ -451,7 +451,7 @@ void main() {
 
   test('two introductions cannot both pass the last free slot', () async {
     final progress = MemoryProgressRepository();
-    final seeded = {for (var i = 0; i < 49; i++) 'done-$i'};
+    final seeded = {for (var i = 0; i < 39; i++) 'done-$i'};
     final access = CurriculumAccess(
       progressRepository: progress,
       repository: _SlowCurriculumRepository(
@@ -469,7 +469,7 @@ void main() {
     ]);
     final allowed = results.where((result) => result.allowed).length;
     expect(allowed, 1);
-    expect(access.studiedCount, 50);
+    expect(access.studiedCount, 40);
     expect(access.canLearnNewKanji, isFalse);
   });
 
@@ -486,7 +486,7 @@ void main() {
           raw: Object(),
         ),
       );
-      final studied = {for (var i = 0; i < 50; i++) 'done-$i'};
+      final studied = {for (var i = 0; i < 40; i++) 'done-$i'};
       final access = accessFor(
         progress: progress,
         record: CurriculumRecord(studiedIds: studied, backfillCompleted: true),
@@ -730,7 +730,7 @@ void main() {
     final access = accessFor(
       progress: progress,
       record: CurriculumRecord(
-        studiedIds: {for (var i = 0; i < 50; i++) 'done-$i'},
+        studiedIds: {for (var i = 0; i < 40; i++) 'done-$i'},
         backfillCompleted: true,
       ),
       billing: billing,
@@ -740,9 +740,9 @@ void main() {
     await tester.pumpWidget(
       _sessionApp(progress: progress, access: access, now: now),
     );
-    await _pumpUntil(tester, find.text("You've learned your first 50 kanji"));
+    await _pumpUntil(tester, find.text("You've learned your first 40 kanji"));
 
-    expect(find.text("You've learned your first 50 kanji"), findsOneWidget);
+    expect(find.text("You've learned your first 40 kanji"), findsOneWidget);
     expect(find.text('Go to purchase screen'), findsOneWidget);
     expect(find.text('Keep reviewing'), findsOneWidget);
     expect(find.text('Unlock full version · ¥8,800'), findsNothing);
@@ -762,18 +762,18 @@ void main() {
       ),
     );
     await _pumpUntil(tester, find.text('Submit'));
-    expect(find.text("You've learned your first 50 kanji"), findsNothing);
+    expect(find.text("You've learned your first 40 kanji"), findsNothing);
     expect(find.text('Submit'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text("You've learned your first 50 kanji"), findsNothing);
+    expect(find.text("You've learned your first 40 kanji"), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(
       _sessionApp(progress: progress, access: access, now: now),
     );
-    await _pumpUntil(tester, find.text("You've learned your first 50 kanji"));
-    expect(find.text("You've learned your first 50 kanji"), findsOneWidget);
+    await _pumpUntil(tester, find.text("You've learned your first 40 kanji"));
+    expect(find.text("You've learned your first 40 kanji"), findsOneWidget);
   });
 
   testWidgets(
@@ -799,7 +799,7 @@ void main() {
       final access = accessFor(
         progress: progress,
         record: CurriculumRecord(
-          studiedIds: {for (var i = 0; i < 50; i++) 'done-$i'},
+          studiedIds: {for (var i = 0; i < 40; i++) 'done-$i'},
           backfillCompleted: true,
           unlocked: true,
         ),
@@ -816,7 +816,7 @@ void main() {
       );
       await _pumpFrames(tester);
 
-      expect(find.text("You've learned your first 50 kanji"), findsNothing);
+      expect(find.text("You've learned your first 40 kanji"), findsNothing);
       expect(find.text('Submit'), findsOneWidget);
       expect(access.trialLimitReached, isFalse);
 
@@ -865,7 +865,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('37 / 50 free kanji learned'), findsOneWidget);
+    expect(find.text('37 / 40 free kanji learned'), findsOneWidget);
     expect(find.text('Unlock full version'), findsWidgets);
     expect(find.text(r'$59.99'), findsNothing);
 

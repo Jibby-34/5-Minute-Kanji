@@ -458,7 +458,7 @@ void main() {
         newCards: 2,
         newSeconds: 60,
       );
-      harness.home.trialProgressLabel = '2 / 50 free kanji learned';
+      harness.home.trialProgressLabel = '2 / 40 free kanji learned';
       harness.home.notifyListeners();
       await tester.pump();
 

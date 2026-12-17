@@ -98,7 +98,7 @@ void main() {
       expect(find.text('Due for review'), findsNothing);
       expect(find.text('Ready to learn'), findsNothing);
       expect(find.text('Free kanji'), findsOneWidget);
-      expect(find.text('0 / 50'), findsOneWidget);
+      expect(find.text('0 / 40'), findsOneWidget);
       expect(find.text('Start Review'), findsOneWidget);
       expect(find.text('days studied'), findsOneWidget);
       expect(find.textContaining('Next review:'), findsNothing);

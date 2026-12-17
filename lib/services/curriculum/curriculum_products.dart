@@ -14,7 +14,7 @@ const String monthlyBasePlanId = 'monthly';
 const String androidApplicationId = 'com.blinklabsapps.fiveminutekanji';
 
 /// Unique kanji that can be learned before the full curriculum is purchased.
-const int freeKanjiLimit = 50;
+const int freeKanjiLimit = 40;
 
 const String appleSubscriptionManagementUrl =
     'https://apps.apple.com/account/subscriptions';

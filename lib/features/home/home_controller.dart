@@ -66,7 +66,7 @@ class HomeController extends ChangeNotifier {
   DateTime? nextReviewAt;
   StartOfDay startOfDay = StartOfDay.defaults;
 
-  /// Set while the full version is locked, for example `37 / 50 free kanji learned`.
+  /// Set while the full version is locked, for example `37 / 40 free kanji learned`.
   String? trialProgressLabel;
 
   /// New kanji still left in today's allowance. Decreases when a card is

@@ -71,7 +71,7 @@ class _ReviewLimitDialogState extends State<_ReviewLimitDialog> {
 
     return AlertDialog(
       title: Text(
-        "You've learned your first 50 kanji",
+        "You've learned your first 40 kanji",
         style: theme.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
           height: 1.15,
@@ -229,7 +229,7 @@ class _PaywallColumn extends StatelessWidget {
         ),
         SizedBox(height: tight ? 6 : 8),
         Text(
-          'Keep going past your first 50 kanji.',
+          'Keep going past your first 40 kanji.',
           style: theme.textTheme.bodyLarge?.copyWith(
             fontSize: 17,
             height: 1.25,

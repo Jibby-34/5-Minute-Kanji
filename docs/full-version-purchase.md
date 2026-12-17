@@ -6,9 +6,9 @@
 - Monthly product id: `full_curriculum_monthly` (auto-renewing subscription)
 - Prices to configure: **$59.99 USD** once, and **$6.99 USD** per month
 - The app displays the prices returned by the store, not hardcoded dollar amounts
-- The first 50 kanji learned through the normal Learn flow are the only trial. The subscription has no free trial and no introductory offer.
+- The first 40 kanji learned through the normal Learn flow are the only trial. The subscription has no free trial and no introductory offer.
 
-Full access is the lifetime purchase, or a monthly subscription that is active, in a grace period, or in billing retry. Lifetime wins. When a subscription expires or is refunded, new kanji past the 50 lock again. Reviews of kanji already learned stay available, and schedules are not deleted. Buying again or buying lifetime restores new kanji immediately.
+Full access is the lifetime purchase, or a monthly subscription that is active, in a grace period, or in billing retry. Lifetime wins. When a subscription expires or is refunded, new kanji past the 40 lock again. Reviews of kanji already learned stay available, and schedules are not deleted. Buying again or buying lifetime restores new kanji immediately.
 
 The product is not created by this repository. App Store Connect and Play Console still need the steps below. Until those products exist, the purchase button cannot load a price or complete a sale. The free trial still works.
 
@@ -64,4 +64,4 @@ This repository does not include that server. Client-side store checks are what 
 
 A kanji is counted when the Learn flow introduces it for the first time. Mark as Known, placement "already known", and placement confirmation cards do not count. The same kanji is not counted twice. The count is stored beside the rest of progress and is not cleared by a placement retake, a finished session, or a settings change.
 
-The first launch after this feature reads existing schedules once. Cards that were already introduced through study are counted, so earlier progress is not turned into a fresh 50-kanji trial. Schedules and intervals are not rewritten. Untouched Mark as Known cards, unreviewed placement confirmations, and the first few long-interval known-card reviews stay out of that historical count.
+The first launch after this feature reads existing schedules once. Cards that were already introduced through study are counted, so earlier progress is not turned into a fresh 40-kanji trial. Schedules and intervals are not rewritten. Untouched Mark as Known cards, unreviewed placement confirmations, and the first few long-interval known-card reviews stay out of that historical count.

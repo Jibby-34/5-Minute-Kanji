@@ -37,7 +37,7 @@ class StudyRecordResult {
   );
 }
 
-/// Full-version entitlement and the 50-kanji trial.
+/// Full-version entitlement and the 40-kanji trial.
 ///
 /// Learning checks and purchase updates go through this object so widgets do
 /// not talk to the store themselves. A purchase button does not set
@@ -189,7 +189,7 @@ class CurriculumAccess extends ChangeNotifier {
 
   /// Records [cardId] when it may be learned. Safe to call twice: the second
   /// call does not consume another trial credit. Concurrent calls share one
-  /// lock, so two introductions cannot both pass the 50-kanji cap.
+  /// lock, so two introductions cannot both pass the 40-kanji cap.
   Future<StudyRecordResult> tryRecordStudy(String cardId) async {
     if (cardId.isEmpty) return StudyRecordResult.blocked;
     await ensureLoaded();

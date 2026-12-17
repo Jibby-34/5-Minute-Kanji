@@ -5,7 +5,7 @@ import '../srs_engine.dart';
 /// Kanji already studied before trial tracking existed.
 ///
 /// The studied set is recorded explicitly from here on. This classification
-/// runs once so people who already learned kanji are not handed another 50
+/// runs once so people who already learned kanji are not handed another 40
 /// free introductions, while untouched Mark as Known and placement results
 /// stay out of the count.
 ///
