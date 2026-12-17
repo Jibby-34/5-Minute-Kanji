@@ -186,7 +186,6 @@ class _SelfAssessmentState extends State<_SelfAssessment> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const OnboardingHeadline(
-              label: 'Placement',
               title: 'Where should we start?',
             ),
             SizedBox(height: (height * 0.05).clamp(20.0, 32.0)),
@@ -228,7 +227,7 @@ class _AssessmentCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+          borderRadius: BorderRadius.circular(22),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
@@ -236,7 +235,7 @@ class _AssessmentCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             decoration: BoxDecoration(
               color: selected ? theme.accentWash.withValues(alpha: 0.55) : null,
-              borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: selected ? primary : theme.hairline,
                 width: selected ? 1.6 : 1.2,
@@ -326,7 +325,6 @@ class _PlacementIntro extends StatelessWidget {
             _LevelRamp(size: (height * 0.15).clamp(48.0, 88.0)),
             SizedBox(height: height * 0.08),
             OnboardingHeadline(
-              label: 'Your starting point',
               title: 'Already know some kanji?',
               subtitle: resuming
                   ? 'Pick up where you left off.'
@@ -543,7 +541,6 @@ class _PlacementResults extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const OnboardingHeadline(
-              label: 'Placement complete',
               title: "You're all set!",
             ),
             SizedBox(height: height * 0.06),

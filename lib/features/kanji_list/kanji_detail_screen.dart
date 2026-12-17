@@ -370,7 +370,7 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
                       _infoCard(
                         theme: theme,
                         tone: palette.vocabulary,
-                        label: 'Common Words',
+                        label: 'Common words',
                         child: CommonWordsSection(
                           words: card.commonWords,
                           showHeading: false,
@@ -606,14 +606,14 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    label.toUpperCase(),
+                    label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.mutedText,
-                      letterSpacing: 1.15,
+                      letterSpacing: 0.2,
                       fontWeight: FontWeight.w600,
-                      fontSize: 11,
+                      fontSize: 13,
                       height: 1.2,
                     ),
                   ),

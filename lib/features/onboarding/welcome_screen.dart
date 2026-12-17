@@ -23,10 +23,9 @@ class WelcomeScreen extends StatelessWidget {
 
   static TextStyle _titleStyle(ThemeData theme) {
     return (theme.textTheme.displaySmall ?? const TextStyle()).copyWith(
-      fontSize: 38,
+      fontSize: 26,
       fontWeight: FontWeight.w700,
-      letterSpacing: -1,
-      height: 1.1,
+      height: 1.2,
     );
   }
 
@@ -75,7 +74,7 @@ class _PlanCard extends StatelessWidget {
   static const _semanticsLabel =
       'Example plan: 5 minutes. Priority reviews 3 minutes 10 seconds. New kanji 1 minute 50 seconds.';
 
-  static const _heading = 'YOUR 5-MINUTE PLAN';
+  static const _heading = 'Your 5-minute plan';
   static const _caption = 'Example plan';
   static const _total = '5 min';
 
@@ -96,9 +95,8 @@ class _PlanCard extends StatelessWidget {
   static TextStyle _headingStyle(ThemeData theme) {
     return (theme.textTheme.labelLarge ?? const TextStyle()).copyWith(
       color: theme.mutedText,
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.4,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
       height: 1.2,
     );
   }
@@ -115,7 +113,7 @@ class _PlanCard extends StatelessWidget {
   static TextStyle _totalStyle(ThemeData theme) {
     return (theme.textTheme.displaySmall ?? const TextStyle()).copyWith(
       color: theme.colorScheme.primary,
-      fontSize: 34,
+      fontSize: 30,
       fontWeight: FontWeight.w700,
       height: 1,
     );
@@ -132,7 +130,7 @@ class _PlanCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 18),
           decoration: BoxDecoration(
             color: _fill,
             borderRadius: BorderRadius.circular(AppTheme.cardRadius),

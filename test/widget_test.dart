@@ -66,7 +66,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('STUDY PLAN'), findsOneWidget);
+    expect(find.text('Reviews'), findsOneWidget);
     expect(find.text('New kanji'), findsOneWidget);
     expect(find.text('study items today'), findsNothing);
     expect(find.text('Start Review'), findsOneWidget);
@@ -195,8 +195,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CompareBody), findsOneWidget);
-    expect(find.text('YOUR DRAWING'), findsOneWidget);
-    expect(find.text('CORRECT'), findsOneWidget);
+    expect(find.text('Your drawing'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
     expect(find.text(first.character), findsOneWidget);
     expect(find.text(first.keyword), findsOneWidget);
     expect(find.text(first.mnemonic), findsOneWidget);
@@ -292,7 +292,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('STUDY PLAN'), findsOneWidget);
+    expect(find.text('Reviews'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
     expect(find.text('day studied'), findsOneWidget);
   });
@@ -330,7 +330,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text('0'), findsWidgets);
-    expect(find.text('STUDY PLAN'), findsNothing);
+    expect(find.text('Reviews'), findsNothing);
     expect(find.text("You're done for today!"), findsOneWidget);
     expect(find.text('Start Review'), findsNothing);
     expect(find.text('Practice Anyway'), findsNothing);
@@ -390,7 +390,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('STUDY PLAN'), findsOneWidget);
+    expect(find.text('Reviews'), findsOneWidget);
     expect(find.text('Start Review'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('day studied'), findsOneWidget);
@@ -435,6 +435,6 @@ void main() {
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('STUDY PLAN'), findsOneWidget);
+    expect(find.text('Reviews'), findsOneWidget);
   });
 }

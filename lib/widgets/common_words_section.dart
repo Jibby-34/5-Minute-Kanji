@@ -53,7 +53,7 @@ class CommonWordsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showHeading) ...[
-          const SectionLabel('Common Words'),
+          const SectionLabel('Common words'),
           const SizedBox(height: 8),
         ],
         if (compact)

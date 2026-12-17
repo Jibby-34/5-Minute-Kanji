@@ -669,7 +669,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('STUDY'), findsOneWidget);
+      expect(find.text('Study'), findsOneWidget);
       expect(find.text('Undo last answer'), findsNothing);
       expect(tester.takeException(), isNull);
     });

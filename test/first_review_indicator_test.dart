@@ -350,7 +350,7 @@ void main() {
 
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
-    expect(find.text('CORRECT'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
     expect(find.byIcon(Icons.info_outline), findsOneWidget);
 
     await tester.tap(find.text('Again'));

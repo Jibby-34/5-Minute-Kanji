@@ -287,15 +287,15 @@ void main() {
 
       expect(find.text('4 remaining'), findsOneWidget);
       expect(find.text(first.character), findsOneWidget);
-      expect(find.text('MEANING'), findsOneWidget);
+      expect(find.text('Meaning'), findsOneWidget);
       expect(find.text(first.keyword), findsAtLeastNWidgets(1));
-      expect(find.text('COMPONENTS'), findsNothing);
+      expect(find.text('Components'), findsNothing);
       expect(find.text(first.componentsLabel), findsNothing);
       expect(
         find.bySemanticsLabel('Memory aid: ${first.mnemonic}'),
         findsOneWidget,
       );
-      expect(find.text('READINGS'), findsOneWidget);
+      expect(find.text('Readings'), findsOneWidget);
       expect(find.text('Practice Writing'), findsOneWidget);
       expect(find.text('Submit'), findsNothing);
 
@@ -533,14 +533,14 @@ void main() {
       await tester.tap(find.text('Practice Writing'));
       await tester.pumpAndSettle();
       expect(find.text('Done'), findsOneWidget);
-      expect(find.text('COPY IT BELOW'), findsOneWidget);
+      expect(find.text('Copy it below'), findsOneWidget);
       expect(find.text('Stroke Order'), findsOneWidget);
       expect(find.text('一'), findsNothing);
       expect(find.byType(KanjiStrokeAnimation), findsOneWidget);
       expect(find.byType(HandwritingPad), findsOneWidget);
 
       final bodyTop = tester.getTopLeft(find.byType(PracticeWritingBody)).dy;
-      final promptTop = tester.getTopLeft(find.text('COPY IT BELOW')).dy;
+      final promptTop = tester.getTopLeft(find.text('Copy it below')).dy;
       final promptBottom = tester
           .getBottomLeft(find.byType(KanjiStrokeAnimation))
           .dy;

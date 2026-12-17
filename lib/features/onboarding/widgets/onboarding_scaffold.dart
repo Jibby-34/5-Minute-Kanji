@@ -142,7 +142,7 @@ class OnboardingProgress extends StatelessWidget {
   }
 }
 
-/// Title, with optional caps label above and supporting line below.
+/// Title, with optional label above and supporting line below.
 class OnboardingHeadline extends StatelessWidget {
   const OnboardingHeadline({
     super.key,

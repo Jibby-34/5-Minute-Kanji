@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/models/notification_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_scope.dart';
@@ -79,7 +80,6 @@ class _ReminderPromptView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const OnboardingHeadline(
-              label: 'Daily reminder',
               title: 'Want a reminder tomorrow?',
               subtitle:
                   "We'll remind you when it's time\n"
@@ -94,11 +94,24 @@ class _ReminderPromptView extends StatelessWidget {
   }
 }
 
-/// Shows the time the reminder would actually arrive, so the ask is concrete.
+/// The time the reminder would arrive, large enough to read as the answer.
+/// Tapping it opens the time picker.
 class _TimeChip extends StatelessWidget {
   const _TimeChip({required this.controller});
 
   final SettingsController controller;
+
+  Future<void> _pick(BuildContext context) async {
+    final current = controller.reminderTime;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+    );
+    if (picked == null || !context.mounted) return;
+    await controller.setReminderTime(
+      ReminderTime(hour: picked.hour, minute: picked.minute),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,31 +123,46 @@ class _TimeChip extends StatelessWidget {
       ),
     );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      decoration: BoxDecoration(
-        color: theme.cardWash,
-        borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-        border: Border.all(color: theme.hairline),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.notifications_none_rounded,
-            size: 19,
-            color: theme.mutedText,
-          ),
-          const SizedBox(width: 9),
-          Text(
-            time,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
+    return Column(
+      children: [
+        Semantics(
+          button: true,
+          label: 'Reminder time $time. Tap to change.',
+          excludeSemantics: true,
+          child: Material(
+            color: theme.cardWash,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(color: theme.hairline),
+            ),
+            child: InkWell(
+              onTap: () => _pick(context),
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                alignment: Alignment.center,
+                child: Text(
+                  time,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                  ),
+                ),
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Tap to change the time',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.mutedText,
+            fontSize: 14,
+          ),
+        ),
+      ],
     );
   }
 }

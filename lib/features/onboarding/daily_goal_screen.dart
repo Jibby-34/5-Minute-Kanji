@@ -72,7 +72,6 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const OnboardingHeadline(
-              label: 'Daily goal',
               title: 'How long each day?',
             ),
             SizedBox(height: (height * 0.06).clamp(24.0, 40.0)),
@@ -151,13 +150,13 @@ class _GoalOption extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+          borderRadius: BorderRadius.circular(22),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: const BoxConstraints(minHeight: 60),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             decoration: BoxDecoration(
               color: selected ? theme.accentWash.withValues(alpha: 0.55) : null,
-              borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: selected ? primary : theme.hairline,
                 width: selected ? 1.6 : 1.2,
@@ -171,7 +170,7 @@ class _GoalOption extends StatelessWidget {
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontSize: 20,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      letterSpacing: -0.2,
+                      
                     ),
                   ),
                 ),

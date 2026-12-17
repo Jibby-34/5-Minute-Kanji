@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/models/study_allocation.dart';
 import '../../core/models/study_day_type.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 
 const _ink = Color(0xFF1C1A17);
@@ -11,13 +10,13 @@ const _muted = Color(0xFF5C574E);
 const _line = Color(0xFFD9D2C3);
 
 /// A step lighter than the page, matching the welcome plan card.
-const _planFill = Color(0xFFFBF9F5);
+const _planFill = AppColors.slip;
 
 /// New-kanji share of the plan bar. The same indigo as the welcome example.
-const _newKanji = Color(0xFF8E96C4);
+const _newKanji = AppColors.newKanji;
 
 /// Returning-kanji share. A soft ochre as muted as the indigo beside it.
-const _returningKanji = Color(0xFFCCAD5C);
+const _returningKanji = AppColors.returningKanji;
 
 /// Today's sitting: total time, the split between reviews and new kanji,
 /// and the count and estimate for each.
@@ -53,31 +52,26 @@ class StudyPlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _DayTypeHeader(dayType: dayType),
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              return FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: width.isFinite ? width : 0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('STUDY PLAN', style: _headingStyle(theme)),
-                      const SizedBox(width: 16),
-                      Text(total, style: _totalStyle(theme)),
-                    ],
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(Icons.calendar_today_outlined, size: 24, color: _ink),
+              const SizedBox(width: 12),
+              Expanded(child: _DayTypeHeader(dayType: dayType)),
+              const SizedBox(width: 12),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.45,
                 ),
-              );
-            },
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(total, style: _totalStyle(theme)),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           _PlanBar(allocation: plan),
           const SizedBox(height: 16),
           _PlanCategory(
@@ -129,11 +123,18 @@ class _PlanShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
       decoration: BoxDecoration(
         color: _planFill,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: _line, width: 1.5),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: _line.withValues(alpha: 0.6)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.indigo.withValues(alpha: 0.07),
+            offset: const Offset(0, 6),
+            blurRadius: 20,
+          ),
+        ],
       ),
       child: child,
     );
@@ -148,57 +149,24 @@ class _DayTypeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final reinforcement = dayType == StudyDayType.reinforcement;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('DAY TYPE', style: _headingStyle(theme)),
-        const SizedBox(height: 2),
-        Text(dayType.label, style: _dayTypeStyle(theme)),
-        if (reinforcement) ...[
-          const SizedBox(height: 3),
-          Text(StudyDayType.reinforcementNote, style: _dayNoteStyle(theme)),
-        ],
-      ],
-    );
+    return Text(dayType.label, style: _dayTypeStyle(theme));
   }
 }
 
 TextStyle _dayTypeStyle(ThemeData theme) {
-  return (theme.textTheme.titleMedium ?? const TextStyle()).copyWith(
+  return (theme.textTheme.headlineSmall ?? const TextStyle()).copyWith(
     color: _ink,
-    fontSize: 16,
+    fontSize: 22,
     fontWeight: FontWeight.w600,
     height: 1.2,
   );
 }
 
-TextStyle _dayNoteStyle(ThemeData theme) {
-  return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
-    color: _muted,
-    fontSize: 13,
-    fontWeight: FontWeight.w400,
-    height: 1.3,
-  );
-}
-
-TextStyle _headingStyle(ThemeData theme) {
-  return (theme.textTheme.labelLarge ?? const TextStyle()).copyWith(
-    color: _muted,
-    fontSize: 12,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 1.4,
-    height: 1.2,
-  );
-}
-
 TextStyle _totalStyle(ThemeData theme) {
-  return (theme.textTheme.displaySmall ?? const TextStyle()).copyWith(
+  return (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
     color: AppColors.indigo,
-    fontSize: 30,
+    fontSize: 24,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.6,
     height: 1,
   );
 }
@@ -206,7 +174,7 @@ TextStyle _totalStyle(ThemeData theme) {
 TextStyle _trialStyle(ThemeData theme) {
   return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
     color: _muted,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: FontWeight.w400,
     height: 1.3,
   );
@@ -317,7 +285,9 @@ class _TrialProgress extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: Text('Free kanji learned', style: style)),
+        Icon(Icons.emoji_events_outlined, size: 22, color: _ink),
+        const SizedBox(width: 12),
+        Expanded(child: Text('Free kanji', style: style)),
         const SizedBox(width: 8),
         Text(match.group(1)!, maxLines: 1, softWrap: false, style: style),
       ],
@@ -357,7 +327,7 @@ class _PlanBar extends StatelessWidget {
 
   static const gap = 3.0;
   static const minimum = 8.0;
-  static const height = 12.0;
+  static const height = 8.0;
 
   @override
   Widget build(BuildContext context) {

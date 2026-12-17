@@ -7,7 +7,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
 import '../../repositories/progress_repository.dart';
 import '../../widgets/primary_button.dart';
-import '../../widgets/section_label.dart';
 import '../../widgets/soft_card.dart';
 import '../../widgets/streak_mark.dart';
 import 'widgets/onboarding_scaffold.dart';
@@ -74,19 +73,31 @@ class _FirstSessionCompleteScreenState
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              OnboardingHeadline(
-                title: 'Day 1 complete!',
-                subtitle:
-                    '${formatSessionDuration(widget.summary.duration)} '
-                    'well spent.',
+              const _CheckMark(),
+              const SizedBox(height: 14),
+              Text(
+                'Day 1 complete!',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  height: 1.25,
+                ),
               ),
-              SizedBox(height: (height * 0.07).clamp(26.0, 44.0)),
+              const SizedBox(height: 10),
+              Text(
+                '${formatSessionDuration(widget.summary.duration)} today',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.mutedText,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+              SizedBox(height: (height * 0.06).clamp(24.0, 40.0)),
               if (_learned > 0 || reviews > 0)
                 SoftCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 26,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 18),
                   child: Column(
                     children: [
                       if (_learned > 0)
@@ -103,16 +114,26 @@ class _FirstSessionCompleteScreenState
                         ),
                       if (_learned > 0 && reviews > 0) ...[
                         const SizedBox(height: 18),
-                        const HairlineMark(width: 56),
-                        const SizedBox(height: 18),
-                        Text(
-                          reviews == 1
-                              ? '1 review completed'
-                              : '$reviews reviews completed',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: theme.mutedText,
-                          ),
+                        Divider(height: 1, thickness: 1, color: theme.hairline),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            _ToneIcon(
+                              icon: Icons.check,
+                              wash: theme.sageWash,
+                              ink: theme.sageInk,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              reviews == 1
+                                  ? '1 review completed'
+                                  : '$reviews reviews completed',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ],
@@ -171,6 +192,46 @@ class _FadeIn extends StatelessWidget {
         );
       },
       child: child,
+    );
+  }
+}
+
+/// Same sage check that tops the usual session summary.
+class _CheckMark extends StatelessWidget {
+  const _CheckMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ExcludeSemantics(
+      child: Container(
+        width: 56,
+        height: 56,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: theme.sageWash, shape: BoxShape.circle),
+        child: Icon(Icons.check, size: 24, color: theme.sageInk),
+      ),
+    );
+  }
+}
+
+class _ToneIcon extends StatelessWidget {
+  const _ToneIcon({required this.icon, required this.wash, required this.ink});
+
+  final IconData icon;
+  final Color wash;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: wash, shape: BoxShape.circle),
+        child: Icon(icon, size: 18, color: ink),
+      ),
     );
   }
 }

@@ -21,13 +21,13 @@ class SectionLabel extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Text(
-      label.toUpperCase(),
+      label,
       textAlign: align,
       style: theme.textTheme.labelLarge?.copyWith(
         color: theme.mutedText,
-        fontSize: fontSize,
+        fontSize: fontSize + 2,
         fontWeight: FontWeight.w600,
-        letterSpacing: 1.4,
+        letterSpacing: 0.2,
         height: 1.2,
       ),
     );

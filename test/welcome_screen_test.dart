@@ -64,7 +64,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('YOUR 5-MINUTE PLAN'), findsOneWidget);
+    expect(find.text('Your 5-minute plan'), findsOneWidget);
     expect(find.text('Example plan'), findsOneWidget);
     expect(find.text('5 min'), findsOneWidget);
     expect(find.text('Priority reviews'), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
     expect(find.text('1 min 50 sec'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
     expect(find.text('字'), findsNothing);
-    expect(find.bySemanticsLabel('YOUR 5-MINUTE PLAN'), findsNothing);
+    expect(find.bySemanticsLabel('Your 5-minute plan'), findsNothing);
     expect(
       find.bySemanticsLabel(
         'Example plan: 5 minutes. Priority reviews 3 minutes 10 seconds. '

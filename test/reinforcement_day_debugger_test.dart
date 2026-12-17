@@ -474,13 +474,9 @@ void main() {
       await tester.enterText(find.byKey(const Key('debug-average')), '0.98');
       await tester.pump();
       expect(find.text('Predicted: Reinforcement Day'), findsOneWidget);
-      await _scrollTo(tester, find.text('STUDY PLAN'));
+      await _scrollTo(tester, find.text('Reviews'));
       expect(find.text('0 cards'), findsOneWidget);
       expect(find.text('4 cards'), findsOneWidget);
-      expect(
-        find.text('Today is about strengthening what you know.'),
-        findsOneWidget,
-      );
 
       await _reveal(tester, find.byKey(const Key('debug-average')));
       await tester.enterText(find.byKey(const Key('debug-average')), '2');
@@ -494,7 +490,7 @@ void main() {
       await _reveal(tester, find.text('Predicted: Normal Day'));
       expect(find.text('Predicted: Normal Day'), findsOneWidget);
 
-      await _scrollTo(tester, find.text('STUDY PLAN'));
+      await _scrollTo(tester, find.text('Reviews'));
       expect(find.text('2 cards'), findsOneWidget);
       expect(find.text('3 min'), findsOneWidget);
       expect(
@@ -505,24 +501,24 @@ void main() {
       await _reveal(tester, find.text('Force Reinforcement'));
       await tester.tap(find.text('Force Reinforcement'));
       await tester.pump();
-      await _scrollTo(tester, find.text('STUDY PLAN'));
+      await _scrollTo(tester, find.text('Reviews'));
       expect(find.text('0 cards'), findsOneWidget);
       expect(find.text('4 cards'), findsOneWidget);
       expect(find.text('2 min'), findsNWidgets(2));
       expect(
         find.text('Today is about strengthening what you know.'),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(find.text('Free kanji learned'), findsOneWidget);
+      expect(find.text('Free kanji'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('DAY TYPE')).dy,
-        lessThan(tester.getTopLeft(find.text('STUDY PLAN')).dy),
+        tester.getTopLeft(find.text('Reinforcement Day')).dy,
+        lessThan(tester.getTopLeft(find.text('Reviews')).dy),
       );
 
       await _reveal(tester, find.text('Return to automatic'));
       await tester.tap(find.text('Return to automatic'));
       await tester.pump();
-      await _scrollTo(tester, find.text('STUDY PLAN'));
+      await _scrollTo(tester, find.text('Reviews'));
       expect(find.text('2 cards'), findsOneWidget);
 
       await _chooseSource(tester, 'Empty queue');

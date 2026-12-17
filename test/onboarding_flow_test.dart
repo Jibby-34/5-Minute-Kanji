@@ -1,3 +1,4 @@
+import 'package:fiveminutekanji/widgets/hanko_seal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -293,7 +294,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('YOUR 5-MINUTE PLAN'), findsOneWidget);
+      expect(find.text('Your 5-minute plan'), findsOneWidget);
       expect(find.text('Example plan'), findsOneWidget);
       expect(find.text('5 min'), findsOneWidget);
       expect(find.text('Priority reviews'), findsOneWidget);
@@ -356,8 +357,8 @@ void main() {
       expect(find.text('Compare, then rate honestly.'), findsOneWidget);
       expect(find.text('Missed it'), findsOneWidget);
       expect(find.text('Got it'), findsOneWidget);
-      expect(find.text('YOUR DRAWING'), findsOneWidget);
-      expect(find.text('CORRECT'), findsOneWidget);
+      expect(find.text('Your drawing'), findsOneWidget);
+      expect(find.text('Correct'), findsOneWidget);
       expect(find.text('Show me this sooner'), findsNothing);
       expect(find.text('I remembered it'), findsNothing);
       expect(find.text('Again'), findsNothing);
@@ -409,7 +410,7 @@ void main() {
       expect(find.text('Day 1 complete!'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
       expect(find.text('kanji learned'), findsOneWidget);
-      expect(find.text('🔥'), findsOneWidget);
+      expect(find.byType(HankoSeal), findsOneWidget);
       expect(find.text('day studied'), findsOneWidget);
       expect(find.text('Continue'), findsOneWidget);
 

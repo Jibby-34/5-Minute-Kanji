@@ -116,21 +116,21 @@ void main() {
     expect(hero.height, greaterThan(190));
     expect(hero.height, lessThan(250));
 
-    expect(find.text('MEANING'), findsOneWidget);
+    expect(find.text('Meaning'), findsOneWidget);
     expect(find.text('One'), findsOneWidget);
     expect(find.text('ONE'), findsNothing);
-    expect(find.text('READINGS'), findsOneWidget);
+    expect(find.text('Readings'), findsOneWidget);
     expect(find.text('On'), findsOneWidget);
     expect(find.text('イチ'), findsOneWidget);
     expect(find.text('Kun'), findsOneWidget);
     expect(find.text('ひと'), findsOneWidget);
-    expect(find.text('STATUS'), findsOneWidget);
+    expect(find.text('Status'), findsOneWidget);
     expect(find.text('Not encountered'), findsOneWidget);
     expect(find.text('N5'), findsOneWidget);
-    expect(find.text('MEMORY TIP'), findsOneWidget);
+    expect(find.text('Memory tip'), findsOneWidget);
     expect(find.text('One horizontal stroke.'), findsOneWidget);
-    expect(find.text('COMMON WORDS'), findsNothing);
-    expect(find.text('REVIEW STATS'), findsOneWidget);
+    expect(find.text('Common words'), findsNothing);
+    expect(find.text('Review stats'), findsOneWidget);
     expect(find.text('Reviews'), findsOneWidget);
     expect(find.text('Time estimate'), findsOneWidget);
     expect(find.text('26s'), findsOneWidget);
@@ -215,10 +215,10 @@ void main() {
 
     expect(find.text('Day'), findsOneWidget);
     expect(find.text('daylight'), findsOneWidget);
-    expect(find.text('READINGS'), findsNothing);
+    expect(find.text('Readings'), findsNothing);
     expect(find.text('On'), findsNothing);
     expect(find.text('N5'), findsNothing);
-    expect(find.text('COMPONENTS'), findsOneWidget);
+    expect(find.text('Components'), findsOneWidget);
     expect(find.text(bare.componentsLabel), findsOneWidget);
     expect(find.text('Mark as Known'), findsOneWidget);
 
@@ -237,13 +237,13 @@ void main() {
 
     await pumpDetail(tester, kanji: card, strokeData: loadFixture('04e00'));
 
-    expect(find.text('MEANING'), findsOneWidget);
+    expect(find.text('Meaning'), findsOneWidget);
     await tester.drag(
       find.byType(SingleChildScrollView),
       const Offset(0, -240),
     );
     await tester.pumpAndSettle();
-    expect(find.text('REVIEW STATS'), findsOneWidget);
+    expect(find.text('Review stats'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -275,7 +275,7 @@ void main() {
       );
 
       await pumpDetail(tester, kanji: school);
-      expect(find.text('COMMON WORDS'), findsOneWidget);
+      expect(find.text('Common words'), findsOneWidget);
       expect(find.text('学校'), findsOneWidget);
       expect(find.text('がっこう'), findsOneWidget);
       expect(find.text('school'), findsOneWidget);
@@ -283,9 +283,9 @@ void main() {
       expect(find.text('がくせい'), findsOneWidget);
       expect(find.text('student'), findsOneWidget);
 
-      final memoryTop = tester.getTopLeft(find.text('MEMORY TIP')).dy;
-      final wordsTop = tester.getTopLeft(find.text('COMMON WORDS')).dy;
-      final statsTop = tester.getTopLeft(find.text('REVIEW STATS')).dy;
+      final memoryTop = tester.getTopLeft(find.text('Memory tip')).dy;
+      final wordsTop = tester.getTopLeft(find.text('Common words')).dy;
+      final statsTop = tester.getTopLeft(find.text('Review stats')).dy;
       expect(wordsTop, greaterThan(memoryTop));
       expect(statsTop, greaterThan(wordsTop));
 
@@ -315,7 +315,7 @@ void main() {
     );
 
     await pumpDetail(tester, kanji: blank);
-    expect(find.text('COMMON WORDS'), findsNothing);
+    expect(find.text('Common words'), findsNothing);
     expect(find.byType(CommonWordsSection), findsNothing);
     expect(tester.takeException(), isNull);
   });

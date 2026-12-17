@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_format.dart';
+import '../../widgets/hanko_seal.dart';
 import '../../widgets/streak_mark.dart';
 import '../kanji_list/kanji_list_screen.dart';
 import '../review/review_screen.dart';
@@ -16,8 +16,6 @@ const _page = Color(0xFFF3EFE7);
 const _ink = Color(0xFF1C1A17);
 const _muted = Color(0xFF5C574E);
 const _line = Color(0xFFD9D2C3);
-const _chip = Color(0xFFE9E2D2);
-const _flame = Color(0xFFC9622B);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -248,8 +246,8 @@ class _StreakChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final value = theme.textTheme.titleMedium?.copyWith(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
       color: _ink,
       height: 1,
     );
@@ -260,23 +258,15 @@ class _StreakChip extends StatelessWidget {
       height: 1,
     );
 
-    return Container(
+    return SizedBox(
       height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: _chip,
-        borderRadius: BorderRadius.circular(20),
-      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const ExcludeSemantics(
-            child: Icon(Icons.local_fire_department, size: 18, color: _flame),
-          ),
-          const SizedBox(width: 7),
+          const HankoSeal(size: 26),
+          const SizedBox(width: 10),
           Text('$streak', style: value),
-          const SizedBox(width: 7),
+          const SizedBox(width: 6),
           Text(daysStudiedLabel(streak), style: caption),
         ],
       ),
@@ -355,12 +345,13 @@ class _HomeMiddle extends StatelessWidget {
                       Text(
                         greetingFor(now),
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: _muted,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w400,
-                          height: 1.2,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              color: _muted,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w500,
+                              height: 1.2,
+                            ),
                       ),
                       const SizedBox(height: 32),
                       StudyPlanCard(
@@ -392,28 +383,16 @@ class _CompletedStatus extends StatelessWidget {
 
     return Column(
       children: [
-        ExcludeSemantics(
-          child: Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: theme.sageWash,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.check, size: 18, color: theme.sageInk),
-          ),
-        ),
-        const SizedBox(height: 16),
+        const HankoSeal(glyph: '完', size: 44),
+        const SizedBox(height: 20),
         Text(
           "You're done for today!",
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(
             color: _ink,
             fontSize: 30,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.5,
-            height: 1.15,
+            fontWeight: FontWeight.w700,
+            height: 1.25,
           ),
         ),
         const SizedBox(height: 6),
@@ -457,7 +436,7 @@ class _StartButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 60,
+      height: 64,
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
@@ -465,14 +444,14 @@ class _StartButton extends StatelessWidget {
           foregroundColor: Colors.white,
           elevation: 0,
           shadowColor: Colors.transparent,
-          minimumSize: const Size.fromHeight(60),
+          minimumSize: const Size.fromHeight(64),
           textStyle: theme.textTheme.titleMedium?.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.w600,
             height: 1.1,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(26),
           ),
         ),
         child: Text(label),

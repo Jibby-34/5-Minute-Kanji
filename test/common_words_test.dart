@@ -128,7 +128,7 @@ void main() {
 
     await pumpReview(tester, cards: [card], progress: progress);
 
-    expect(find.text('COMMON WORDS'), findsOneWidget);
+    expect(find.text('Common words'), findsOneWidget);
     expect(find.text('学校'), findsOneWidget);
     expect(find.text('がっこう'), findsOneWidget);
     expect(find.text('school'), findsOneWidget);
@@ -140,7 +140,7 @@ void main() {
 
     expect(find.text('Done'), findsOneWidget);
     expect(find.byType(HandwritingPad), findsOneWidget);
-    expect(find.text('COMMON WORDS'), findsNothing);
+    expect(find.text('Common words'), findsNothing);
     expect(find.text('学校'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -173,7 +173,7 @@ void main() {
     expect(find.text('study'), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
     expect(find.byType(HandwritingPad), findsOneWidget);
-    expect(find.text('COMMON WORDS'), findsNothing);
+    expect(find.text('Common words'), findsNothing);
     expect(find.text('学校'), findsNothing);
     expect(find.text('学生'), findsNothing);
     expect(find.byType(CompareBody), findsNothing);
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CompareBody), findsOneWidget);
-    expect(find.text('COMMON WORDS'), findsOneWidget);
+    expect(find.text('Common words'), findsOneWidget);
     expect(find.text('学校'), findsOneWidget);
     expect(find.text('がっこう'), findsOneWidget);
     expect(find.text('school'), findsOneWidget);
@@ -202,14 +202,14 @@ void main() {
 
     expect(find.text('life'), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
-    expect(find.text('COMMON WORDS'), findsNothing);
+    expect(find.text('Common words'), findsNothing);
     expect(find.text('学校'), findsNothing);
     expect(find.text('先生'), findsNothing);
 
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
 
-    expect(find.text('COMMON WORDS'), findsOneWidget);
+    expect(find.text('Common words'), findsOneWidget);
     expect(find.text('先生'), findsOneWidget);
     expect(find.text('せんせい'), findsOneWidget);
     expect(find.text('teacher'), findsOneWidget);
@@ -234,7 +234,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CompareBody), findsOneWidget);
-    expect(find.text('COMMON WORDS'), findsNothing);
+    expect(find.text('Common words'), findsNothing);
     expect(find.byType(CommonWordsSection), findsNothing);
     expect(find.text('Again'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -273,7 +273,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('COMMON WORDS'), findsOneWidget);
+    expect(find.text('Common words'), findsOneWidget);
     expect(find.text('超長期学校教育制度改善推進委員会'), findsOneWidget);
     expect(find.text(longMeaning), findsOneWidget);
     expect(tester.getSize(find.text(longMeaning)).height, greaterThan(36));
@@ -313,12 +313,12 @@ void main() {
 
     await pumpReview(tester, cards: [card], progress: progress);
 
-    expect(find.text('COMPONENTS'), findsNothing);
+    expect(find.text('Components'), findsNothing);
     expect(find.text(card.componentsLabel), findsNothing);
     expect(find.text('person'), findsOneWidget);
     expect(find.text('休み'), findsOneWidget);
-    expect(find.text('MEANING'), findsOneWidget);
-    expect(find.text('READINGS'), findsOneWidget);
+    expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('Readings'), findsOneWidget);
 
     final learnTop = tester.getTopLeft(find.byType(LearnKanjiBody)).dy;
     expect(
@@ -377,16 +377,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CompareBody), findsOneWidget);
-    expect(find.text('COMPONENTS'), findsNothing);
+    expect(find.text('Components'), findsNothing);
     expect(find.text('休暇'), findsOneWidget);
     expect(find.text('person'), findsOneWidget);
     expect(find.byTooltip('Replay stroke order'), findsOneWidget);
-    expect(find.text('YOUR DRAWING'), findsOneWidget);
-    expect(find.text('CORRECT'), findsOneWidget);
+    expect(find.text('Your drawing'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
 
     final compareTop = tester.getTopLeft(find.byType(CompareBody)).dy;
     expect(
-      tester.getTopLeft(find.text('YOUR DRAWING')).dy,
+      tester.getTopLeft(find.text('Your drawing')).dy,
       lessThan(compareTop + 16),
     );
 
@@ -526,8 +526,8 @@ void main() {
     await pumpCompare(HandwritingInput.empty);
     await tester.pumpAndSettle();
 
-    expect(find.text('YOUR DRAWING'), findsOneWidget);
-    expect(find.text('CORRECT'), findsOneWidget);
+    expect(find.text('Your drawing'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
     expect(find.byType(HandwritingPad), findsOneWidget);
     expect(find.text('Compare, then rate honestly.'), findsOneWidget);
 
@@ -539,7 +539,7 @@ void main() {
     expect(full.width, closeTo(emptyPad.width, 1));
     expect(full.height, closeTo(emptyPad.height, 1));
 
-    final meaningTop = tester.getTopLeft(find.text('MEANING')).dy;
+    final meaningTop = tester.getTopLeft(find.text('Meaning')).dy;
     expect(meaningTop - full.bottom, closeTo(32, 2));
     final keywordBottom = tester
         .getRect(find.text('righteousness').first)
@@ -574,8 +574,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('YOUR DRAWING'), findsOneWidget);
-    expect(find.text('CORRECT'), findsOneWidget);
+    expect(find.text('Your drawing'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
     final drawing = tester.getSize(find.byType(HandwritingPad));
     expect(drawing.width, greaterThan(150));
     expect(drawing.width, lessThan(220));

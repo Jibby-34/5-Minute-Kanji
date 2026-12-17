@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import 'hanko_seal.dart';
 
 /// Caption beside the count: "day studied" for one, "days studied" otherwise.
 String daysStudiedLabel(int count) =>
@@ -24,14 +25,8 @@ class StreakMark extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            '🔥',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontSize: valueStyle,
-              height: 1,
-            ),
-          ),
-          const SizedBox(width: 8),
+          const HankoSeal(size: 24),
+          const SizedBox(width: 10),
           Text(
             '$streak',
             style: theme.textTheme.titleMedium?.copyWith(

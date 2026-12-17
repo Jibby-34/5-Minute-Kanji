@@ -77,8 +77,7 @@ void main() {
 
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(greeting(), findsOneWidget);
-      expect(find.text('STUDY PLAN'), findsOneWidget);
-      expect(find.text('DAY TYPE'), findsOneWidget);
+      expect(find.text('Reviews'), findsOneWidget);
       expect(find.text('Normal Day'), findsOneWidget);
       expect(find.text(StudyDayType.reinforcementNote), findsNothing);
       expect(find.text('study items today'), findsNothing);
@@ -98,7 +97,7 @@ void main() {
       expect(find.text('New kanji'), findsOneWidget);
       expect(find.text('Due for review'), findsNothing);
       expect(find.text('Ready to learn'), findsNothing);
-      expect(find.text('Free kanji learned'), findsOneWidget);
+      expect(find.text('Free kanji'), findsOneWidget);
       expect(find.text('0 / 50'), findsOneWidget);
       expect(find.text('Start Review'), findsOneWidget);
       expect(find.text('days studied'), findsOneWidget);
@@ -119,14 +118,13 @@ void main() {
       expect(barSegments(tester, AppColors.indigo), isEmpty);
       expect(fresh.single.size.width, greaterThan(200));
 
-      final total = tester.getCenter(find.text('STUDY PLAN'));
-      final dayType = tester.getCenter(find.text('DAY TYPE'));
+      final total = tester.getCenter(find.text('Reviews'));
+      final dayType = tester.getCenter(find.text('Normal Day'));
       final start = tester.getCenter(find.text('Start Review'));
       final streak = tester.getCenter(find.text('days studied'));
       final hello = tester.getCenter(greeting());
       expect(streak.dy, lessThan(hello.dy));
       expect(hello.dy, lessThan(dayType.dy));
-      expect(dayType.dy, lessThan(total.dy));
       expect(total.dy, lessThan(start.dy));
     } finally {
       semantics.dispose();
@@ -153,10 +151,10 @@ void main() {
       );
       expect(greeting(), findsOneWidget);
       expect(find.text('Start Review'), findsOneWidget);
-      expect(find.text('STUDY PLAN'), findsOneWidget);
+      expect(find.text('Reviews'), findsOneWidget);
       expect(find.text('New kanji'), findsOneWidget);
       expect(
-        tester.getCenter(find.text('STUDY PLAN')).dy,
+        tester.getCenter(find.text('Reviews')).dy,
         lessThan(tester.getCenter(find.text('Start Review')).dy),
         reason:
             'plan should sit above the button on ${size.width}x${size.height}',
@@ -171,7 +169,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(greeting(), findsOneWidget);
-    expect(find.text('STUDY PLAN'), findsOneWidget);
+    expect(find.text('Reviews'), findsOneWidget);
     expect(find.text('New kanji'), findsOneWidget);
     expect(find.text('Start Review'), findsOneWidget);
   });
@@ -323,9 +321,9 @@ void main() {
 
     expect(find.text("You're done for today!"), findsOneWidget);
     expect(find.text('Nice work!'), findsOneWidget);
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.text('完'), findsOneWidget);
     expect(greeting(), findsNothing);
-    expect(find.text('STUDY PLAN'), findsNothing);
+    expect(find.text('Reviews'), findsNothing);
     expect(find.text('Start Review'), findsNothing);
     expect(find.text('Optional Practice'), findsNothing);
     expect(find.textContaining('Next review:'), findsNothing);
@@ -350,16 +348,16 @@ void main() {
     expect(find.text("You're done for today!"), findsOneWidget);
     expect(find.text('Nice work!'), findsOneWidget);
     expect(find.text('Optional Practice'), findsOneWidget);
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.text('完'), findsOneWidget);
     expect(greeting(), findsNothing);
     expect(find.byTooltip('Settings'), findsOneWidget);
     expect(find.byTooltip('Kanji list'), findsOneWidget);
     expect(find.text('days studied'), findsOneWidget);
-    expect(find.text('STUDY PLAN'), findsNothing);
+    expect(find.text('Reviews'), findsNothing);
     expect(find.text('Start Review'), findsNothing);
     expect(planCards(tester), isEmpty);
 
-    final check = tester.getCenter(find.byIcon(Icons.check));
+    final check = tester.getCenter(find.text('完'));
     final title = tester.getCenter(find.text("You're done for today!"));
     final note = tester.getCenter(find.text('Nice work!'));
     final practice = tester.getCenter(find.text('Optional Practice'));
@@ -497,10 +495,10 @@ void main() {
     expect(plan.newCards, 0);
     expect(plan.reviewCards, 8);
     expect(plan.newSeconds, 0);
-    expect(find.text('DAY TYPE'), findsOneWidget);
+    expect(find.text('Reinforcement Day'), findsOneWidget);
     expect(find.text('Reinforcement Day'), findsOneWidget);
     expect(find.text('Normal Day'), findsNothing);
-    expect(find.text(StudyDayType.reinforcementNote), findsOneWidget);
+    expect(find.text(StudyDayType.reinforcementNote), findsNothing);
     expect(find.text('0 cards'), findsOneWidget);
     expect(find.text('8 cards'), findsOneWidget);
     expect(find.text('New kanji'), findsOneWidget);
@@ -511,8 +509,8 @@ void main() {
     expect(barSegments(tester, AppColors.indigo), hasLength(1));
     expect(barSegments(tester, const Color(0xFF8E96C4)), isEmpty);
     expect(
-      tester.getTopLeft(find.text('DAY TYPE')).dy,
-      lessThan(tester.getTopLeft(find.text('STUDY PLAN')).dy),
+      tester.getTopLeft(find.text('Reinforcement Day')).dy,
+      lessThan(tester.getTopLeft(find.text('Reviews')).dy),
     );
     expect(tester.takeException(), isNull);
   });
@@ -535,7 +533,7 @@ List<RenderBox> barSegments(WidgetTester tester, Color color) {
           return decoration is BoxDecoration && decoration.color == color;
         }),
       )
-      .where((box) => (box.size.height - 12).abs() < 0.1)
+      .where((box) => (box.size.height - 8).abs() < 0.1)
       .toList();
 }
 

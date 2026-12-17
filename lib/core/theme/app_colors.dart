@@ -24,6 +24,16 @@ class AppColors {
   static const Color warmBrown = Color(0xFF6E5340);
   static const Color warmBrownWash = Color(0xFFE2CDB6);
 
+  /// Vermilion of a hanko seal. Used only for the stamp, never for UI chrome.
+  static const Color shu = Color(0xFFB8432F);
+
+  /// A step lighter than [paper]; the surface of a slip laid on the page.
+  static const Color slip = Color(0xFFFBF9F5);
+
+  /// Plan bar tones: soft indigo for new kanji, ochre for returning.
+  static const Color newKanji = Color(0xFF8E96C4);
+  static const Color returningKanji = Color(0xFFCCAD5C);
+
   static const Color darkScaffold = Color(0xFF1A1916);
   static const Color darkSurface = Color(0xFF22211D);
   static const Color darkText = Color(0xFFEDE8DF);

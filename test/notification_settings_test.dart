@@ -135,7 +135,7 @@ void main() {
     testWidgets('shows the reminder section with its defaults', (tester) async {
       await openSettings(tester);
 
-      expect(find.text('REMINDERS'), findsOneWidget);
+      expect(find.text('Reminders'), findsOneWidget);
       expect(find.text('Daily reminder'), findsOneWidget);
       expect(find.text('Reminder time'), findsOneWidget);
       expect(find.text('7:00 PM'), findsOneWidget);
@@ -143,7 +143,7 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Open source licenses'), 400);
       expect(find.text('Placement test'), findsOneWidget);
-      expect(find.text('STUDY'), findsOneWidget);
+      expect(find.text('Study'), findsOneWidget);
       expect(tester.takeException(), isNull);
       // No permission notice without a notification gateway.
       expect(find.text('Open Settings'), findsNothing);
@@ -220,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SettingsScreen), findsNothing);
-      expect(find.text('STUDY PLAN'), findsOneWidget);
+      expect(find.text('Reviews'), findsOneWidget);
       expect(find.text('Start Review'), findsOneWidget);
     });
   });

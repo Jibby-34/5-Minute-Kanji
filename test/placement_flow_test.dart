@@ -114,11 +114,10 @@ void main() {
     expect(find.text('Some common kanji.'), findsOneWidget);
     expect(find.text('Find My Level'), findsNothing);
     expect(find.text('Start Review'), findsNothing);
-    expect(find.text('STUDY PLAN'), findsNothing);
+    expect(find.text('Reviews'), findsNothing);
 
     await chooseAssessment(tester, 'Beginner');
     expect(find.text('Already know some kanji?'), findsOneWidget);
-    expect(find.text('YOUR STARTING POINT'), findsOneWidget);
     expect(
       find.text(
         "We'll find your level. Skip what you know and "

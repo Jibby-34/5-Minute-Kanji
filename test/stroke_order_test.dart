@@ -322,9 +322,9 @@ void main() {
 
       expect(find.text('一'), findsNothing);
       expect(find.text('Stroke Order'), findsOneWidget);
-      expect(find.text('MEANING'), findsOneWidget);
+      expect(find.text('Meaning'), findsOneWidget);
       expect(find.text('One'), findsOneWidget);
-      expect(find.text('READINGS'), findsOneWidget);
+      expect(find.text('Readings'), findsOneWidget);
       expect(find.text('A single horizontal stroke.'), findsOneWidget);
       expect(find.byType(KanjiStrokeAnimation), findsOneWidget);
 
@@ -334,7 +334,7 @@ void main() {
       expect(animationSize.height, lessThan(230));
       expect(tester.getTopLeft(animation).dy, lessThan(16));
       expect(
-        tester.getTopLeft(find.text('MEANING')).dy,
+        tester.getTopLeft(find.text('Meaning')).dy,
         greaterThan(tester.getTopLeft(animation).dy),
       );
     });
