@@ -83,7 +83,7 @@ class StudyPlanCard extends StatelessWidget {
               known: plan.reviewTimeKnown,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           _PlanCategory(
             color: _newKanji,
             label: 'New kanji',
@@ -91,7 +91,7 @@ class StudyPlanCard extends StatelessWidget {
             time: _categoryTime(plan.newSeconds, known: plan.newTimeKnown),
           ),
           if (plan.returningCards > 0) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             _PlanCategory(
               color: _returningKanji,
               label: 'Returning',
