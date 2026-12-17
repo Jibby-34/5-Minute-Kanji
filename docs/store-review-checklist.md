@@ -9,7 +9,7 @@ The app links to these URLs (set in `lib/core/legal/legal_links.dart`):
 - Terms of Use: `https://jibby-34.github.io/5-Minute-Kanji/legal/terms.html`
 - Privacy Policy: `https://jibby-34.github.io/5-Minute-Kanji/legal/privacy.html`
 
-- [ ] Fill in the placeholders in `docs/legal/terms.html` and `docs/legal/privacy.html`: `[DEVELOPER LEGAL NAME]`, `[CONTACT EMAIL]`, and in the terms `[STATE / COUNTRY]` for governing law. Use the same name as the seller name on the store accounts.
+- [ ] Fill in `[STATE]` (governing law) in `docs/legal/terms.html`. Name and contact email are filled in.
 - [ ] Have someone qualified read both pages if you can. They are a plain-language draft, not legal advice.
 - [ ] Push to `main`, then on GitHub open **Settings → Pages**, set Source to **Deploy from a branch**, branch `main`, folder `/docs`, and save.
 - [ ] Open both URLs in a browser and confirm they load (the first deploy takes a minute or two).
