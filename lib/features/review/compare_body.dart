@@ -8,7 +8,6 @@ import '../../core/theme/app_theme.dart';
 import '../../widgets/common_words_section.dart';
 import '../../widgets/disambiguation_hint.dart';
 import '../../widgets/first_review_indicator.dart';
-import '../../widgets/meaning_and_readings.dart';
 import '../../widgets/mnemonic_card.dart';
 import '../../widgets/section_label.dart';
 import '../../widgets/study_content_scroll.dart';
@@ -18,8 +17,9 @@ import 'widgets/handwriting_pad.dart';
 /// Post-submit self-evaluation: compare the frozen drawing to the correct
 /// kanji.
 ///
-/// The two sheets lead. Meaning, readings, and stroke order sit just
-/// underneath, then the same mnemonic and vocabulary as the learn screen.
+/// The two sheets lead, with stroke replay on the correct one. The answer is
+/// centred underneath, then the mnemonic and vocabulary. Sheet size follows
+/// the screen height so the whole answer fits without scrolling on most phones.
 ///
 /// The first time through, readings, stroke order, and vocabulary fold into
 /// More so the comparison and the mnemonic can lead. Pass [isOnboarding] for
@@ -55,6 +55,12 @@ class _CompareBodyState extends State<CompareBody> {
   static const _groupGap = 20.0;
   static const _panelGap = 12.0;
   static const _maxPanelSide = 196.0;
+  static const _minPanelSide = 104.0;
+
+  /// Share of the visible height each sheet may take.
+  static const _panelHeightShare = 0.28;
+
+  static const _sectionGap = 16.0;
 
   /// Room between the square sheets, the keyword, and the mnemonic on the
   /// first rating screen. Larger than the usual group gap so those three
@@ -71,23 +77,21 @@ class _CompareBodyState extends State<CompareBody> {
           return _onboardingBody(theme, constraints);
         }
 
-        final side = _compareSide(constraints.maxWidth);
+        final side = _compareSide(constraints);
         final content = Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SectionLabel('How did you do?', align: TextAlign.center),
-            const SizedBox(height: 8),
             _comparison(theme, side),
-            const SizedBox(height: _groupGap),
-            MeaningAndReadings(card: card, trailing: _strokeOrderButton(theme)),
-            const SizedBox(height: _groupGap),
+            const SizedBox(height: _sectionGap),
+            _answer(theme),
+            const SizedBox(height: _sectionGap),
             MnemonicCard(
               mnemonic: card.mnemonic,
               components: card.componentModels,
             ),
             if (card.hasCommonWords) ...[
-              const SizedBox(height: _groupGap),
+              const SizedBox(height: _sectionGap),
               CommonWordsSection(words: card.commonWords, compact: true),
             ],
           ],
@@ -95,6 +99,53 @@ class _CompareBodyState extends State<CompareBody> {
 
         return StudyContentScroll(child: content);
       },
+    );
+  }
+
+  /// Keyword, gloss, and readings, centred under the two sheets.
+  Widget _answer(ThemeData theme) {
+    final showMeaning =
+        card.meaning.trim().isNotEmpty &&
+        card.meaning.toLowerCase() != card.keyword.toLowerCase();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          card.keyword,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.5,
+            height: 1.15,
+          ),
+        ),
+        ...DisambiguationHint.below(
+          card.disambiguationHint,
+          textAlign: TextAlign.center,
+        ),
+        if (showMeaning) ...[
+          const SizedBox(height: 2),
+          Text(
+            card.meaning,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.mutedText,
+              fontSize: 16,
+              height: 1.25,
+            ),
+          ),
+        ],
+        if (card.hasReadings) ...[
+          const SizedBox(height: 8),
+          _CompareReadings(
+            onyomi: card.onyomiLabel,
+            kunyomi: card.kunyomiLabel,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ],
     );
   }
 
@@ -189,16 +240,29 @@ class _CompareBodyState extends State<CompareBody> {
     );
   }
 
-  /// The correct character. The first-review note sits on its corner.
-  Widget _correctSheet({required Widget child}) {
+  /// The correct character. The first-review note sits on its top corner and
+  /// stroke replay, when asked for, on its bottom corner.
+  Widget _correctSheet({required Widget child, bool replayButton = false}) {
     final sheet = _PaperFrame(child: child);
-    if (!widget.showFirstReviewIndicator) return sheet;
+    if (!widget.showFirstReviewIndicator && !replayButton) return sheet;
     return Stack(
       clipBehavior: Clip.none,
       fit: StackFit.passthrough,
       children: [
         sheet,
-        const Positioned(top: 6, right: 6, child: FirstReviewIndicator()),
+        if (widget.showFirstReviewIndicator)
+          const Positioned(top: 6, right: 6, child: FirstReviewIndicator()),
+        if (replayButton)
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: IconButton(
+              tooltip: 'Replay stroke order',
+              onPressed: () => _strokeOrder.currentState?.restart(),
+              icon: const Icon(Icons.replay, size: 20),
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
       ],
     );
   }
@@ -307,6 +371,7 @@ class _CompareBodyState extends State<CompareBody> {
           label: 'Correct',
           side: side,
           child: _correctSheet(
+            replayButton: true,
             child: KanjiStrokeAnimation(
               key: _strokeOrder,
               character: card.character,
@@ -362,13 +427,21 @@ class _CompareBodyState extends State<CompareBody> {
     );
   }
 
-  /// Two equal sheets. Width sets the size; a cap keeps a tablet from
-  /// turning the comparison into the whole page.
-  double _compareSide(double maxWidth) {
+  /// Two equal sheets. Width sets the size, a short screen shrinks them, and a
+  /// cap keeps a tablet from turning the comparison into the whole page.
+  double _compareSide(BoxConstraints constraints) {
+    final maxWidth = constraints.maxWidth;
     if (!maxWidth.isFinite || maxWidth <= _panelGap) return 48;
-    final fitted = (maxWidth - _panelGap) / 2;
+    var fitted = math.min((maxWidth - _panelGap) / 2, _maxPanelSide);
+    if (constraints.maxHeight.isFinite) {
+      final byHeight = math.max(
+        _minPanelSide,
+        constraints.maxHeight * _panelHeightShare,
+      );
+      fitted = math.min(fitted, byHeight);
+    }
     // Floor so the pair cannot overflow the row by a fraction of a pixel.
-    return math.min(fitted, _maxPanelSide).floorToDouble();
+    return fitted.floorToDouble();
   }
 }
 
@@ -450,10 +523,15 @@ class _MoreDisclosure extends StatelessWidget {
 }
 
 class _CompareReadings extends StatelessWidget {
-  const _CompareReadings({required this.onyomi, required this.kunyomi});
+  const _CompareReadings({
+    required this.onyomi,
+    required this.kunyomi,
+    this.textAlign = TextAlign.start,
+  });
 
   final String onyomi;
   final String kunyomi;
+  final TextAlign textAlign;
 
   @override
   Widget build(BuildContext context) {
@@ -470,6 +548,7 @@ class _CompareReadings extends StatelessWidget {
     );
 
     return Text.rich(
+      textAlign: textAlign,
       TextSpan(
         children: [
           if (onyomi.isNotEmpty) ...[

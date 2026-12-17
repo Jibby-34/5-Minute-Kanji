@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../widgets/content_column.dart';
 import '../models/kanji_status.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
@@ -91,6 +92,7 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: background,
       textTheme: textTheme,
+      pageTransitionsTheme: const ContentColumnTransitions(),
       splashFactory: cupertino
           ? NoSplash.splashFactory
           : InkRipple.splashFactory,

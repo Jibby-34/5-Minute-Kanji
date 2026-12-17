@@ -320,12 +320,14 @@ class _KanjiDetailScreenState extends State<KanjiDetailScreen> {
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.arrow_back),
                   ),
-                  Text(
-                    'Kanji Detail',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 17,
-                      letterSpacing: -0.2,
+                  Expanded(
+                    child: Text(
+                      'Kanji Detail',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 17,
+                        letterSpacing: -0.2,
+                      ),
                     ),
                   ),
                 ],

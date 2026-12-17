@@ -531,6 +531,8 @@ void main() {
       expect(find.text('None. The queue is empty.'), findsOneWidget);
 
       await _scrollTo(tester, find.text("Rebuild today's saved plan"));
+      await tester.ensureVisible(find.text("Rebuild today's saved plan"));
+      await tester.pumpAndSettle();
       await tester.tap(find.text("Rebuild today's saved plan"));
       await tester.pumpAndSettle();
       expect(find.text("Rebuild today's saved plan?"), findsOneWidget);

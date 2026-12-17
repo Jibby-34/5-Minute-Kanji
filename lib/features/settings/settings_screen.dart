@@ -358,10 +358,13 @@ class _ControlHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Row(
+    // The value drops under the label when large text leaves no room beside it.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
       children: [
-        Expanded(child: Text(label, style: _settingTitle(theme))),
-        const SizedBox(width: 12),
+        Text(label, style: _settingTitle(theme)),
         Text(
           value,
           style: theme.textTheme.titleMedium?.copyWith(

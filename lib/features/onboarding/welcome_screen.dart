@@ -235,7 +235,16 @@ class _PlanRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Text(time, style: _timeStyle(theme)),
+        // Shrinks only when very large text would push it off the row.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width / 2,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(time, style: _timeStyle(theme)),
+          ),
+        ),
       ],
     );
   }

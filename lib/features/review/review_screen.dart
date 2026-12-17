@@ -370,16 +370,17 @@ class _ReviewView extends StatelessWidget {
                 child: Row(
                   children: [
                     const SizedBox(width: 12),
-                    Text(
-                      '${controller.remainingToDraw} remaining',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.mutedText,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.2,
+                    Expanded(
+                      child: Text(
+                        '${controller.remainingToDraw} remaining',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.mutedText,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     IconButton(
                       tooltip: 'Close',
                       onPressed: () async {

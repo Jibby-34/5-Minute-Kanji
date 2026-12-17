@@ -270,22 +270,27 @@ class _PlanCategory extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(top: 1),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: name,
-            ),
+            child: Text(label, style: name),
           ),
         ),
         const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(count, maxLines: 1, softWrap: false, style: countStyle),
-            const SizedBox(height: 1),
-            Text(time, maxLines: 1, softWrap: false, style: timeStyle),
-          ],
+        // Shrinks only when very large text would push it off the row.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(count, style: countStyle),
+                const SizedBox(height: 1),
+                Text(time, style: timeStyle),
+              ],
+            ),
+          ),
         ),
       ],
     );
@@ -312,14 +317,7 @@ class _TrialProgress extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            'Free kanji learned',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
-        ),
+        Expanded(child: Text('Free kanji learned', style: style)),
         const SizedBox(width: 8),
         Text(match.group(1)!, maxLines: 1, softWrap: false, style: style),
       ],

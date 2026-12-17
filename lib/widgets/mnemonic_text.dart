@@ -268,14 +268,16 @@ class _MnemonicLink extends StatelessWidget {
     final mark = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          text,
-          style: style.copyWith(
-            color: accent,
-            fontWeight: FontWeight.w600,
-            decoration: TextDecoration.underline,
-            decorationColor: accent.withValues(alpha: prominent ? 0.7 : 0.45),
-            decorationThickness: prominent ? 1.5 : 1,
+        Flexible(
+          child: Text(
+            text,
+            style: style.copyWith(
+              color: accent,
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+              decorationColor: accent.withValues(alpha: prominent ? 0.7 : 0.45),
+              decorationThickness: prominent ? 1.5 : 1,
+            ),
           ),
         ),
         SizedBox(width: prominent ? 4 : 2),

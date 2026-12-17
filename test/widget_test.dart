@@ -195,14 +195,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CompareBody), findsOneWidget);
-    expect(find.text('HOW DID YOU DO?'), findsOneWidget);
     expect(find.text('YOUR DRAWING'), findsOneWidget);
     expect(find.text('CORRECT'), findsOneWidget);
     expect(find.text(first.character), findsOneWidget);
     expect(find.text(first.keyword), findsOneWidget);
     expect(find.text(first.mnemonic), findsOneWidget);
     expect(find.text('Mnemonic'), findsNothing);
-    expect(find.text('Stroke Order'), findsOneWidget);
+    expect(find.byTooltip('Replay stroke order'), findsOneWidget);
     expect(find.byType(HandwritingPad), findsOneWidget);
     expect(find.byType(KanjiStrokeAnimation), findsOneWidget);
     expect(
@@ -221,7 +220,7 @@ void main() {
     expect(find.text('Again'), findsOneWidget);
     expect(find.text('HARD'), findsNothing);
 
-    await tester.tap(find.text('Stroke Order'));
+    await tester.tap(find.byTooltip('Replay stroke order'));
     await tester.pump();
     expect(find.byType(CompareBody), findsOneWidget);
     expect(find.byType(KanjiStrokeAnimation), findsOneWidget);

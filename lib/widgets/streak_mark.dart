@@ -17,37 +17,41 @@ class StreakMark extends StatelessWidget {
     final theme = Theme.of(context);
     const valueStyle = 17.0;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '🔥',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontSize: valueStyle,
-            height: 1,
+    // Shrinks to fit between the header buttons on narrow screens.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '🔥',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: valueStyle,
+              height: 1,
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          '$streak',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontSize: valueStyle,
-            fontWeight: FontWeight.w600,
-            height: 1.1,
+          const SizedBox(width: 8),
+          Text(
+            '$streak',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: valueStyle,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+            ),
           ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          daysStudiedLabel(streak),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontSize: 16,
-            color: theme.mutedText,
-            fontWeight: FontWeight.w400,
-            height: 1.2,
+          const SizedBox(width: 6),
+          Text(
+            daysStudiedLabel(streak),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 16,
+              color: theme.mutedText,
+              fontWeight: FontWeight.w400,
+              height: 1.2,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

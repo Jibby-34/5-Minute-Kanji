@@ -4,6 +4,7 @@ import '../core/models/kanji_card.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/app_typography.dart';
 import 'section_label.dart';
+import 'soft_card.dart';
 
 /// Compact list of everyday words for one kanji.
 ///
@@ -23,8 +24,8 @@ class CommonWordsSection extends StatelessWidget {
   /// its own section heading.
   final bool showHeading;
 
-  /// Puts the word, reading, and meaning on one line when they fit. Used on
-  /// the learn and answer screens.
+  /// One row per word on a single card: word and reading on the left, meaning
+  /// on the right. Used on the learn and answer screens.
   final bool compact;
 
   @override
@@ -36,6 +37,17 @@ class CommonWordsSection extends StatelessWidget {
     if (entries.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
+    final rows = [
+      for (var index = 0; index < entries.length; index++) ...[
+        if (index > 0)
+          Divider(
+            height: compact ? 1 : 13,
+            thickness: 1,
+            color: theme.hairline,
+          ),
+        _CommonWordEntry(entry: entries[index], compact: compact),
+      ],
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,13 +56,16 @@ class CommonWordsSection extends StatelessWidget {
           const SectionLabel('Common Words'),
           const SizedBox(height: 8),
         ],
-        for (var index = 0; index < entries.length; index++) ...[
-          if (index > 0)
-            compact
-                ? const SizedBox(height: 8)
-                : Divider(height: 13, thickness: 1, color: theme.hairline),
-          _CommonWordEntry(entry: entries[index], compact: compact),
-        ],
+        if (compact)
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rows,
+            ),
+          )
+        else
+          ...rows,
       ],
     );
   }
@@ -85,30 +100,49 @@ class _CommonWordEntry extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
+        // In a row, the pair only has its own column to wrap within.
+        final textWidth = compact && meaning.isNotEmpty
+            ? maxWidth * 0.55
+            : maxWidth;
         final wordAndReading = Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
-          runSpacing: 2,
           children: [
             if (word.isNotEmpty)
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
+                constraints: BoxConstraints(maxWidth: textWidth),
                 child: Text(word, style: wordStyle),
               ),
             if (reading.isNotEmpty)
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
+                constraints: BoxConstraints(maxWidth: textWidth),
                 child: Text(reading, style: readingStyle),
-              ),
-            if (compact && meaning.isNotEmpty)
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: Text(meaning, style: meaningStyle),
               ),
           ],
         );
 
-        if (compact || meaning.isEmpty) return wordAndReading;
+        if (compact) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: meaning.isEmpty
+                ? wordAndReading
+                : Row(
+                    children: [
+                      Expanded(flex: 11, child: wordAndReading),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 9,
+                        child: Text(
+                          meaning,
+                          textAlign: TextAlign.end,
+                          style: meaningStyle,
+                        ),
+                      ),
+                    ],
+                  ),
+          );
+        }
+        if (meaning.isEmpty) return wordAndReading;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

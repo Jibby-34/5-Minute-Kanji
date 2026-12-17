@@ -176,12 +176,15 @@ class _GoalOption extends StatelessWidget {
                   ),
                 ),
                 if (note case final note?)
-                  Text(
-                    note,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: selected ? primary : theme.mutedText,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                  Flexible(
+                    child: Text(
+                      note,
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: selected ? primary : theme.mutedText,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 SizedBox(width: selected ? 12 : 0),

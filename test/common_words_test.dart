@@ -380,13 +380,13 @@ void main() {
     expect(find.text('COMPONENTS'), findsNothing);
     expect(find.text('休暇'), findsOneWidget);
     expect(find.text('person'), findsOneWidget);
-    expect(find.text('HOW DID YOU DO?'), findsOneWidget);
+    expect(find.byTooltip('Replay stroke order'), findsOneWidget);
     expect(find.text('YOUR DRAWING'), findsOneWidget);
     expect(find.text('CORRECT'), findsOneWidget);
 
     final compareTop = tester.getTopLeft(find.byType(CompareBody)).dy;
     expect(
-      tester.getTopLeft(find.text('HOW DID YOU DO?')).dy,
+      tester.getTopLeft(find.text('YOUR DRAWING')).dy,
       lessThan(compareTop + 16),
     );
 
@@ -423,6 +423,47 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final size in const [Size(390, 844), Size(375, 667)]) {
+    testWidgets('all three words show without scrolling at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final card = studyCard(
+        id: 'fits',
+        character: '休',
+        keyword: 'rest',
+        commonWords: const [
+          CommonWord(word: '夏休み', reading: 'なつやすみ', meaning: 'vacation'),
+          CommonWord(word: '休み', reading: 'やすみ', meaning: 'day off'),
+          CommonWord(word: '休憩', reading: 'きゅうけい', meaning: 'break'),
+        ],
+      );
+      final progress = MemoryProgressRepository(
+        schedules: {card.id: reviewing(card.id)},
+      );
+
+      await pumpReview(tester, cards: [card], progress: progress);
+      await tester.tap(find.text('Submit'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.text('休憩')).bottom,
+        lessThan(tester.getRect(find.text('Again')).top),
+      );
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position
+            .maxScrollExtent,
+        0,
+      );
+    });
+  }
 
   testWidgets('first rating grows both sheets, including an empty drawing', (
     tester,
