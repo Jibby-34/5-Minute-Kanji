@@ -24,7 +24,7 @@ The product is not created by this repository. App Store Connect and Play Consol
 8. Sandbox testing uses a Sandbox Apple ID. Restore Purchases asks StoreKit for both products.
 9. Create a subscription group, for example `full_curriculum`, with one auto-renewable subscription.
 10. Set that product id to exactly `full_curriculum_monthly`, duration 1 month, price the **$6.99** tier. Do not add a free trial or introductory offer.
-11. Add the subscription disclosure links. The app currently opens in-app placeholder screens for Terms of Use and Privacy Policy. Replace those with public URLs before review. App Store Connect also needs the privacy policy URL.
+11. Add the subscription disclosure links. The paywall and Settings open the public pages in `lib/core/legal/legal_links.dart` (`https://jibby-34.github.io/5-Minute-Kanji/legal/terms.html` and `.../privacy.html`). Put the privacy URL in App Information → Privacy Policy URL, and the terms URL in the App Description or the EULA field. See `docs/store-review-checklist.md`.
 
 The app does not call restore on every launch. On iOS 15 and later it reads StoreKit 2 transactions quietly on launch and when the app returns to the foreground. Restore Purchases is what asks StoreKit to replay current entitlements, including the subscription. After a reinstall, the user taps **Restore Purchases**.
 
@@ -41,7 +41,7 @@ The app does not call restore on every launch. On iOS 15 and later it reads Stor
 
 Play acknowledges a purchase only after the app accepts a verified purchase update. An unacknowledged purchase is refunded after three days. Pending purchases (for example a payment that has not cleared) do not unlock the curriculum.
 
-Manage subscription opens `https://play.google.com/store/account/subscriptions?sku=full_curriculum_monthly&package=com.example.fiveminutekanji`. The package name is `com.example.fiveminutekanji` from `android/app/build.gradle.kts`. Change `androidApplicationId` in `curriculum_products.dart` if that id changes.
+Manage subscription opens `https://play.google.com/store/account/subscriptions?sku=full_curriculum_monthly&package=com.blinklabsapps.fiveminutekanji`. The package name is `com.blinklabsapps.fiveminutekanji` from `android/app/build.gradle.kts`. Change `androidApplicationId` in `curriculum_products.dart` if that id changes.
 
 ## What the app treats as proof
 

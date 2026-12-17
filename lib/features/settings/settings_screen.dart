@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/legal/legal_links.dart';
 import '../../core/models/daily_goal.dart';
 import '../../core/models/notification_settings.dart';
 import '../../core/models/start_of_day.dart';
@@ -633,6 +634,20 @@ class _AboutSection extends StatelessWidget {
       label: 'About',
       child: _GroupedCard(
         children: [
+          _SettingsRow(
+            icon: Icons.gavel_outlined,
+            label: 'Terms of Use',
+            showChevron: true,
+            onTap: () => unawaited(openTermsOfUse(context)),
+          ),
+          const _CardDivider(),
+          _SettingsRow(
+            icon: Icons.privacy_tip_outlined,
+            label: 'Privacy Policy',
+            showChevron: true,
+            onTap: () => unawaited(openPrivacyPolicy(context)),
+          ),
+          const _CardDivider(),
           _SettingsRow(
             icon: Icons.description_outlined,
             label: 'Open source licenses',

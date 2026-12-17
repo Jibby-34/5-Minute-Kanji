@@ -154,6 +154,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				F1A5C0DE2D0E4B7A00C1A5B1 /* Crashlytics Upload Symbols */,
 			);
 			buildRules = (
 			);
@@ -226,6 +227,29 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		F1A5C0DE2D0E4B7A00C1A5B1 /* Crashlytics Upload Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Crashlytics Upload Symbols";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Uploads dSYMs to Firebase Crashlytics so iOS crash reports are readable.\n# Works with CocoaPods or Swift Package Manager, whichever Flutter used.\nif [ \"${CONFIGURATION}\" = \"Debug\" ]; then\n  exit 0\nfi\nPODS_RUN=\"${PODS_ROOT}/FirebaseCrashlytics/run\"\nSPM_RUN=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nif [ -n \"${PODS_ROOT}\" ] && [ -f \"${PODS_RUN}\" ]; then\n  \"${PODS_RUN}\"\nelif [ -f \"${SPM_RUN}\" ]; then\n  \"${SPM_RUN}\"\nelse\n  echo \"warning: Crashlytics run script not found. dSYMs were not uploaded. See docs/firebase_setup.md.\"\nfi\n";
+		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
