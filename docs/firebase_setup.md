@@ -11,8 +11,8 @@ The app uses Firebase for two things: **Analytics** (custom events) and **Crashl
 | iOS app `com.5minutekanji.app` | Registered. `ios/Runner/GoogleService-Info.plist` is committed and matches |
 | Android Gradle plugins | Wired (applied when the JSON file exists) |
 | iOS plist in the Xcode project | Added to the Runner target. Not yet verified with a Mac build |
-| iOS crash symbol upload script | **Missing** |
-| Privacy policy | **Missing.** The in-app screen is a placeholder |
+| iOS crash symbol upload script | Added as the last Runner build phase, `Crashlytics Upload Symbols`. Not yet verified with a Mac build |
+| Privacy policy | Drafted in `docs/legal/privacy.html`. Needs your name and contact email, then GitHub Pages turned on |
 
 `lib/services/analytics/firebase_startup.dart` calls `Firebase.initializeApp()` with no options, so it reads the native files above. `lib/firebase_options.dart` is not needed. If initialization fails, the app still launches, Crashlytics stays off and analytics calls do nothing. A broken setup is therefore silent: look for `Firebase did not start` in the debug log.
 
@@ -49,21 +49,7 @@ In the console open **Analytics → DebugView**. Tap Get Started to see `onboard
 
 ### Advertising ID
 
-Firebase Analytics adds the `AD_ID` permission to the Android build. Choose one before you submit to Play:
-
-- **Keep it:** answer "Yes" to the advertising ID declaration in Play Console.
-- **Remove it** (the app has no ads): add this to `android/app/src/main/AndroidManifest.xml`, then answer "No".
-
-```xml
-<!-- on the <manifest> tag -->
-xmlns:tools="http://schemas.android.com/tools"
-
-<!-- next to the other permissions -->
-<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
-
-<!-- inside <application> -->
-<meta-data android:name="google_analytics_adid_collection_enabled" android:value="false"/>
-```
+Firebase Analytics adds the `AD_ID` permission to the Android build. The app has no ads, so `android/app/src/main/AndroidManifest.xml` removes it (`tools:node="remove"`) and sets `google_analytics_adid_collection_enabled` to `false`. In Play Console, answer **No** to the advertising ID declaration. The privacy policy says the app does not use advertising identifiers, so keep the two in step if this changes.
 
 ## 3. iOS (needs a Mac)
 
@@ -76,43 +62,15 @@ xmlns:tools="http://schemas.android.com/tools"
 3. Select `Runner/GoogleService-Info.plist` and confirm **Runner** is ticked under Target Membership in the File inspector. Do not add the file a second time.
 4. Run the app and confirm `Firebase did not start` does not appear in the log.
 
-### Add the symbol upload script
+### Symbol upload script
 
-Without it, iOS crash reports are unreadable. There are two ways.
+Without it, iOS crash reports are unreadable. The Runner target already has a last build phase named **Crashlytics Upload Symbols** with the input files Firebase asks for. It skips Debug builds, then runs `${PODS_ROOT}/FirebaseCrashlytics/run` if Flutter installed the iOS packages with CocoaPods, or `${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run` with Swift Package Manager. If it finds neither it prints a build warning and does not fail the build.
 
-**FlutterFire CLI (try this first).** Install the [Firebase CLI](https://firebase.google.com/docs/cli), then:
+On the first Mac build:
 
-```bash
-firebase login
-dart pub global activate flutterfire_cli
-flutterfire configure --project=fiveminutekanji
-```
-
-Choose Android and iOS. Then check **Runner → Build Phases** for `[firebase_crashlytics] Crashlytics Upload Symbols`. The CLI only attempts to add it, so confirm it is there. It also writes `lib/firebase_options.dart`; the app does not need it, and you can leave `firebase_startup.dart` unchanged.
-
-**By hand.** In **Runner → Build Phases**, add a **New Run Script Phase** and keep it last. The script depends on how Flutter installed the iOS packages. If `ios/Podfile` exists (CocoaPods):
-
-```bash
-"${PODS_ROOT}/FirebaseCrashlytics/run"
-```
-
-Otherwise (Swift Package Manager):
-
-```bash
-"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
-```
-
-The Swift Package Manager path is Xcode's usual checkout location and has not been tested with this project. If the build reports the file is missing, use the CLI route.
-
-Add these under **Input Files**:
-
-```text
-${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
-${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
-${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
-$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
-$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
-```
+1. Build a Release archive (`flutter build ipa`, or Product → Archive in Xcode).
+2. Check the build log for the `Crashlytics Upload Symbols` phase. A `Crashlytics run script not found` warning means neither path existed: look under `ios/Pods/FirebaseCrashlytics/` or Xcode's package checkouts and fix the path in the phase.
+3. Do not run `flutterfire configure` with symbol upload turned on, or it adds a second phase. If it does, delete one.
 
 Release and Profile already produce dSYM files (`dwarf-with-dsym`).
 
@@ -137,7 +95,7 @@ iOS symbols go up through the Xcode script instead. Without those two flags, you
 
 ## 5. Before release
 
-- **Privacy policy.** Publish one that names Firebase Analytics and Crashlytics, and replace the placeholder in `lib/features/purchase/legal_placeholders.dart`. The placeholder text currently mentions only on-device progress and store purchases.
+- **Privacy policy.** `docs/legal/privacy.html` names Firebase Analytics and Crashlytics. The app links to it from the paywall and Settings through `lib/core/legal/legal_links.dart`. If you add data collection, update the page.
 - **Store forms.** Declare usage data, crash data and device identifiers in App Store privacy labels and Play Data safety.
 - **Consent.** The app has no consent prompt or opt-out; collection starts on first launch. If you distribute in the EU or UK, decide whether you need one.
 - **Test traffic.** Debug and release builds send to the same project, so your own testing shows up in the data.

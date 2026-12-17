@@ -1,15 +1,23 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Lets the study reminder survive a reboot. POST_NOTIFICATIONS comes
          from the flutter_local_notifications manifest. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Play Billing for the one-time full-curriculum unlock. -->
     <uses-permission android:name="com.android.vending.BILLING"/>
-    <!-- WaniKani progress import talks only to api.wanikani.com. -->
+    <!-- WaniKani import, Firebase Analytics and Crashlytics, and font downloads. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The app shows no ads. Firebase Analytics would otherwise add AD_ID.
+         Keep this in step with the privacy policy and Play's advertising ID
+         declaration ("No"). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
     <application
         android:label="5-Minute Kanji"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

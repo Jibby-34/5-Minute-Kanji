@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/legal/legal_links.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/curriculum/curriculum_access.dart';
 import '../../services/curriculum/curriculum_links.dart';
 import '../../widgets/primary_button.dart';
-import 'legal_placeholders.dart';
 
 /// Shown once at the start of a review session after the free trial is used.
 Future<void> showReviewLimitPrompt(
@@ -594,25 +594,13 @@ class _PaywallLinks extends StatelessWidget {
           _PaywallLink(
             label: 'Terms of Use',
             style: style,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const TermsOfUsePlaceholder(),
-                ),
-              );
-            },
+            onPressed: () => unawaited(openTermsOfUse(context)),
           ),
           const SizedBox(width: 18),
           _PaywallLink(
             label: 'Privacy Policy',
             style: style,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const PrivacyPolicyPlaceholder(),
-                ),
-              );
-            },
+            onPressed: () => unawaited(openPrivacyPolicy(context)),
           ),
           const SizedBox(width: 18),
           _PaywallLink(
