@@ -67,7 +67,7 @@ void main() {
 
   PlacementController controllerOf(WidgetTester tester) {
     return Provider.of<PlacementController>(
-      tester.element(find.text('Yes')),
+      tester.element(find.text(_prompt)),
       listen: false,
     );
   }
@@ -82,6 +82,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Sends the current screen, whatever is selected on it.
+  Future<void> submitScreen(WidgetTester tester) async {
+    final next = find.text('Next');
+    await tester.tap(next.evaluate().isNotEmpty ? next : find.text(_none));
+    await tester.pumpAndSettle();
+  }
+
   /// Answers every question until the results screen, deciding each answer from
   /// the kanji on screen.
   Future<List<KanjiCard>> answerAll(
@@ -89,12 +96,15 @@ void main() {
     required bool Function(KanjiCard card) knows,
   }) async {
     final asked = <KanjiCard>[];
-    while (find.text('Yes').evaluate().isNotEmpty) {
-      final card = controllerOf(tester).question!;
-      expect(find.text(card.character), findsOneWidget);
-      asked.add(card);
-      await tester.tap(find.text(knows(card) ? 'Yes' : "Not yet"));
+    while (find.text(_prompt).evaluate().isNotEmpty) {
+      final screen = controllerOf(tester).screen;
+      for (final card in screen) {
+        expect(find.text(card.character), findsOneWidget);
+        asked.add(card);
+        if (knows(card)) await tester.tap(find.text(card.character));
+      }
       await tester.pumpAndSettle();
+      await submitScreen(tester);
     }
     return asked;
   }
@@ -136,8 +146,7 @@ void main() {
     await pumpApp(tester, progress);
     await chooseAssessment(tester, "I'm new");
 
-    expect(find.text('Yes'), findsNothing);
-    expect(find.text("Not yet"), findsNothing);
+    expect(find.text(_prompt), findsNothing);
     expect(find.text("You're all set!"), findsOneWidget);
     expect(find.text('We estimate you can write 0 kanji.'), findsOneWidget);
     expect(
@@ -163,7 +172,7 @@ void main() {
     expect(find.text('How long each day?'), findsOneWidget);
   });
 
-  testWidgets('a question shows the kanji alone, with quiet progress', (
+  testWidgets('a screen shows a few kanji alone, with quiet progress', (
     tester,
   ) async {
     usePhoneViewport(tester);
@@ -172,38 +181,62 @@ void main() {
     await tester.tap(find.text('Find My Level'));
     await tester.pumpAndSettle();
 
-    final card = controllerOf(tester).question!;
+    final screen = controllerOf(tester).screen;
+    expect(screen, hasLength(placementBatchSize));
     final catalog = await const HardcodedKanjiRepository().getAll();
     final path = PlacementCorpus(catalog);
     final beginner = placementBandFor(
       catalog,
       PlacementSelfAssessment.beginner,
     )!;
+    // The first screen centers on the self-assessment.
+    final positions = [for (final card in screen) path.positions[card.id]!]
+      ..sort();
     expect(
-      path.positions[card.id],
+      positions[positions.length ~/ 2],
       inInclusiveRange(beginner.low, beginner.high),
     );
-    expect(find.text(card.character), findsOneWidget);
-    expect(find.text('Can you write this kanji from memory?'), findsOneWidget);
-    expect(find.text('Yes'), findsOneWidget);
-    expect(find.text('Not yet'), findsOneWidget);
+    for (final card in screen) {
+      expect(find.text(card.character), findsOneWidget);
+    }
+    expect(find.text(_prompt), findsOneWidget);
+    expect(find.text(_none), findsOneWidget);
     expect(find.byType(HandwritingPad), findsNothing);
-    expect(find.text('1 / ~20'), findsOneWidget);
+    expect(find.text('1 / ~$placementBatchScreens'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     // Nothing that would give the answer away.
-    expect(find.text(card.keyword), findsNothing);
-    expect(find.text(card.meaning), findsNothing);
-    expect(find.text(card.mnemonic), findsNothing);
+    for (final card in screen) {
+      expect(find.text(card.keyword), findsNothing);
+      expect(find.text(card.meaning), findsNothing);
+      expect(find.text(card.mnemonic), findsNothing);
+    }
     expect(find.textContaining('JLPT'), findsNothing);
 
-    await tester.tap(find.text('Yes'));
+    // Tapping a kanji selects it, and tapping again lets it go.
+    await tester.tap(find.text(screen.first.character));
+    await tester.pumpAndSettle();
+    expect(find.text('Next'), findsOneWidget);
+    await tester.tap(find.text(screen.first.character));
+    await tester.pumpAndSettle();
+    expect(find.text(_none), findsOneWidget);
+
+    await tester.tap(find.text(screen.first.character));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    // No grade screen: straight to a harder kanji.
-    expect(find.text('2 / ~20'), findsOneWidget);
-    expect(controllerOf(tester).question?.id, isNot(card.id));
-    expect(find.text(card.mnemonic), findsNothing);
+    // No grade screen: straight to new kanji.
+    expect(find.text('2 / ~$placementBatchScreens'), findsOneWidget);
+    final next = controllerOf(tester).screen.map((card) => card.id).toSet();
+    for (final card in screen) {
+      expect(next, isNot(contains(card.id)));
+    }
+    final saved = await controllerOf(tester).service.progress();
+    expect(saved.answers, hasLength(placementBatchSize));
+    expect(saved.answers.where((answer) => answer.known).map((a) => a.cardId), [
+      screen.first.id,
+    ]);
   });
 
   testWidgets('the test marks what the user knows and hands over the flow', (
@@ -225,7 +258,10 @@ void main() {
       knows: (card) => (positions[card.id] ?? 100) <= 30,
     );
 
-    expect(asked.length, inInclusiveRange(1, PlacementTestEngine.questionCap));
+    expect(
+      asked.length,
+      inInclusiveRange(1, placementBatchScreens * placementBatchSize),
+    );
     expect(asked.map((card) => card.id).toSet(), hasLength(asked.length));
     expect(find.text("You're all set!"), findsOneWidget);
     expect(find.textContaining('We estimate you can write'), findsOneWidget);
@@ -301,11 +337,14 @@ void main() {
     await tester.tap(find.text('Find My Level'));
     await tester.pumpAndSettle();
 
-    for (var i = 0; i < 4; i++) {
-      await tester.tap(find.text('Yes'));
+    for (var i = 0; i < 2; i++) {
+      for (final card in controllerOf(tester).screen) {
+        await tester.tap(find.text(card.character));
+      }
       await tester.pumpAndSettle();
+      await submitScreen(tester);
     }
-    final pending = controllerOf(tester).question!;
+    final pending = controllerOf(tester).screen.map((card) => card.id).toList();
 
     await tester.pumpWidget(const SizedBox.shrink());
     await pumpApp(
@@ -319,9 +358,11 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(controllerOf(tester).question?.id, pending.id);
-    expect(find.text(pending.character), findsOneWidget);
-    expect(find.text('5 / ~20'), findsOneWidget);
+    expect(
+      controllerOf(tester).screen.map((card) => card.id).toList(),
+      pending,
+    );
+    expect(find.text('3 / ~$placementBatchScreens'), findsOneWidget);
   });
 
   testWidgets('a learner who knows every kanji is placed at the end', (
@@ -380,8 +421,7 @@ void main() {
 
     await tester.tap(find.text('Find My Level'));
     await tester.pumpAndSettle();
-    expect(find.text('Yes'), findsOneWidget);
-    expect(find.text("Not yet"), findsOneWidget);
+    expect(find.text(_prompt), findsOneWidget);
 
     // A retake is escapable, and abandoning it leaves the test completed.
     await tester.tap(find.byTooltip('Close'));
@@ -490,6 +530,27 @@ void main() {
         );
       },
     );
+
+    test('a retake counts the kanji already in reviews', () async {
+      final cards = [for (var i = 0; i < 10; i++) testCard('k$i')];
+      final progress = MemoryProgressRepository();
+      await progress.seedIfNeeded(cards.map((card) => card.id).toList());
+      await MarkAsKnownService(
+        progressRepository: progress,
+        srsEngine: const SrsEngine(),
+      ).markKanjiAsKnownAll(const ['k0', 'k1', 'k2', 'k3']);
+
+      final service = serviceFor(progress, cards);
+      expect(await service.studiedIds(), {'k0', 'k1', 'k2', 'k3'});
+      expect(await service.candidates(), hasLength(6));
+
+      final summary = await service.complete(
+        const PlacementOutcome(knownCardIds: ['k4', 'k5'], answeredCount: 6),
+      );
+      expect(summary.knownCount, 2);
+      expect(summary.studiedCount, 4);
+      expect(summary.totalKnownCount, 6);
+    });
 
     test('a pool with nothing left to place completes itself', () async {
       final cards = [testCard('k00'), testCard('k01')];
@@ -604,3 +665,6 @@ void main() {
     );
   });
 }
+
+const _prompt = 'Tap the kanji you can write from memory';
+const _none = "I can't write any of these";

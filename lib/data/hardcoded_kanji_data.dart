@@ -16,7 +16,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '一',
     meaning: 'one',
     keyword: 'one',
-    mnemonic: 'A single flat stroke lies across the page to show the number one.',
+    mnemonic:
+        'A single flat stroke lies across the page to show the number one.',
     components: [],
     difficulty: 2,
     frequency: 3,
@@ -34,7 +35,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '七',
     meaning: 'seven',
     keyword: 'seven',
-    mnemonic: 'Looks like a seven turned upside down, with a bar slashing across its stem.',
+    mnemonic:
+        'Looks like a seven turned upside down, with a bar slashing across its stem.',
     components: [],
     difficulty: 3,
     frequency: 478,
@@ -52,7 +54,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '万',
     meaning: 'ten thousand',
     keyword: 'ten thousand',
-    mnemonic: 'With one burst of power, the counter jumps all the way to ten thousand.',
+    mnemonic:
+        'With one burst of power, the counter jumps all the way to ten thousand.',
     components: ['一 — one', '力 — power'],
     difficulty: 5,
     frequency: 242,
@@ -70,7 +73,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '三',
     meaning: 'three',
     keyword: 'three',
-    mnemonic: 'Three flat strokes stack up, one on top of another, to make three.',
+    mnemonic:
+        'Three flat strokes stack up, one on top of another, to make three.',
     components: [],
     difficulty: 3,
     frequency: 96,
@@ -88,7 +92,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '上',
     meaning: 'up',
     keyword: 'up',
-    mnemonic: 'Looks like a stick standing on the ground and pointing straight up.',
+    mnemonic:
+        'Looks like a stick standing on the ground and pointing straight up.',
     components: [],
     difficulty: 4,
     frequency: 14,
@@ -106,7 +111,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '下',
     meaning: 'down',
     keyword: 'down',
-    mnemonic: 'Looks like a stick hanging under a ceiling line and pointing straight down.',
+    mnemonic:
+        'Looks like a stick hanging under a ceiling line and pointing straight down.',
     components: [],
     difficulty: 6,
     frequency: 43,
@@ -124,7 +130,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '中',
     meaning: 'middle',
     keyword: 'middle',
-    mnemonic: 'A skewer pierces straight through the mouth and sticks out of its middle.',
+    mnemonic:
+        'A skewer pierces straight through the mouth and sticks out of its middle.',
     components: ['口 — mouth', '丨 — skewer'],
     difficulty: 3,
     frequency: 8,
@@ -142,7 +149,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '九',
     meaning: 'nine',
     keyword: 'nine',
-    mnemonic: 'Looks like an arm bending around a post, curling into the shape of a nine.',
+    mnemonic:
+        'Looks like an arm bending around a post, curling into the shape of a nine.',
     components: [],
     difficulty: 2,
     frequency: 375,
@@ -160,7 +168,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '二',
     meaning: 'two',
     keyword: 'two',
-    mnemonic: 'Two flat strokes, one short on top and one long below, make two.',
+    mnemonic:
+        'Two flat strokes, one short on top and one long below, make two.',
     components: [],
     difficulty: 3,
     frequency: 103,
@@ -178,7 +187,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '五',
     meaning: 'five',
     keyword: 'five',
-    mnemonic: 'A zigzag runs between a top line and a bottom line to count five.',
+    mnemonic:
+        'A zigzag runs between a top line and a bottom line to count five.',
     components: [],
     difficulty: 2,
     frequency: 230,
@@ -214,7 +224,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '今',
     meaning: 'now',
     keyword: 'now',
-    mnemonic: 'Under a roof, one clock hand ticks to this very moment, right now.',
+    mnemonic:
+        'Under a roof, one clock hand ticks to this very moment, right now.',
     components: ['人 — roof', '一 — one', '㇇ — clock hand'],
     difficulty: 2,
     frequency: 81,
@@ -286,7 +297,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '入',
     meaning: 'enter',
     keyword: 'enter',
-    mnemonic: 'Looks like a tent flap folded open so you can bend down and enter.',
+    mnemonic:
+        'Looks like a tent flap folded open so you can bend down and enter.',
     components: [],
     difficulty: 4,
     frequency: 31,
@@ -304,7 +316,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '八',
     meaning: 'eight',
     keyword: 'eight',
-    mnemonic: 'Two strokes lean away from each other like spread legs, forming eight.',
+    mnemonic:
+        'Two strokes lean away from each other like spread legs, forming eight.',
     components: [],
     difficulty: 4,
     frequency: 310,
@@ -348,9 +361,17 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['エン'],
     kunyomi: ['まるい'],
     commonWords: [
-      CommonWord(word: '円高', reading: 'えんだか', meaning: 'appreciation of the yen'),
+      CommonWord(
+        word: '円高',
+        reading: 'えんだか',
+        meaning: 'appreciation of the yen',
+      ),
       CommonWord(word: '円', reading: 'えん', meaning: 'yen'),
-      CommonWord(word: '円安', reading: 'えんやす', meaning: 'depreciation of the yen'),
+      CommonWord(
+        word: '円安',
+        reading: 'えんやす',
+        meaning: 'depreciation of the yen',
+      ),
     ],
   ),
   KanjiCard(
@@ -358,7 +379,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '出',
     meaning: 'exit',
     keyword: 'exit',
-    mnemonic: 'One mountain sits on top of another, and you climb over both to reach the exit.',
+    mnemonic:
+        'One mountain sits on top of another, and you climb over both to reach the exit.',
     components: ['山 — mountain'],
     difficulty: 6,
     frequency: 7,
@@ -394,7 +416,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '前',
     meaning: 'before',
     keyword: 'before',
-    mnemonic: 'Check the horns, the flesh, and the knife before you start cooking.',
+    mnemonic:
+        'Check the horns, the flesh, and the knife before you start cooking.',
     components: ['丷 — horns', '月 — flesh', '刂 — knife'],
     difficulty: 10,
     frequency: 25,
@@ -412,7 +435,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '北',
     meaning: 'north',
     keyword: 'north',
-    mnemonic: 'Two people sit back to back to stay warm against the cold north wind.',
+    mnemonic:
+        'Two people sit back to back to stay warm against the cold north wind.',
     components: ['匕 — person'],
     difficulty: 2,
     frequency: 224,
@@ -484,7 +508,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '半',
     meaning: 'half',
     keyword: 'half',
-    mnemonic: 'Cut a cow straight down between its horns and each side is one half.',
+    mnemonic:
+        'Cut a cow straight down between its horns and each side is one half.',
     components: ['丷 — horns', '牛 — cow'],
     difficulty: 2,
     frequency: 248,
@@ -556,7 +581,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '名',
     meaning: 'name',
     keyword: 'name',
-    mnemonic: 'In the dark evening, your mouth calls out your name so others can find you.',
+    mnemonic:
+        'In the dark evening, your mouth calls out your name so others can find you.',
     components: ['夕 — evening', '口 — mouth'],
     difficulty: 8,
     frequency: 73,
@@ -574,7 +600,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '四',
     meaning: 'four',
     keyword: 'four',
-    mnemonic: 'Two pairs of legs fit inside the enclosure, making four legs in all.',
+    mnemonic:
+        'Two pairs of legs fit inside the enclosure, making four legs in all.',
     components: ['囗 — enclosure', '儿 — legs'],
     difficulty: 5,
     frequency: 264,
@@ -584,7 +611,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '四', reading: 'し', meaning: 'four'),
       CommonWord(word: '四季', reading: 'しき', meaning: 'the four seasons'),
-      CommonWord(word: '四方', reading: 'しほう', meaning: 'the four cardinal directions'),
+      CommonWord(
+        word: '四方',
+        reading: 'しほう',
+        meaning: 'the four cardinal directions',
+      ),
     ],
   ),
   KanjiCard(
@@ -592,7 +623,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '国',
     meaning: 'country',
     keyword: 'country',
-    mnemonic: 'A jewel is guarded inside a strong enclosure that marks the borders of a country.',
+    mnemonic:
+        'A jewel is guarded inside a strong enclosure that marks the borders of a country.',
     components: ['囗 — enclosure', '玉 — jewel'],
     difficulty: 4,
     frequency: 16,
@@ -629,7 +661,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '外',
     meaning: 'outside',
     keyword: 'outside',
-    mnemonic: 'Each evening, a fortune teller sets up a stall outside to read the future.',
+    mnemonic:
+        'Each evening, a fortune teller sets up a stall outside to read the future.',
     components: ['夕 — evening', '卜 — fortune teller'],
     difficulty: 7,
     frequency: 69,
@@ -701,7 +734,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '子',
     meaning: 'child',
     keyword: 'child',
-    mnemonic: 'Looks like a small child with arms out, wrapped up to the waist.',
+    mnemonic:
+        'Looks like a small child with arms out, wrapped up to the waist.',
     components: [],
     difficulty: 4,
     frequency: 26,
@@ -720,7 +754,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'study',
     keyword: 'study',
     disambiguation: 'learning',
-    mnemonic: 'Sparkles of ideas fly over the cover as the child under it works hard to study.',
+    mnemonic:
+        'Sparkles of ideas fly over the cover as the child under it works hard to study.',
     components: ['⺍ — sparkle', '冖 — cover', '子 — child'],
     difficulty: 5,
     frequency: 29,
@@ -738,7 +773,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '小',
     meaning: 'small',
     keyword: 'small',
-    mnemonic: 'Looks like a tiny hook between two little drops, all of it small.',
+    mnemonic:
+        'Looks like a tiny hook between two little drops, all of it small.',
     components: [],
     difficulty: 4,
     frequency: 75,
@@ -748,7 +784,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '小学校', reading: 'しょうがっこう', meaning: 'primary school'),
       CommonWord(word: '小説', reading: 'しょうせつ', meaning: 'novel'),
-      CommonWord(word: '小学生', reading: 'しょうがくせい', meaning: 'elementary school student'),
+      CommonWord(
+        word: '小学生',
+        reading: 'しょうがくせい',
+        meaning: 'elementary school student',
+      ),
     ],
   ),
   KanjiCard(
@@ -775,7 +815,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'river',
     keyword: 'river',
     disambiguation: 'stream',
-    mnemonic: 'Looks like three lines of water flowing side by side down a river.',
+    mnemonic:
+        'Looks like three lines of water flowing side by side down a river.',
     components: [],
     difficulty: 1,
     frequency: 196,
@@ -793,7 +834,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '左',
     meaning: 'left',
     keyword: 'left',
-    mnemonic: 'One hand holds the craft tool steady, and that hand is the left.',
+    mnemonic:
+        'One hand holds the craft tool steady, and that hand is the left.',
     components: ['𠂇 — hand', '工 — craft'],
     difficulty: 12,
     frequency: 516,
@@ -811,7 +853,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '年',
     meaning: 'year',
     keyword: 'year',
-    mnemonic: 'Looks like a stalk of rice heavy with grain, cut once every year.',
+    mnemonic:
+        'Looks like a stalk of rice heavy with grain, cut once every year.',
     components: [],
     difficulty: 1,
     frequency: 5,
@@ -829,7 +872,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '後',
     meaning: 'after',
     keyword: 'after',
-    mnemonic: 'One step at a time, feet tied with thread drag along and come after the rest.',
+    mnemonic:
+        'One step at a time, feet tied with thread drag along and come after the rest.',
     components: ['彳 — step', '幺 — thread', '夂 — feet'],
     difficulty: 17,
     frequency: 30,
@@ -855,7 +899,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ニチ'],
     kunyomi: ['ひ'],
     commonWords: [
-      CommonWord(word: '日米', reading: 'にちべい', meaning: 'Japan and the United States'),
+      CommonWord(
+        word: '日米',
+        reading: 'にちべい',
+        meaning: 'Japan and the United States',
+      ),
       CommonWord(word: '毎日', reading: 'まいにち', meaning: 'every day'),
       CommonWord(word: '日程', reading: 'にってい', meaning: 'schedule'),
     ],
@@ -883,7 +931,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '書',
     meaning: 'write',
     keyword: 'write',
-    mnemonic: 'A brush moves across the page under the sun all day as you write.',
+    mnemonic:
+        'A brush moves across the page under the sun all day as you write.',
     components: ['聿 — brush', '日 — sun'],
     difficulty: 22,
     frequency: 72,
@@ -901,7 +950,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '月',
     meaning: 'month',
     keyword: 'month',
-    mnemonic: 'Looks like a crescent moon, which takes about a month to grow full.',
+    mnemonic:
+        'Looks like a crescent moon, which takes about a month to grow full.',
     components: [],
     difficulty: 2,
     frequency: 27,
@@ -920,7 +970,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'tree',
     keyword: 'tree',
     disambiguation: 'tree / wood',
-    mnemonic: 'Looks like a tree with branches up top and roots spreading below.',
+    mnemonic:
+        'Looks like a tree with branches up top and roots spreading below.',
     components: [],
     difficulty: 7,
     frequency: 247,
@@ -938,7 +989,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '本',
     meaning: 'book',
     keyword: 'book',
-    mnemonic: 'One line marks the root of a tree, and trees give paper for a book.',
+    mnemonic:
+        'One line marks the root of a tree, and trees give paper for a book.',
     components: ['木 — tree', '一 — one'],
     difficulty: 1,
     frequency: 6,
@@ -956,7 +1008,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '来',
     meaning: 'come',
     keyword: 'come',
-    mnemonic: 'Looks like a rice plant full of grain, so the birds come to eat.',
+    mnemonic:
+        'Looks like a rice plant full of grain, so the birds come to eat.',
     components: [],
     difficulty: 11,
     frequency: 79,
@@ -1010,7 +1063,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '母',
     meaning: 'mother',
     keyword: 'mother',
-    mnemonic: 'Looks like a woman with two drops of milk, ready to feed her baby as a mother.',
+    mnemonic:
+        'Looks like a woman with two drops of milk, ready to feed her baby as a mother.',
     components: [],
     difficulty: 11,
     frequency: 409,
@@ -1065,7 +1119,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '水',
     meaning: 'water',
     keyword: 'water',
-    mnemonic: 'Looks like water splashing out in four directions from a stream.',
+    mnemonic:
+        'Looks like water splashing out in four directions from a stream.',
     components: [],
     difficulty: 4,
     frequency: 131,
@@ -1083,7 +1138,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '火',
     meaning: 'fire',
     keyword: 'fire',
-    mnemonic: 'Looks like a campfire with flames and sparks leaping up, a fire.',
+    mnemonic:
+        'Looks like a campfire with flames and sparks leaping up, a fire.',
     components: [],
     difficulty: 12,
     frequency: 431,
@@ -1229,7 +1285,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '西',
     meaning: 'west',
     keyword: 'west',
-    mnemonic: 'Looks like a bird settling into its nest as the sun sets in the west.',
+    mnemonic:
+        'Looks like a bird settling into its nest as the sun sets in the west.',
     components: [],
     difficulty: 9,
     frequency: 281,
@@ -1303,7 +1360,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '読',
     meaning: 'read',
     keyword: 'read',
-    mnemonic: 'You buy the words someone sells, and then you sit down and read them.',
+    mnemonic:
+        'You buy the words someone sells, and then you sit down and read them.',
     components: ['言 — words', '売 — sell'],
     difficulty: 62,
     frequency: 335,
@@ -1375,7 +1433,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '間',
     meaning: 'interval',
     keyword: 'interval',
-    mnemonic: 'The sun shines through the gap in the gate, the interval between its doors.',
+    mnemonic:
+        'The sun shines through the gap in the gate, the interval between its doors.',
     components: ['門 — gate', '日 — sun'],
     difficulty: 30,
     frequency: 20,
@@ -1411,7 +1470,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '電',
     meaning: 'electricity',
     keyword: 'electricity',
-    mnemonic: 'Rain pours down and a lightning bolt zaps the ground with electricity.',
+    mnemonic:
+        'Rain pours down and a lightning bolt zaps the ground with electricity.',
     components: ['雨 — rain', '电 — lightning'],
     difficulty: 20,
     frequency: 172,
@@ -1447,7 +1507,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '高',
     meaning: 'tall',
     keyword: 'tall',
-    mnemonic: 'Looks like a tall tower with a roof and windows stacked up high.',
+    mnemonic:
+        'Looks like a tall tower with a roof and windows stacked up high.',
     components: [],
     difficulty: 22,
     frequency: 37,
@@ -1457,7 +1518,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '高校', reading: 'こうこう', meaning: 'senior high school'),
       CommonWord(word: '最高', reading: 'さいこう', meaning: 'best'),
-      CommonWord(word: '円高', reading: 'えんだか', meaning: 'appreciation of the yen'),
+      CommonWord(
+        word: '円高',
+        reading: 'えんだか',
+        meaning: 'appreciation of the yen',
+      ),
     ],
   ),
   KanjiCard(
@@ -1465,7 +1530,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '不',
     meaning: 'not',
     keyword: 'not',
-    mnemonic: 'Looks like a bird flying up into the ceiling, which it can not pass.',
+    mnemonic:
+        'Looks like a bird flying up into the ceiling, which it can not pass.',
     components: [],
     difficulty: 1,
     frequency: 94,
@@ -1539,7 +1605,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '京',
     meaning: 'capital',
     keyword: 'capital',
-    mnemonic: 'A tall tower with a lid, a mouth-shaped window, and small legs stands in the capital.',
+    mnemonic:
+        'A tall tower with a lid, a mouth-shaped window, and small legs stands in the capital.',
     components: ['亠 — lid', '口 — mouth', '小 — small'],
     difficulty: 11,
     frequency: 308,
@@ -1575,7 +1642,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '代',
     meaning: 'replace',
     keyword: 'replace',
-    mnemonic: 'A person pulls up an old stake and puts in a new one to replace it.',
+    mnemonic:
+        'A person pulls up an old stake and puts in a new one to replace it.',
     components: ['亻 — person', '弋 — stake'],
     difficulty: 7,
     frequency: 46,
@@ -1704,7 +1772,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '借',
     meaning: 'borrow',
     keyword: 'borrow',
-    mnemonic: 'A person borrows something from once upon a time and still has not given it back.',
+    mnemonic:
+        'A person borrows something from once upon a time and still has not given it back.',
     components: ['亻 — person', '昔 — once upon a time'],
     difficulty: 35,
     frequency: 1000,
@@ -1722,7 +1791,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '元',
     meaning: 'origin',
     keyword: 'origin',
-    mnemonic: 'Two strokes on top of legs form the very first person, our origin.',
+    mnemonic:
+        'Two strokes on top of legs form the very first person, our origin.',
     components: ['二 — two', '儿 — legs'],
     difficulty: 3,
     frequency: 166,
@@ -1740,7 +1810,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '兄',
     meaning: 'elder brother',
     keyword: 'elder brother',
-    mnemonic: 'A big mouth on long legs bosses you around like an elder brother.',
+    mnemonic:
+        'A big mouth on long legs bosses you around like an elder brother.',
     components: ['口 — mouth', '儿 — legs'],
     difficulty: 28,
     frequency: 929,
@@ -1830,7 +1901,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '別',
     meaning: 'separate',
     keyword: 'separate',
-    mnemonic: 'A mouth shouts with power while a knife slices the pair to separate them.',
+    mnemonic:
+        'A mouth shouts with power while a knife slices the pair to separate them.',
     components: ['口 — mouth', '力 — power', '刂 — knife'],
     difficulty: 8,
     frequency: 153,
@@ -1866,7 +1938,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '勉',
     meaning: 'exertion',
     keyword: 'exertion',
-    mnemonic: 'No excuse will do: you push with all your power in great exertion.',
+    mnemonic:
+        'No excuse will do: you push with all your power in great exertion.',
     components: ['免 — excuse', '力 — power'],
     difficulty: 40,
     frequency: 1106,
@@ -1902,7 +1975,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '医',
     meaning: 'medical',
     keyword: 'medical',
-    mnemonic: 'Pull out the dart, lock it in a box, and give the wound medical care.',
+    mnemonic:
+        'Pull out the dart, lock it in a box, and give the wound medical care.',
     components: ['匚 — box', '矢 — dart'],
     difficulty: 16,
     frequency: 429,
@@ -1974,7 +2048,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '台',
     meaning: 'platform',
     keyword: 'platform',
-    mnemonic: 'Your private thoughts come out of your mouth when you climb onto a platform.',
+    mnemonic:
+        'Your private thoughts come out of your mouth when you climb onto a platform.',
     components: ['厶 — private', '口 — mouth'],
     difficulty: 9,
     frequency: 262,
@@ -1992,7 +2067,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '同',
     meaning: 'same',
     keyword: 'same',
-    mnemonic: 'In one tent, one mouth speaks for everyone, so all say the same.',
+    mnemonic:
+        'In one tent, one mouth speaks for everyone, so all say the same.',
     components: ['冂 — tent', '一 — one', '口 — mouth'],
     difficulty: 1,
     frequency: 38,
@@ -2010,7 +2086,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '味',
     meaning: 'taste',
     keyword: 'taste',
-    mnemonic: 'A mouth bites into fruit that is not yet ripe and makes a face at the sour taste.',
+    mnemonic:
+        'A mouth bites into fruit that is not yet ripe and makes a face at the sour taste.',
     components: ['口 — mouth', '未 — not yet'],
     difficulty: 17,
     frequency: 234,
@@ -2119,7 +2196,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '堂',
     meaning: 'public chamber',
     keyword: 'public hall',
-    mnemonic: 'Sparkles shine over a cover where a mouth speaks on the earth floor of a public hall.',
+    mnemonic:
+        'Sparkles shine over a cover where a mouth speaks on the earth floor of a public hall.',
     components: ['⺌ — sparkle', '冖 — cover', '口 — mouth', '土 — earth'],
     difficulty: 33,
     frequency: 773,
@@ -2174,7 +2252,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '夏',
     meaning: 'summer',
     keyword: 'summer',
-    mnemonic: 'A sweaty head droops over slow dragging feet in the summer heat.',
+    mnemonic:
+        'A sweaty head droops over slow dragging feet in the summer heat.',
     components: ['𦣻 — head', '夂 — feet'],
     difficulty: 38,
     frequency: 588,
@@ -2192,7 +2271,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '夕',
     meaning: 'evening',
     keyword: 'evening',
-    mnemonic: 'Looks like a half-formed moon peeking out over the hills at evening.',
+    mnemonic:
+        'Looks like a half-formed moon peeking out over the hills at evening.',
     components: [],
     difficulty: 11,
     frequency: 896,
@@ -2210,7 +2290,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '多',
     meaning: 'many',
     keyword: 'many',
-    mnemonic: 'One evening stacks on top of another evening, and soon there are many.',
+    mnemonic:
+        'One evening stacks on top of another evening, and soon there are many.',
     components: ['夕 — evening'],
     difficulty: 7,
     frequency: 101,
@@ -2228,7 +2309,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '夜',
     meaning: 'night',
     keyword: 'night',
-    mnemonic: 'A person under a lid stays out past evening into the dark night.',
+    mnemonic:
+        'A person under a lid stays out past evening into the dark night.',
     components: ['亠 — lid', '亻 — person', '夕 — evening'],
     difficulty: 18,
     frequency: 405,
@@ -2256,7 +2338,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '妹', reading: 'いもうと', meaning: 'younger sister'),
       CommonWord(word: '姉妹', reading: 'しまい', meaning: 'sisters'),
-      CommonWord(word: '弟妹', reading: 'ていまい', meaning: 'younger brother and sister'),
+      CommonWord(
+        word: '弟妹',
+        reading: 'ていまい',
+        meaning: 'younger brother and sister',
+      ),
     ],
   ),
   KanjiCard(
@@ -2319,7 +2405,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'cheap',
     keyword: 'cheap',
     disambiguation: 'cheap / at ease',
-    mnemonic: 'A woman relaxes at home under her own roof, because staying in is cheap.',
+    mnemonic:
+        'A woman relaxes at home under her own roof, because staying in is cheap.',
     components: ['宀 — roof', '女 — woman'],
     difficulty: 9,
     frequency: 137,
@@ -2410,7 +2497,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '工',
     meaning: 'craft',
     keyword: 'craft',
-    mnemonic: 'Looks like an I-beam, the heavy tool used in craft and building.',
+    mnemonic:
+        'Looks like an I-beam, the heavy tool used in craft and building.',
     components: [],
     difficulty: 4,
     frequency: 278,
@@ -2428,7 +2516,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '帰',
     meaning: 'return home',
     keyword: 'return home',
-    mnemonic: 'Put down the knife, pick up the broom, sweep up, then return home.',
+    mnemonic:
+        'Put down the knife, pick up the broom, sweep up, then return home.',
     components: ['刂 — knife', '帚 — broom'],
     difficulty: 35,
     frequency: 334,
@@ -2436,7 +2525,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['キ'],
     kunyomi: ['かえる'],
     commonWords: [
-      CommonWord(word: '帰国', reading: 'きこく', meaning: 'return to one\'s country'),
+      CommonWord(
+        word: '帰国',
+        reading: 'きこく',
+        meaning: 'return to one\'s country',
+      ),
       CommonWord(word: '復帰', reading: 'ふっき', meaning: 'return'),
       CommonWord(word: '帰宅', reading: 'きたく', meaning: 'returning home'),
     ],
@@ -2464,7 +2557,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '店',
     meaning: 'store',
     keyword: 'store',
-    mnemonic: 'A building where a fortune teller rents a stall becomes a little store.',
+    mnemonic:
+        'A building where a fortune teller rents a stall becomes a little store.',
     components: ['广 — building', '占 — fortune teller'],
     difficulty: 15,
     frequency: 239,
@@ -2482,7 +2576,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '度',
     meaning: 'degree',
     keyword: 'degree',
-    mnemonic: 'In a building, a hand paces off twenty steps to check the degree.',
+    mnemonic:
+        'In a building, a hand paces off twenty steps to check the degree.',
     components: ['广 — building', '廿 — twenty', '又 — hand'],
     difficulty: 18,
     frequency: 54,
@@ -2500,7 +2595,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '建',
     meaning: 'build',
     keyword: 'build',
-    mnemonic: 'With long strides and a brush to draw the plans, you start to build.',
+    mnemonic:
+        'With long strides and a brush to draw the plans, you start to build.',
     components: ['廴 — stride', '聿 — brush'],
     difficulty: 24,
     frequency: 364,
@@ -2518,7 +2614,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '弟',
     meaning: 'younger brother',
     keyword: 'younger brother',
-    mnemonic: 'Your younger brother, with two horns of hair, gets tangled in a bow.',
+    mnemonic:
+        'Your younger brother, with two horns of hair, gets tangled in a bow.',
     components: ['丷 — horns', '弓 — bow'],
     difficulty: 39,
     frequency: 923,
@@ -2536,7 +2633,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '強',
     meaning: 'strong',
     keyword: 'strong',
-    mnemonic: 'A tiny insect keeps a bow in its private room and pulls it, very strong.',
+    mnemonic:
+        'A tiny insect keeps a bow in its private room and pulls it, very strong.',
     components: ['弓 — bow', '厶 — private', '虫 — insect'],
     difficulty: 29,
     frequency: 168,
@@ -2572,7 +2670,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '心',
     meaning: 'heart',
     keyword: 'heart',
-    mnemonic: 'Looks like a beating heart with three drops of feeling around it.',
+    mnemonic:
+        'Looks like a beating heart with three drops of feeling around it.',
     components: [],
     difficulty: 3,
     frequency: 110,
@@ -2717,7 +2816,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '文',
     meaning: 'writing',
     keyword: 'writing',
-    mnemonic: 'Looks like a person crossing their legs to sit and do some writing.',
+    mnemonic:
+        'Looks like a person crossing their legs to sit and do some writing.',
     components: [],
     difficulty: 5,
     frequency: 83,
@@ -2807,7 +2907,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '族',
     meaning: 'family',
     keyword: 'family',
-    mnemonic: 'Under a direction flag, a man in a hat hands out darts to his family.',
+    mnemonic:
+        'Under a direction flag, a man in a hat hands out darts to his family.',
     components: ['方 — direction', '𠂉 — hat', '矢 — dart'],
     difficulty: 15,
     frequency: 366,
@@ -2898,7 +2999,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '昼',
     meaning: 'daytime',
     keyword: 'daytime',
-    mnemonic: 'A ruler measures the sun high above the horizon line in daytime.',
+    mnemonic:
+        'A ruler measures the sun high above the horizon line in daytime.',
     components: ['尺 — ruler', '日 — sun', '一 — horizon'],
     difficulty: 36,
     frequency: 1029,
@@ -2916,7 +3018,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '曜',
     meaning: 'weekday',
     keyword: 'weekday',
-    mnemonic: 'The sun rises and birds spread their feathers again every weekday.',
+    mnemonic:
+        'The sun rises and birds spread their feathers again every weekday.',
     components: ['日 — sun', '羽 — feathers', '隹 — bird'],
     difficulty: 55,
     frequency: 751,
@@ -2970,7 +3073,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '朝',
     meaning: 'morning',
     keyword: 'morning',
-    mnemonic: 'The sun rises between two tens as the moon fades away in the morning.',
+    mnemonic:
+        'The sun rises between two tens as the moon fades away in the morning.',
     components: ['十 — ten', '日 — sun', '月 — moon'],
     difficulty: 24,
     frequency: 272,
@@ -3170,7 +3274,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '漢',
     meaning: 'Chinese',
     keyword: 'Chinese',
-    mnemonic: 'Water floods the dry grass along the great Han river, the heart of Chinese culture.',
+    mnemonic:
+        'Water floods the dry grass along the great Han river, the heart of Chinese culture.',
     components: ['氵 — water', '𦰩 — dry grass'],
     difficulty: 64,
     frequency: 1138,
@@ -3179,7 +3284,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '漢字', reading: 'かんじ', meaning: 'kanji'),
-      CommonWord(word: '漢方薬', reading: 'かんぽうやく', meaning: 'Chinese herbal medicine'),
+      CommonWord(
+        word: '漢方薬',
+        reading: 'かんぽうやく',
+        meaning: 'Chinese herbal medicine',
+      ),
       CommonWord(word: '漢方', reading: 'かんぽう', meaning: 'kampō'),
     ],
   ),
@@ -3188,7 +3297,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '牛',
     meaning: 'cow',
     keyword: 'cow',
-    mnemonic: 'Looks like a cow\'s head seen from the front, with one horn poking up.',
+    mnemonic:
+        'Looks like a cow\'s head seen from the front, with one horn poking up.',
     components: [],
     difficulty: 20,
     frequency: 1024,
@@ -3251,7 +3361,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ケン'],
     kunyomi: ['いぬ'],
     commonWords: [
-      CommonWord(word: '犬', reading: 'いぬ', meaning: 'dog (Canis (lupus) familiaris)'),
+      CommonWord(
+        word: '犬',
+        reading: 'いぬ',
+        meaning: 'dog (Canis (lupus) familiaris)',
+      ),
       CommonWord(word: '盲導犬', reading: 'もうどうけん', meaning: 'guide dog'),
       CommonWord(word: '愛犬', reading: 'あいけん', meaning: 'pet dog'),
     ],
@@ -3325,7 +3439,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['まち'],
     commonWords: [
       CommonWord(word: '町', reading: 'まち', meaning: 'town'),
-      CommonWord(word: '下町', reading: 'したまち', meaning: 'low-lying part of a city'),
+      CommonWord(
+        word: '下町',
+        reading: 'したまち',
+        meaning: 'low-lying part of a city',
+      ),
       CommonWord(word: '町並み', reading: 'まちなみ', meaning: 'townscape'),
     ],
   ),
@@ -3335,7 +3453,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'picture',
     keyword: 'picture',
     disambiguation: 'drawing / screen',
-    mnemonic: 'One line on top and a box below frame the rice field like a picture.',
+    mnemonic:
+        'One line on top and a box below frame the rice field like a picture.',
     components: ['一 — one', '田 — rice field', '凵 — box'],
     difficulty: 18,
     frequency: 112,
@@ -3354,7 +3473,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'world',
     keyword: 'world',
     disambiguation: 'boundary / realm',
-    mnemonic: 'A rice field sits in between neighbors at the edge of their world.',
+    mnemonic:
+        'A rice field sits in between neighbors at the edge of their world.',
     components: ['田 — rice field', '介 — in between'],
     difficulty: 4,
     frequency: 157,
@@ -3372,7 +3492,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '病',
     meaning: 'illness',
     keyword: 'illness',
-    mnemonic: 'Stuck in a sickbed with a third class fever, you fight an illness.',
+    mnemonic:
+        'Stuck in a sickbed with a third class fever, you fight an illness.',
     components: ['疒 — sickbed', '丙 — third class'],
     difficulty: 30,
     frequency: 378,
@@ -3382,7 +3503,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '病院', reading: 'びょういん', meaning: 'hospital'),
       CommonWord(word: '病気', reading: 'びょうき', meaning: 'illness'),
-      CommonWord(word: '病状', reading: 'びょうじょう', meaning: 'condition of a patient'),
+      CommonWord(
+        word: '病状',
+        reading: 'びょうじょう',
+        meaning: 'condition of a patient',
+      ),
     ],
   ),
   KanjiCard(
@@ -3408,7 +3533,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '的',
     meaning: 'target',
     keyword: 'target',
-    mnemonic: 'Throw a ladle at the small white spot in the middle of the target.',
+    mnemonic:
+        'Throw a ladle at the small white spot in the middle of the target.',
     components: ['白 — white', '勺 — ladle'],
     difficulty: 5,
     frequency: 40,
@@ -3444,7 +3570,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '真',
     meaning: 'true',
     keyword: 'true',
-    mnemonic: 'Ten eyes on eight legs check every fact, so only what is true remains.',
+    mnemonic:
+        'Ten eyes on eight legs check every fact, so only what is true remains.',
     components: ['十 — ten', '目 — eye', '八 — eight'],
     difficulty: 25,
     frequency: 165,
@@ -3508,7 +3635,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['とぐ'],
     commonWords: [
       CommonWord(word: '研究', reading: 'けんきゅう', meaning: 'research'),
-      CommonWord(word: '研究所', reading: 'けんきゅうじょ', meaning: 'research institute'),
+      CommonWord(
+        word: '研究所',
+        reading: 'けんきゅうじょ',
+        meaning: 'research institute',
+      ),
       CommonWord(word: '研修', reading: 'けんしゅう', meaning: 'training'),
     ],
   ),
@@ -3589,7 +3720,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '空',
     meaning: 'sky',
     keyword: 'sky',
-    mnemonic: 'Look up through a hole in the roof at the craft flying in the sky.',
+    mnemonic:
+        'Look up through a hole in the roof at the craft flying in the sky.',
     components: ['穴 — hole', '工 — craft'],
     difficulty: 21,
     frequency: 199,
@@ -3643,7 +3775,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '紙',
     meaning: 'paper',
     keyword: 'paper',
-    mnemonic: 'Thread pulp is pressed flat into paper, and you sign your family name on it.',
+    mnemonic:
+        'Thread pulp is pressed flat into paper, and you sign your family name on it.',
     components: ['糸 — thread', '氏 — family name'],
     difficulty: 23,
     frequency: 522,
@@ -3681,7 +3814,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'learn',
     keyword: 'learn',
     disambiguation: 'practice / learn',
-    mnemonic: 'Baby birds flap their white feathers over and over to learn to fly.',
+    mnemonic:
+        'Baby birds flap their white feathers over and over to learn to fly.',
     components: ['羽 — feathers', '白 — white'],
     difficulty: 47,
     frequency: 568,
@@ -3762,7 +3896,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['みずから'],
     commonWords: [
       CommonWord(word: '自ら', reading: 'みずから', meaning: 'oneself'),
-      CommonWord(word: '自衛隊', reading: 'じえいたい', meaning: 'Japan Self-Defense Forces'),
+      CommonWord(
+        word: '自衛隊',
+        reading: 'じえいたい',
+        meaning: 'Japan Self-Defense Forces',
+      ),
       CommonWord(word: '自身', reading: 'じしん', meaning: 'self'),
     ],
   ),
@@ -4008,7 +4146,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '起',
     meaning: 'wake up',
     keyword: 'wake up',
-    mnemonic: 'The moment you wake up, your sleepy self jumps out of bed to run.',
+    mnemonic:
+        'The moment you wake up, your sleepy self jumps out of bed to run.',
     components: ['走 — run', '己 — self'],
     difficulty: 31,
     frequency: 290,
@@ -4363,7 +4502,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '飯', reading: 'めし', meaning: 'cooked rice'),
       CommonWord(word: '炊飯器', reading: 'すいはんき', meaning: 'rice cooker'),
-      CommonWord(word: '赤飯', reading: 'せきはん', meaning: 'red rice (beans and mochi) for'),
+      CommonWord(
+        word: '赤飯',
+        reading: 'せきはん',
+        meaning: 'red rice (beans and mochi) for',
+      ),
     ],
   ),
   KanjiCard(
@@ -4507,7 +4650,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '与党', reading: 'よとう', meaning: 'ruling party'),
       CommonWord(word: '給与', reading: 'きゅうよ', meaning: 'pay'),
-      CommonWord(word: '与野党', reading: 'よやとう', meaning: 'ruling and opposition parties'),
+      CommonWord(
+        word: '与野党',
+        reading: 'よやとう',
+        meaning: 'ruling and opposition parties',
+      ),
     ],
   ),
   KanjiCard(
@@ -4533,7 +4680,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '乗',
     meaning: 'ride',
     keyword: 'ride',
-    mnemonic: 'Looks like a person sitting high in a swaying tree, taking a ride.',
+    mnemonic:
+        'Looks like a person sitting high in a swaying tree, taking a ride.',
     components: ['木 — tree'],
     difficulty: 25,
     frequency: 321,
@@ -4605,7 +4753,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '亡',
     meaning: 'deceased',
     keyword: 'deceased',
-    mnemonic: 'A person hides in a corner under a lid, never to come out, deceased.',
+    mnemonic:
+        'A person hides in a corner under a lid, never to come out, deceased.',
     components: ['亠 — lid', '𠃊 — corner'],
     difficulty: 17,
     frequency: 761,
@@ -4614,7 +4763,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['な', 'ほろ'],
     commonWords: [
       CommonWord(word: '死亡', reading: 'しぼう', meaning: 'death'),
-      CommonWord(word: '亡命', reading: 'ぼうめい', meaning: 'fleeing from one\'s country'),
+      CommonWord(
+        word: '亡命',
+        reading: 'ぼうめい',
+        meaning: 'fleeing from one\'s country',
+      ),
       CommonWord(word: '死亡率', reading: 'しぼうりつ', meaning: 'death rate'),
     ],
   ),
@@ -4677,7 +4830,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '件',
     meaning: 'affair',
     keyword: 'affair',
-    mnemonic: 'A person fights with a neighbor over a missing cow, a messy affair.',
+    mnemonic:
+        'A person fights with a neighbor over a missing cow, a messy affair.',
     components: ['亻 — person', '牛 — cow'],
     difficulty: 3,
     frequency: 204,
@@ -4695,7 +4849,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '任',
     meaning: 'responsibility',
     keyword: 'responsibility',
-    mnemonic: 'A person carries a heavy pole across the shoulders, a big responsibility.',
+    mnemonic:
+        'A person carries a heavy pole across the shoulders, a big responsibility.',
     components: ['亻 — person', '壬 — pole'],
     difficulty: 6,
     frequency: 323,
@@ -4713,7 +4868,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '伝',
     meaning: 'transmit',
     keyword: 'transmit',
-    mnemonic: 'A person sends a message up into the clouds to transmit it far away.',
+    mnemonic:
+        'A person sends a message up into the clouds to transmit it far away.',
     components: ['亻 — person', '云 — cloud'],
     difficulty: 16,
     frequency: 285,
@@ -4731,7 +4887,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '似',
     meaning: 'resemble',
     keyword: 'resemble',
-    mnemonic: 'A person copies another by means of practice until they resemble them.',
+    mnemonic:
+        'A person copies another by means of practice until they resemble them.',
     components: ['亻 — person', '以 — by means of'],
     difficulty: 26,
     frequency: 778,
@@ -4821,7 +4978,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '便',
     meaning: 'convenience',
     keyword: 'convenience',
-    mnemonic: 'As the night starts to grow late, a person enjoys the convenience of an open shop.',
+    mnemonic:
+        'As the night starts to grow late, a person enjoys the convenience of an open shop.',
     components: ['亻 — person', '更 — grow late'],
     difficulty: 29,
     frequency: 632,
@@ -4839,7 +4997,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '係',
     meaning: 'person in charge',
     keyword: 'person in charge',
-    mnemonic: 'The person who keeps the family lineage is the person in charge.',
+    mnemonic:
+        'The person who keeps the family lineage is the person in charge.',
     components: ['亻 — person', '系 — lineage'],
     difficulty: 21,
     frequency: 277,
@@ -4875,7 +5034,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '倒',
     meaning: 'overthrow',
     keyword: 'overthrow',
-    mnemonic: 'One person\'s arrival with an army is enough to overthrow the king.',
+    mnemonic:
+        'One person\'s arrival with an army is enough to overthrow the king.',
     components: ['亻 — person', '到 — arrival'],
     difficulty: 49,
     frequency: 727,
@@ -4983,7 +5143,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '備',
     meaning: 'equip',
     keyword: 'equip',
-    mnemonic: 'A person gathers grass under a cliff and puts it to use to equip a shelter.',
+    mnemonic:
+        'A person gathers grass under a cliff and puts it to use to equip a shelter.',
     components: ['亻 — person', '艹 — grass', '厂 — cliff', '用 — use'],
     difficulty: 39,
     frequency: 365,
@@ -5020,7 +5181,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'gentle',
     keyword: 'gentle',
     disambiguation: 'kind / excellent',
-    mnemonic: 'A person who feels another\'s melancholy treats them in a gentle way.',
+    mnemonic:
+        'A person who feels another\'s melancholy treats them in a gentle way.',
     components: ['亻 — person', '憂 — melancholy'],
     difficulty: 58,
     frequency: 305,
@@ -5120,7 +5282,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '国内', reading: 'こくない', meaning: 'within the country'),
       CommonWord(word: '市内', reading: 'しない', meaning: 'in the city'),
-      CommonWord(word: '都内', reading: 'とない', meaning: 'within the (Tokyo) metropolitan area'),
+      CommonWord(
+        word: '都内',
+        reading: 'とない',
+        meaning: 'within the (Tokyo) metropolitan area',
+      ),
     ],
   ),
   KanjiCard(
@@ -5255,7 +5421,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '制',
     meaning: 'system',
     keyword: 'system',
-    mnemonic: 'A knife trims every cloth to the same size under one strict system.',
+    mnemonic:
+        'A knife trims every cloth to the same size under one strict system.',
     components: ['巾 — cloth', '刂 — knife'],
     difficulty: 2,
     frequency: 175,
@@ -5336,7 +5503,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['たす', 'す', 'すけ'],
     commonWords: [
       CommonWord(word: '援助', reading: 'えんじょ', meaning: 'assistance'),
-      CommonWord(word: '助教授', reading: 'じょきょうじゅ', meaning: 'assistant professor'),
+      CommonWord(
+        word: '助教授',
+        reading: 'じょきょうじゅ',
+        meaning: 'assistant professor',
+      ),
       CommonWord(word: '助手', reading: 'じょしゅ', meaning: 'assistant'),
     ],
   ),
@@ -5363,7 +5534,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '労',
     meaning: 'labor',
     keyword: 'labor',
-    mnemonic: 'Sparkles of sweat fly under the cover as power goes into hard labor.',
+    mnemonic:
+        'Sparkles of sweat fly under the cover as power goes into hard labor.',
     components: ['⺍ — sparkle', '冖 — cover', '力 — power'],
     difficulty: 19,
     frequency: 565,
@@ -5381,7 +5553,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '務',
     meaning: 'task',
     keyword: 'task',
-    mnemonic: 'Swinging a halberd like a long spear, with a stick and power, you finish the task.',
+    mnemonic:
+        'Swinging a halberd like a long spear, with a stick and power, you finish the task.',
     components: ['矛 — halberd', '攵 — stick', '力 — power'],
     difficulty: 15,
     frequency: 207,
@@ -5389,7 +5562,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ム'],
     kunyomi: ['つと'],
     commonWords: [
-      CommonWord(word: '外務省', reading: 'がいむしょう', meaning: 'Ministry of Foreign Affairs'),
+      CommonWord(
+        word: '外務省',
+        reading: 'がいむしょう',
+        meaning: 'Ministry of Foreign Affairs',
+      ),
       CommonWord(word: '事務', reading: 'じむ', meaning: 'office work'),
       CommonWord(word: '事務所', reading: 'じむしょ', meaning: 'office'),
     ],
@@ -5408,7 +5585,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['か', '-が', 'まさ', 'すぐ'],
     commonWords: [
       CommonWord(word: '優勝', reading: 'ゆうしょう', meaning: 'overall victory'),
-      CommonWord(word: '決勝', reading: 'けっしょう', meaning: 'decision of a contest'),
+      CommonWord(
+        word: '決勝',
+        reading: 'けっしょう',
+        meaning: 'decision of a contest',
+      ),
       CommonWord(word: '勝利', reading: 'しょうり', meaning: 'victory'),
     ],
   ),
@@ -5435,7 +5616,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '化',
     meaning: 'change',
     keyword: 'change',
-    mnemonic: 'A person stands next to another person flipped upside down, a big change.',
+    mnemonic:
+        'A person stands next to another person flipped upside down, a big change.',
     components: ['亻 — person', '匕 — person'],
     difficulty: 5,
     frequency: 89,
@@ -5453,7 +5635,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '単',
     meaning: 'simple',
     keyword: 'simple',
-    mnemonic: 'Sparkles shine over one rice field with ten rows, a simple life.',
+    mnemonic:
+        'Sparkles shine over one rice field with ten rows, a simple life.',
     components: ['⺍ — sparkle', '田 — rice field', '十 — ten'],
     difficulty: 19,
     frequency: 424,
@@ -5517,7 +5700,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '参加', reading: 'さんか', meaning: 'participation'),
       CommonWord(word: '参考', reading: 'さんこう', meaning: 'reference'),
-      CommonWord(word: '参議院', reading: 'さんぎいん', meaning: 'House of Councillors'),
+      CommonWord(
+        word: '参議院',
+        reading: 'さんぎいん',
+        meaning: 'House of Councillors',
+      ),
     ],
   ),
   KanjiCard(
@@ -5552,7 +5739,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['おさ'],
     commonWords: [
       CommonWord(word: '収入', reading: 'しゅうにゅう', meaning: 'income'),
-      CommonWord(word: '収支', reading: 'しゅうし', meaning: 'income and expenditure'),
+      CommonWord(
+        word: '収支',
+        reading: 'しゅうし',
+        meaning: 'income and expenditure',
+      ),
       CommonWord(word: '回収', reading: 'かいしゅう', meaning: 'collection'),
     ],
   ),
@@ -5579,7 +5770,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '受',
     meaning: 'accept',
     keyword: 'accept',
-    mnemonic: 'A claw passes a gift over a cover into a waiting hand, which accepts it.',
+    mnemonic:
+        'A claw passes a gift over a cover into a waiting hand, which accepts it.',
     components: ['爫 — claw', '冖 — cover', '又 — hand'],
     difficulty: 12,
     frequency: 155,
@@ -5651,7 +5843,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '向',
     meaning: 'face toward',
     keyword: 'face toward',
-    mnemonic: 'A mouth peeks out of a tent window and turns to face toward you.',
+    mnemonic:
+        'A mouth peeks out of a tent window and turns to face toward you.',
     components: ['冂 — tent', '口 — mouth'],
     difficulty: 11,
     frequency: 152,
@@ -5669,7 +5862,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '君',
     meaning: 'mister',
     keyword: 'mister',
-    mnemonic: 'A ruler with a staff opens his mouth, and everyone calls him mister.',
+    mnemonic:
+        'A ruler with a staff opens his mouth, and everyone calls him mister.',
     components: ['尹 — ruler', '口 — mouth'],
     difficulty: 27,
     frequency: 684,
@@ -5849,7 +6043,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '回',
     meaning: 'times',
     keyword: 'times',
-    mnemonic: 'A small mouth inside a bigger mouth goes around and around many times.',
+    mnemonic:
+        'A small mouth inside a bigger mouth goes around and around many times.',
     components: ['口 — mouth'],
     difficulty: 8,
     frequency: 82,
@@ -5885,7 +6080,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '困',
     meaning: 'troubled',
     keyword: 'troubled',
-    mnemonic: 'A tree is stuck inside an enclosure and cannot grow, so it is troubled.',
+    mnemonic:
+        'A tree is stuck inside an enclosure and cannot grow, so it is troubled.',
     components: ['囗 — enclosure', '木 — tree'],
     difficulty: 18,
     frequency: 830,
@@ -5912,7 +6108,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['その'],
     commonWords: [
       CommonWord(word: '公園', reading: 'こうえん', meaning: 'park'),
-      CommonWord(word: '学園', reading: 'がくえん', meaning: 'educational institution'),
+      CommonWord(
+        word: '学園',
+        reading: 'がくえん',
+        meaning: 'educational institution',
+      ),
       CommonWord(word: '動物園', reading: 'どうぶつえん', meaning: 'zoo'),
     ],
   ),
@@ -5940,7 +6140,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '報',
     meaning: 'report',
     keyword: 'report',
-    mnemonic: 'Happiness spreads when a kneeling messenger raises a hand to give the report.',
+    mnemonic:
+        'Happiness spreads when a kneeling messenger raises a hand to give the report.',
     components: ['幸 — happiness', '卩 — kneel', '又 — hand'],
     difficulty: 21,
     frequency: 117,
@@ -5958,7 +6159,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '増',
     meaning: 'increase',
     keyword: 'increase',
-    mnemonic: 'Add earth to eight rice fields under the sun, and the harvest will increase.',
+    mnemonic:
+        'Add earth to eight rice fields under the sun, and the harvest will increase.',
     components: ['土 — earth', '八 — eight', '田 — rice field', '日 — sun'],
     difficulty: 47,
     frequency: 393,
@@ -5994,7 +6196,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '変',
     meaning: 'unusual',
     keyword: 'unusual',
-    mnemonic: 'Feet shuffle along under a big fringed hat, which looks unusual.',
+    mnemonic:
+        'Feet shuffle along under a big fringed hat, which looks unusual.',
     components: ['亦 — fringed hat', '夂 — feet'],
     difficulty: 19,
     frequency: 132,
@@ -6012,7 +6215,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '夢',
     meaning: 'dream',
     keyword: 'dream',
-    mnemonic: 'Under grass and a net, a cover keeps you warm in the evening as you dream.',
+    mnemonic:
+        'Under grass and a net, a cover keeps you warm in the evening as you dream.',
     components: ['艹 — grass', '罒 — net', '冖 — cover', '夕 — evening'],
     difficulty: 72,
     frequency: 755,
@@ -6103,7 +6307,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '妻',
     meaning: 'wife',
     keyword: 'wife',
-    mnemonic: 'A hand pins up a woman\'s hair for the wedding, and she becomes a wife.',
+    mnemonic:
+        'A hand pins up a woman\'s hair for the wedding, and she becomes a wife.',
     components: ['彐 — hand', '女 — woman'],
     difficulty: 18,
     frequency: 750,
@@ -6167,7 +6372,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '主婦', reading: 'しゅふ', meaning: 'housewife'),
       CommonWord(word: '夫婦', reading: 'ふうふ', meaning: 'married couple'),
-      CommonWord(word: '産婦人科', reading: 'さんふじんか', meaning: 'maternity and gynaecology department'),
+      CommonWord(
+        word: '産婦人科',
+        reading: 'さんふじんか',
+        meaning: 'maternity and gynaecology department',
+      ),
     ],
   ),
   KanjiCard(
@@ -6266,7 +6475,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '定',
     meaning: 'determine',
     keyword: 'determine',
-    mnemonic: 'Under the roof, you put each thing in its correct spot to determine the plan.',
+    mnemonic:
+        'Under the roof, you put each thing in its correct spot to determine the plan.',
     components: ['宀 — roof', '正 — correct'],
     difficulty: 12,
     frequency: 48,
@@ -6393,7 +6603,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '富',
     meaning: 'wealth',
     keyword: 'wealth',
-    mnemonic: 'Under the roof, one mouth eats from a full rice field, a sign of wealth.',
+    mnemonic:
+        'Under the roof, one mouth eats from a full rice field, a sign of wealth.',
     components: ['宀 — roof', '一 — one', '口 — mouth', '田 — rice field'],
     difficulty: 51,
     frequency: 647,
@@ -6457,7 +6668,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '警察', reading: 'けいさつ', meaning: 'police'),
-      CommonWord(word: '検察', reading: 'けんさつ', meaning: 'criminal investigation'),
+      CommonWord(
+        word: '検察',
+        reading: 'けんさつ',
+        meaning: 'criminal investigation',
+      ),
       CommonWord(word: '視察', reading: 'しさつ', meaning: 'inspection'),
     ],
   ),
@@ -6466,7 +6681,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '対',
     meaning: 'opposite',
     keyword: 'opposite',
-    mnemonic: 'Two pieces of writing are set a careful measurement apart, on opposite sides of the table.',
+    mnemonic:
+        'Two pieces of writing are set a careful measurement apart, on opposite sides of the table.',
     components: ['文 — writing', '寸 — measurement'],
     difficulty: 10,
     frequency: 58,
@@ -6520,7 +6736,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '差',
     meaning: 'distinction',
     keyword: 'distinction',
-    mnemonic: 'A sheep tries to do craft work, and everyone sees the distinction.',
+    mnemonic:
+        'A sheep tries to do craft work, and everyone sees the distinction.',
     components: ['羊 — sheep', '工 — craft'],
     difficulty: 26,
     frequency: 452,
@@ -6556,7 +6773,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '師',
     meaning: 'expert',
     keyword: 'expert',
-    mnemonic: 'A pile of earth beside a cloth banner marks where the expert teaches.',
+    mnemonic:
+        'A pile of earth beside a cloth banner marks where the expert teaches.',
     components: ['𠂤 — pile', '巾 — cloth'],
     difficulty: 23,
     frequency: 437,
@@ -6592,7 +6810,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '常',
     meaning: 'usual',
     keyword: 'usual',
-    mnemonic: 'Sparkles shine over a cover where a mouth chats behind a cloth curtain, as usual.',
+    mnemonic:
+        'Sparkles shine over a cover where a mouth chats behind a cloth curtain, as usual.',
     components: ['⺌ — sparkle', '冖 — cover', '口 — mouth', '巾 — cloth'],
     difficulty: 26,
     frequency: 245,
@@ -6628,7 +6847,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '幸',
     meaning: 'happiness',
     keyword: 'happiness',
-    mnemonic: 'Looks like a cheerful figure standing on the earth with arms out in happiness.',
+    mnemonic:
+        'Looks like a cheerful figure standing on the earth with arms out in happiness.',
     components: ['土 — earth'],
     difficulty: 31,
     frequency: 636,
@@ -6646,7 +6866,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '幾',
     meaning: 'how many',
     keyword: 'how many',
-    mnemonic: 'Two little threads tangle on a spear, and you count how many there are.',
+    mnemonic:
+        'Two little threads tangle on a spear, and you count how many there are.',
     components: ['幺 — thread', '戈 — spear'],
     difficulty: 89,
     frequency: 1494,
@@ -6682,7 +6903,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '庭',
     meaning: 'courtyard',
     keyword: 'courtyard',
-    mnemonic: 'A building opens onto the courts where people meet in the courtyard.',
+    mnemonic:
+        'A building opens onto the courts where people meet in the courtyard.',
     components: ['广 — building', '廷 — courts'],
     difficulty: 31,
     frequency: 739,
@@ -6951,7 +7173,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '怖',
     meaning: 'scary',
     keyword: 'scary',
-    mnemonic: 'Your heart races when a linen sheet floats by like a ghost. How scary!',
+    mnemonic:
+        'Your heart races when a linen sheet floats by like a ghost. How scary!',
     components: ['忄 — heart', '布 — linen'],
     difficulty: 57,
     frequency: 1134,
@@ -7042,7 +7265,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '悲',
     meaning: 'grieve',
     keyword: 'grieve',
-    mnemonic: 'Torn wings fall over the heart, and you grieve for what is lost.',
+    mnemonic:
+        'Torn wings fall over the heart, and you grieve for what is lost.',
     components: ['非 — wings', '心 — heart'],
     difficulty: 61,
     frequency: 1001,
@@ -7097,7 +7321,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '愛',
     meaning: 'love',
     keyword: 'love',
-    mnemonic: 'A claw clutches the heart under a cover as feet walk slowly together in love.',
+    mnemonic:
+        'A claw clutches the heart under a cover as feet walk slowly together in love.',
     components: ['爫 — claw', '冖 — cover', '心 — heart', '夂 — feet'],
     difficulty: 61,
     frequency: 353,
@@ -7116,7 +7341,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'emotion',
     keyword: 'emotion',
     disambiguation: 'emotion / feel',
-    mnemonic: 'A spear and a shouting mouth stab right into the heart, stirring emotion.',
+    mnemonic:
+        'A spear and a shouting mouth stab right into the heart, stirring emotion.',
     components: ['戈 — spear', '口 — mouth', '心 — heart'],
     difficulty: 19,
     frequency: 171,
@@ -7342,7 +7568,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ホウ'],
     kunyomi: ['だ', 'いだ', 'かか'],
     commonWords: [
-      CommonWord(word: '抱える', reading: 'かかえる', meaning: 'to hold in one\'s arms'),
+      CommonWord(
+        word: '抱える',
+        reading: 'かかえる',
+        meaning: 'to hold in one\'s arms',
+      ),
       CommonWord(word: '抱負', reading: 'ほうふ', meaning: 'aspiration'),
       CommonWord(word: '抱え', reading: 'かかえ', meaning: 'armful'),
     ],
@@ -7442,7 +7672,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '探',
     meaning: 'look for',
     keyword: 'look for',
-    mnemonic: 'A hand gropes in a dark hole under a tree to look for something.',
+    mnemonic:
+        'A hand gropes in a dark hole under a tree to look for something.',
     components: ['扌 — hand', '穴 — hole', '木 — tree'],
     difficulty: 51,
     frequency: 640,
@@ -7533,7 +7764,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '散',
     meaning: 'scatter',
     keyword: 'scatter',
-    mnemonic: 'Hit grass and flesh with a stick and the bits scatter everywhere.',
+    mnemonic:
+        'Hit grass and flesh with a stick and the bits scatter everywhere.',
     components: ['艹 — grass', '月 — flesh', '攵 — stick'],
     difficulty: 62,
     frequency: 729,
@@ -7750,7 +7982,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '更',
     meaning: 'grow late',
     keyword: 'grow late',
-    mnemonic: 'Looks like a night watchman crossing off one more hour as it grows late.',
+    mnemonic:
+        'Looks like a night watchman crossing off one more hour as it grows late.',
     components: [],
     difficulty: 30,
     frequency: 574,
@@ -7931,7 +8164,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '構',
     meaning: 'structure',
     keyword: 'structure',
-    mnemonic: 'Timber from a tree is stacked into a sturdy frame, a solid structure.',
+    mnemonic:
+        'Timber from a tree is stacked into a sturdy frame, a solid structure.',
     components: ['木 — tree', '冓 — frame'],
     difficulty: 41,
     frequency: 301,
@@ -8005,7 +8239,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'machine',
     keyword: 'machine',
     disambiguation: 'loom / chance',
-    mnemonic: 'A tree\'s wood holds how many threads at once? The loom, an early machine.',
+    mnemonic:
+        'A tree\'s wood holds how many threads at once? The loom, an early machine.',
     components: ['木 — tree', '幾 — how many'],
     difficulty: 32,
     frequency: 102,
@@ -8095,7 +8330,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '歳',
     meaning: 'years old',
     keyword: 'years old',
-    mnemonic: 'Stop sharpening the spear: you are too many years old for battle.',
+    mnemonic:
+        'Stop sharpening the spear: you are too many years old for battle.',
     components: ['止 — stop', '戈 — spear'],
     difficulty: 45,
     frequency: 339,
@@ -8113,7 +8349,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '残',
     meaning: 'remainder',
     keyword: 'remainder',
-    mnemonic: 'Bones and broken spears left after the battle are the remainder.',
+    mnemonic:
+        'Bones and broken spears left after the battle are the remainder.',
     components: ['歹 — bones', '戋 — spears'],
     difficulty: 32,
     frequency: 341,
@@ -8222,7 +8459,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '治',
     meaning: 'reign',
     keyword: 'reign',
-    mnemonic: 'Water lies calm around the ruler\'s platform during a peaceful reign.',
+    mnemonic:
+        'Water lies calm around the ruler\'s platform during a peaceful reign.',
     components: ['氵 — water', '台 — platform'],
     difficulty: 14,
     frequency: 179,
@@ -8348,7 +8586,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '消',
     meaning: 'extinguish',
     keyword: 'extinguish',
-    mnemonic: 'Water splashes over the sparkles and the moon, extinguishing every light.',
+    mnemonic:
+        'Water splashes over the sparkles and the moon, extinguishing every light.',
     components: ['氵 — water', '⺌ — sparkle', '月 — moon'],
     difficulty: 23,
     frequency: 356,
@@ -8402,7 +8641,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '渡',
     meaning: 'cross',
     keyword: 'cross',
-    mnemonic: 'Check the water\'s depth by degrees before you cross to the other side.',
+    mnemonic:
+        'Check the water\'s depth by degrees before you cross to the other side.',
     components: ['氵 — water', '度 — degree'],
     difficulty: 43,
     frequency: 533,
@@ -8420,7 +8660,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '港',
     meaning: 'harbor',
     keyword: 'harbor',
-    mnemonic: 'Boats come together on the water near a snake-shaped bay, a harbor.',
+    mnemonic:
+        'Boats come together on the water near a snake-shaped bay, a harbor.',
     components: ['氵 — water', '共 — together', '巳 — snake'],
     difficulty: 31,
     frequency: 678,
@@ -8456,7 +8697,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '演',
     meaning: 'performance',
     keyword: 'performance',
-    mnemonic: 'Water splashes across the stage under the roof during the performance.',
+    mnemonic:
+        'Water splashes across the stage under the roof during the performance.',
     components: ['氵 — water', '宀 — roof'],
     difficulty: 22,
     frequency: 348,
@@ -8520,7 +8762,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '煙', reading: 'けむり', meaning: 'smoke'),
       CommonWord(word: '喫煙', reading: 'きつえん', meaning: 'smoking'),
-      CommonWord(word: '禁煙', reading: 'きんえん', meaning: 'abstaining from smoking'),
+      CommonWord(
+        word: '禁煙',
+        reading: 'きんえん',
+        meaning: 'abstaining from smoking',
+      ),
     ],
   ),
   KanjiCard(
@@ -8592,7 +8838,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '猫', reading: 'ねこ', meaning: 'cat'),
       CommonWord(word: '子猫', reading: 'こねこ', meaning: 'kitten'),
-      CommonWord(word: '猫舌', reading: 'ねこじた', meaning: 'dislike of very hot food or drink'),
+      CommonWord(
+        word: '猫舌',
+        reading: 'ねこじた',
+        meaning: 'dislike of very hot food or drink',
+      ),
     ],
   ),
   KanjiCard(
@@ -8600,7 +8850,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '王',
     meaning: 'king',
     keyword: 'king',
-    mnemonic: 'A king stands tall, linking sky, people and earth with one pole.',
+    mnemonic:
+        'A king stands tall, linking sky, people and earth with one pole.',
     components: [],
     difficulty: 8,
     frequency: 442,
@@ -8618,7 +8869,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '現',
     meaning: 'present',
     keyword: 'present',
-    mnemonic: 'The king sees what is right in front of him, here in the present.',
+    mnemonic:
+        'The king sees what is right in front of him, here in the present.',
     components: ['王 — king', '見 — see'],
     difficulty: 26,
     frequency: 71,
@@ -8674,7 +8926,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'reason',
     keyword: 'reason',
     disambiguation: 'cause',
-    mnemonic: 'A stalk pokes up from the rice field, and you wonder for what reason.',
+    mnemonic:
+        'A stalk pokes up from the rice field, and you wonder for what reason.',
     components: ['田 — rice field'],
     difficulty: 10,
     frequency: 280,
@@ -8729,7 +8982,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'turn',
     keyword: 'turn',
     disambiguation: 'one\'s turn / number',
-    mnemonic: 'Rice seeds are sown in the rice field row by row, each taking its turn.',
+    mnemonic:
+        'Rice seeds are sown in the rice field row by row, each taking its turn.',
     components: ['米 — rice', '田 — rice field'],
     difficulty: 27,
     frequency: 195,
@@ -8783,7 +9037,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '痛',
     meaning: 'pain',
     keyword: 'pain',
-    mnemonic: 'On the sickbed, pain shoots through you like water through a pipe.',
+    mnemonic:
+        'On the sickbed, pain shoots through you like water through a pipe.',
     components: ['疒 — sickbed', '甬 — pipe'],
     difficulty: 65,
     frequency: 835,
@@ -8947,7 +9202,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '確',
     meaning: 'confirm',
     keyword: 'confirm',
-    mnemonic: 'A bird sits firm under a cover on a stone, so you can confirm it is there.',
+    mnemonic:
+        'A bird sits firm under a cover on a stone, so you can confirm it is there.',
     components: ['石 — stone', '冖 — cover', '隹 — bird'],
     difficulty: 48,
     frequency: 194,
@@ -9037,7 +9293,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '福',
     meaning: 'blessing',
     keyword: 'blessing',
-    mnemonic: 'At the altar, one mouth gives thanks for a full rice field, a blessing.',
+    mnemonic:
+        'At the altar, one mouth gives thanks for a full rice field, a blessing.',
     components: ['礻 — altar', '一 — one', '口 — mouth', '田 — rice field'],
     difficulty: 25,
     frequency: 449,
@@ -9073,7 +9330,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '程',
     meaning: 'extent',
     keyword: 'extent',
-    mnemonic: 'Grain offered by mouth to the king is measured to the right extent.',
+    mnemonic:
+        'Grain offered by mouth to the king is measured to the right extent.',
     components: ['禾 — grain', '口 — mouth', '王 — king'],
     difficulty: 40,
     frequency: 500,
@@ -9145,7 +9403,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '窓',
     meaning: 'window',
     keyword: 'window',
-    mnemonic: 'A hole in the wall where your private heart looks out is a window.',
+    mnemonic:
+        'A hole in the wall where your private heart looks out is a window.',
     components: ['穴 — hole', '厶 — private', '心 — heart'],
     difficulty: 70,
     frequency: 1032,
@@ -9200,7 +9459,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '箱',
     meaning: 'box',
     keyword: 'box',
-    mnemonic: 'Bamboo and tree wood built into a box with a peephole for the eye.',
+    mnemonic:
+        'Bamboo and tree wood built into a box with a peephole for the eye.',
     components: ['⺮ — bamboo', '木 — tree', '目 — eye'],
     difficulty: 78,
     frequency: 1107,
@@ -9226,7 +9486,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ベイ', 'マイ', 'メエトル'],
     kunyomi: ['こめ', 'よね'],
     commonWords: [
-      CommonWord(word: '日米', reading: 'にちべい', meaning: 'Japan and the United States'),
+      CommonWord(
+        word: '日米',
+        reading: 'にちべい',
+        meaning: 'Japan and the United States',
+      ),
       CommonWord(word: '米価', reading: 'べいか', meaning: 'rice price'),
       CommonWord(word: '新米', reading: 'しんまい', meaning: 'new rice'),
     ],
@@ -9237,7 +9501,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'refined',
     keyword: 'refined',
     disambiguation: 'polished / spirit',
-    mnemonic: 'Rice is polished until it shines blue-white and becomes refined.',
+    mnemonic:
+        'Rice is polished until it shines blue-white and becomes refined.',
     components: ['米 — rice', '青 — blue'],
     difficulty: 65,
     frequency: 595,
@@ -9292,7 +9557,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'pass by',
     keyword: 'pass by',
     disambiguation: 'time / manage',
-    mnemonic: 'A hand pulls a thread through the earth, the way time passes by.',
+    mnemonic:
+        'A hand pulls a thread through the earth, the way time passes by.',
     components: ['糹 — thread', '又 — hand', '土 — earth'],
     difficulty: 28,
     frequency: 115,
@@ -9401,7 +9667,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '罪',
     meaning: 'guilt',
     keyword: 'guilt',
-    mnemonic: 'A net drops over the wings of the bird that stole, full of guilt.',
+    mnemonic:
+        'A net drops over the wings of the bird that stole, full of guilt.',
     components: ['罒 — net', '非 — wings'],
     difficulty: 46,
     frequency: 760,
@@ -9491,7 +9758,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '職',
     meaning: 'job',
     keyword: 'job',
-    mnemonic: 'An ear tuned to the sound of a spear guards his post. That is his job.',
+    mnemonic:
+        'An ear tuned to the sound of a spear guards his post. That is his job.',
     components: ['耳 — ear', '音 — sound', '戈 — spear'],
     difficulty: 41,
     frequency: 345,
@@ -9509,7 +9777,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '育',
     meaning: 'bring up',
     keyword: 'bring up',
-    mnemonic: 'A newborn tumbles head first onto soft flesh, and you bring it up with care.',
+    mnemonic:
+        'A newborn tumbles head first onto soft flesh, and you bring it up with care.',
     components: ['𠫓 — newborn', '月 — flesh'],
     difficulty: 21,
     frequency: 293,
@@ -9528,7 +9797,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'back',
     keyword: 'back',
     disambiguation: 'one\'s back',
-    mnemonic: 'The north sign, two people back to back, sits above the flesh of your back.',
+    mnemonic:
+        'The north sign, two people back to back, sits above the flesh of your back.',
     components: ['北 — north', '月 — flesh'],
     difficulty: 36,
     frequency: 628,
@@ -9546,7 +9816,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '能',
     meaning: 'ability',
     keyword: 'ability',
-    mnemonic: 'A bear shows its ability with a private den, strong flesh, and two sharp claws.',
+    mnemonic:
+        'A bear shows its ability with a private den, strong flesh, and two sharp claws.',
     components: ['厶 — private', '月 — flesh', '匕 — claw'],
     difficulty: 21,
     frequency: 164,
@@ -9593,7 +9864,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '舞台', reading: 'ぶたい', meaning: 'stage'),
       CommonWord(word: '歌舞伎', reading: 'かぶき', meaning: 'kabuki'),
-      CommonWord(word: '見舞う', reading: 'みまう', meaning: 'to visit and comfort or console'),
+      CommonWord(
+        word: '見舞う',
+        reading: 'みまう',
+        meaning: 'to visit and comfort or console',
+      ),
     ],
   ),
   KanjiCard(
@@ -9709,7 +9984,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '葉',
     meaning: 'leaf',
     keyword: 'leaf',
-    mnemonic: 'In every corner of the world, a tree sprouts leaves as thick as grass.',
+    mnemonic:
+        'In every corner of the world, a tree sprouts leaves as thick as grass.',
     components: ['艹 — grass', '世 — world', '木 — tree'],
     difficulty: 28,
     frequency: 279,
@@ -9727,7 +10003,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '薬',
     meaning: 'medicine',
     keyword: 'medicine',
-    mnemonic: 'Grass that makes you feel well enough to have fun again is medicine.',
+    mnemonic:
+        'Grass that makes you feel well enough to have fun again is medicine.',
     components: ['艹 — grass', '楽 — fun'],
     difficulty: 55,
     frequency: 615,
@@ -9737,7 +10014,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '麻薬', reading: 'まやく', meaning: 'narcotic'),
       CommonWord(word: '薬', reading: 'くすり', meaning: 'medicine'),
-      CommonWord(word: '医薬品', reading: 'いやくひん', meaning: 'medical and pharmaceutical products'),
+      CommonWord(
+        word: '医薬品',
+        reading: 'いやくひん',
+        meaning: 'medical and pharmaceutical products',
+      ),
     ],
   ),
   KanjiCard(
@@ -9745,7 +10026,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '術',
     meaning: 'technique',
     keyword: 'technique',
-    mnemonic: 'You go out and grow a plant in the middle of the road, a clever gardening technique.',
+    mnemonic:
+        'You go out and grow a plant in the middle of the road, a clever gardening technique.',
     components: ['行 — go', '朮 — plant'],
     difficulty: 22,
     frequency: 297,
@@ -9817,7 +10099,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '覚',
     meaning: 'memorize',
     keyword: 'memorize',
-    mnemonic: 'Sparkles fly over the cover as you see the page and memorize it.',
+    mnemonic:
+        'Sparkles fly over the cover as you see the page and memorize it.',
     components: ['⺍ — sparkle', '冖 — cover', '見 — see'],
     difficulty: 57,
     frequency: 534,
@@ -9854,7 +10137,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '解',
     meaning: 'solve',
     keyword: 'solve',
-    mnemonic: 'A knife takes the horn off a cow piece by piece, the way you solve a problem.',
+    mnemonic:
+        'A knife takes the horn off a cow piece by piece, the way you solve a problem.',
     components: ['角 — horn', '刀 — knife', '牛 — cow'],
     difficulty: 44,
     frequency: 142,
@@ -9963,7 +10247,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '説',
     meaning: 'explain',
     keyword: 'explain',
-    mnemonic: 'Words from your elder brother with eight examples explain it all.',
+    mnemonic:
+        'Words from your elder brother with eight examples explain it all.',
     components: ['言 — words', '八 — eight', '兄 — elder brother'],
     difficulty: 42,
     frequency: 186,
@@ -9981,7 +10266,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '調',
     meaning: 'tune',
     keyword: 'tune',
-    mnemonic: 'Words go around the circumference of the room until they are in tune.',
+    mnemonic:
+        'Words go around the circumference of the room until they are in tune.',
     components: ['言 — words', '周 — circumference'],
     difficulty: 45,
     frequency: 173,
@@ -10035,7 +10321,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '識',
     meaning: 'knowledge',
     keyword: 'knowledge',
-    mnemonic: 'Words, sounds, and spears: learning to tell them apart is knowledge.',
+    mnemonic:
+        'Words, sounds, and spears: learning to tell them apart is knowledge.',
     components: ['言 — words', '音 — sound', '戈 — spear'],
     difficulty: 58,
     frequency: 434,
@@ -10062,7 +10349,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['いまし'],
     commonWords: [
       CommonWord(word: '警察', reading: 'けいさつ', meaning: 'police'),
-      CommonWord(word: '警視庁', reading: 'けいしちょう', meaning: 'Metropolitan Police Department'),
+      CommonWord(
+        word: '警視庁',
+        reading: 'けいしちょう',
+        meaning: 'Metropolitan Police Department',
+      ),
       CommonWord(word: '警戒', reading: 'けいかい', meaning: 'vigilance'),
     ],
   ),
@@ -10143,7 +10434,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '責',
     meaning: 'blame',
     keyword: 'blame',
-    mnemonic: 'Thorns grow over the stolen shells, and someone takes the blame.',
+    mnemonic:
+        'Thorns grow over the stolen shells, and someone takes the blame.',
     components: ['龶 — thorns', '貝 — shell'],
     difficulty: 29,
     frequency: 721,
@@ -10252,7 +10544,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'body',
     keyword: 'body',
     disambiguation: 'oneself',
-    mnemonic: 'Looks like a pregnant body seen from the side, carrying a new life.',
+    mnemonic:
+        'Looks like a pregnant body seen from the side, carrying a new life.',
     components: [],
     difficulty: 6,
     frequency: 177,
@@ -10325,7 +10618,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'return',
     keyword: 'return',
     disambiguation: 'give back',
-    mnemonic: 'Turning against the way you came, you take the road back and return.',
+    mnemonic:
+        'Turning against the way you came, you take the road back and return.',
     components: ['辶 — road', '反 — against'],
     difficulty: 25,
     frequency: 414,
@@ -10389,7 +10683,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '退職', reading: 'たいしょく', meaning: 'retirement'),
       CommonWord(word: '脱退', reading: 'だったい', meaning: 'withdrawal'),
-      CommonWord(word: '中退', reading: 'ちゅうたい', meaning: 'leaving school during a term'),
+      CommonWord(
+        word: '中退',
+        reading: 'ちゅうたい',
+        meaning: 'leaving school during a term',
+      ),
     ],
   ),
   KanjiCard(
@@ -10541,7 +10839,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '達',
     meaning: 'accomplished',
     keyword: 'accomplished',
-    mnemonic: 'A happy sheep on the earth reaches the end of the road, accomplished.',
+    mnemonic:
+        'A happy sheep on the earth reaches the end of the road, accomplished.',
     components: ['土 — earth', '羊 — sheep', '辶 — road'],
     difficulty: 40,
     frequency: 344,
@@ -10614,7 +10913,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '選',
     meaning: 'select',
     keyword: 'select',
-    mnemonic: 'Two snakes wait together on the road for you to select the best one.',
+    mnemonic:
+        'Two snakes wait together on the road for you to select the best one.',
     components: ['巳 — snake', '共 — together', '辶 — road'],
     difficulty: 40,
     frequency: 118,
@@ -10632,7 +10932,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '部',
     meaning: 'section',
     keyword: 'section',
-    mnemonic: 'Stand up and use your mouth to speak for your section of the city.',
+    mnemonic:
+        'Stand up and use your mouth to speak for your section of the city.',
     components: ['立 — stand', '口 — mouth', '阝 — city'],
     difficulty: 13,
     frequency: 33,
@@ -10642,7 +10943,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '一部', reading: 'いちぶ', meaning: 'one part'),
       CommonWord(word: '幹部', reading: 'かんぶ', meaning: 'management'),
-      CommonWord(word: '部長', reading: 'ぶちょう', meaning: 'head (chief, director) of a section or'),
+      CommonWord(
+        word: '部長',
+        reading: 'ぶちょう',
+        meaning: 'head (chief, director) of a section or',
+      ),
     ],
   ),
   KanjiCard(
@@ -10659,7 +10964,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['みやこ'],
     commonWords: [
       CommonWord(word: '都市', reading: 'とし', meaning: 'town'),
-      CommonWord(word: '都内', reading: 'とない', meaning: 'within the (Tokyo) metropolitan area'),
+      CommonWord(
+        word: '都内',
+        reading: 'とない',
+        meaning: 'within the (Tokyo) metropolitan area',
+      ),
       CommonWord(word: '首都', reading: 'しゅと', meaning: 'capital'),
     ],
   ),
@@ -10722,7 +11031,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '関',
     meaning: 'connection',
     keyword: 'connection',
-    mnemonic: 'At the gate, heaven brings people together, making a connection.',
+    mnemonic:
+        'At the gate, heaven brings people together, making a connection.',
     components: ['門 — gate', '天 — heaven'],
     difficulty: 41,
     frequency: 56,
@@ -10859,7 +11169,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '国際', reading: 'こくさい', meaning: 'international'),
       CommonWord(word: '実際', reading: 'じっさい', meaning: 'reality'),
-      CommonWord(word: '国際化', reading: 'こくさいか', meaning: 'internationalization'),
+      CommonWord(
+        word: '国際化',
+        reading: 'こくさいか',
+        meaning: 'internationalization',
+      ),
     ],
   ),
   KanjiCard(
@@ -10940,7 +11254,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'wrong',
     keyword: 'wrong',
     disambiguation: 'not / non-',
-    mnemonic: 'Looks like two wings turned away from each other, a pair gone wrong.',
+    mnemonic:
+        'Looks like two wings turned away from each other, a pair gone wrong.',
     components: [],
     difficulty: 12,
     frequency: 407,
@@ -11077,7 +11392,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ねが', '-ねがい'],
     commonWords: [
       CommonWord(word: '願い', reading: 'ねがい', meaning: 'desire'),
-      CommonWord(word: '念願', reading: 'ねんがん', meaning: 'one\'s heart\'s desire'),
+      CommonWord(
+        word: '念願',
+        reading: 'ねんがん',
+        meaning: 'one\'s heart\'s desire',
+      ),
       CommonWord(word: '出願', reading: 'しゅつがん', meaning: 'application'),
     ],
   ),
@@ -11220,7 +11539,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ガン'],
     kunyomi: ['まる'],
     commonWords: [
-      CommonWord(word: '日の丸', reading: 'ひのまる', meaning: 'red or gold circle representing the Sun'),
+      CommonWord(
+        word: '日の丸',
+        reading: 'ひのまる',
+        meaning: 'red or gold circle representing the Sun',
+      ),
       CommonWord(word: '丸い', reading: 'まるい', meaning: 'round'),
       CommonWord(word: '丸み', reading: 'まるみ', meaning: 'roundness'),
     ],
@@ -11276,7 +11599,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '牛乳', reading: 'ぎゅうにゅう', meaning: 'milk'),
       CommonWord(word: '乳児', reading: 'にゅうじ', meaning: 'infant'),
-      CommonWord(word: '乳幼児', reading: 'にゅうようじ', meaning: 'babies and preschool children'),
+      CommonWord(
+        word: '乳幼児',
+        reading: 'にゅうようじ',
+        meaning: 'babies and preschool children',
+      ),
     ],
   ),
   KanjiCard(
@@ -11285,7 +11612,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'dry',
     keyword: 'dry',
     disambiguation: 'dry out',
-    mnemonic: 'Under ten suns, the people beg for rain as the land starts to dry out.',
+    mnemonic:
+        'Under ten suns, the people beg for rain as the land starts to dry out.',
     components: ['十 — ten', '日 — sun', '乞 — beg'],
     difficulty: 81,
     frequency: 1321,
@@ -11304,7 +11632,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'complete',
     keyword: 'complete',
     disambiguation: 'done / understood',
-    mnemonic: 'One hooked stroke finishes the drawing, and the job is complete.',
+    mnemonic:
+        'One hooked stroke finishes the drawing, and the job is complete.',
     components: [],
     difficulty: 3,
     frequency: 713,
@@ -11350,7 +11679,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '仏教', reading: 'ぶっきょう', meaning: 'Buddhism'),
       CommonWord(word: '仏像', reading: 'ぶつぞう', meaning: 'statue of Buddha'),
-      CommonWord(word: '大仏', reading: 'だいぶつ', meaning: 'large statue of Buddha'),
+      CommonWord(
+        word: '大仏',
+        reading: 'だいぶつ',
+        meaning: 'large statue of Buddha',
+      ),
     ],
   ),
   KanjiCard(
@@ -11376,7 +11709,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '仲',
     meaning: 'relationship',
     keyword: 'relationship',
-    mnemonic: 'A person stands in the middle of every relationship as the go-between.',
+    mnemonic:
+        'A person stands in the middle of every relationship as the go-between.',
     components: ['亻 — person', '中 — middle'],
     difficulty: 16,
     frequency: 771,
@@ -11422,7 +11756,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['うかが'],
     commonWords: [
       CommonWord(word: '伺う', reading: 'うかがう', meaning: 'to call on someone'),
-      CommonWord(word: '進退伺い', reading: 'しんたいうかがい', meaning: 'informal resignation'),
+      CommonWord(
+        word: '進退伺い',
+        reading: 'しんたいうかがい',
+        meaning: 'informal resignation',
+      ),
     ],
   ),
   KanjiCard(
@@ -11531,7 +11869,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '傾向', reading: 'けいこう', meaning: 'tendency'),
       CommonWord(word: '傾斜', reading: 'けいしゃ', meaning: 'inclination'),
-      CommonWord(word: '傾注', reading: 'けいちゅう', meaning: 'devoting (oneself) to'),
+      CommonWord(
+        word: '傾注',
+        reading: 'けいちゅう',
+        meaning: 'devoting (oneself) to',
+      ),
     ],
   ),
   KanjiCard(
@@ -11576,7 +11918,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'omen',
     keyword: 'omen',
     disambiguation: 'trillion',
-    mnemonic: 'Looks like cracks spreading out on both sides of a heated shell, an omen of things to come.',
+    mnemonic:
+        'Looks like cracks spreading out on both sides of a heated shell, an omen of things to come.',
     components: [],
     difficulty: 30,
     frequency: 1410,
@@ -11612,7 +11955,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '党',
     meaning: 'party',
     keyword: 'party',
-    mnemonic: 'Sparkles fly over the cover above the elder brother, who leads the party.',
+    mnemonic:
+        'Sparkles fly over the cover above the elder brother, who leads the party.',
     components: ['⺍ — sparkle', '冖 — cover', '兄 — elder brother'],
     difficulty: 14,
     frequency: 435,
@@ -11648,7 +11992,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '冊',
     meaning: 'volume',
     keyword: 'volume',
-    mnemonic: 'Looks like bamboo strips tied together with a cord into one volume, a thick book.',
+    mnemonic:
+        'Looks like bamboo strips tied together with a cord into one volume, a thick book.',
     components: [],
     difficulty: 32,
     frequency: 1318,
@@ -11666,7 +12011,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '再',
     meaning: 'again',
     keyword: 'again',
-    mnemonic: 'Looks like a rack that gets one more layer stacked on top again.',
+    mnemonic:
+        'Looks like a rack that gets one more layer stacked on top again.',
     components: [],
     difficulty: 7,
     frequency: 320,
@@ -11792,7 +12138,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '副',
     meaning: 'deputy',
     keyword: 'deputy',
-    mnemonic: 'A knife splits off one mouth\'s rice field for the deputy, second in command.',
+    mnemonic:
+        'A knife splits off one mouth\'s rice field for the deputy, second in command.',
     components: ['一 — one', '口 — mouth', '田 — rice field', '刂 — knife'],
     difficulty: 13,
     frequency: 937,
@@ -11801,7 +12148,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '副作用', reading: 'ふくさよう', meaning: 'side effect'),
-      CommonWord(word: '副社長', reading: 'ふくしゃちょう', meaning: 'executive vice-president'),
+      CommonWord(
+        word: '副社長',
+        reading: 'ふくしゃちょう',
+        meaning: 'executive vice-president',
+      ),
       CommonWord(word: '副知事', reading: 'ふくちじ', meaning: 'vice-governor'),
     ],
   ),
@@ -11864,7 +12215,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '募',
     meaning: 'recruit',
     keyword: 'recruit',
-    mnemonic: 'Under the grass and big sun, gather power and recruit new workers.',
+    mnemonic:
+        'Under the grass and big sun, gather power and recruit new workers.',
     components: ['艹 — grass', '日 — sun', '大 — big', '力 — power'],
     difficulty: 44,
     frequency: 1046,
@@ -11918,7 +12270,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '匹',
     meaning: 'counter for small animals',
     keyword: 'small animal counter',
-    mnemonic: 'Little legs poke out of a box, so you count the small animals inside.',
+    mnemonic:
+        'Little legs poke out of a box, so you count the small animals inside.',
     components: ['匚 — box', '儿 — legs'],
     difficulty: 25,
     frequency: 1468,
@@ -11926,7 +12279,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ヒツ'],
     kunyomi: ['ひき'],
     commonWords: [
-      CommonWord(word: '匹', reading: 'ひき', meaning: 'counter for small animals'),
+      CommonWord(
+        word: '匹',
+        reading: 'ひき',
+        meaning: 'counter for small animals',
+      ),
       CommonWord(word: '匹敵', reading: 'ひってき', meaning: 'to be a match for'),
       CommonWord(word: '一匹', reading: 'いっぴき', meaning: 'one'),
     ],
@@ -11964,7 +12321,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '卒業', reading: 'そつぎょう', meaning: 'graduation'),
       CommonWord(word: '大卒', reading: 'だいそつ', meaning: 'university graduate'),
-      CommonWord(word: '高卒', reading: 'こうそつ', meaning: 'having graduated from high school'),
+      CommonWord(
+        word: '高卒',
+        reading: 'こうそつ',
+        meaning: 'having graduated from high school',
+      ),
     ],
   ),
   KanjiCard(
@@ -12109,7 +12470,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '召集', reading: 'しょうしゅう', meaning: 'convening'),
       CommonWord(word: '召し上がる', reading: 'めしあがる', meaning: 'to eat'),
-      CommonWord(word: '応召', reading: 'おうしょう', meaning: 'responding to a call-up for military'),
+      CommonWord(
+        word: '応召',
+        reading: 'おうしょう',
+        meaning: 'responding to a call-up for military',
+      ),
     ],
   ),
   KanjiCard(
@@ -12171,7 +12536,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '周',
     meaning: 'circumference',
     keyword: 'circumference',
-    mnemonic: 'A tent wraps around the earth and a mouth, marking the circumference.',
+    mnemonic:
+        'A tent wraps around the earth and a mouth, marking the circumference.',
     components: ['冂 — tent', '土 — earth', '口 — mouth'],
     difficulty: 14,
     frequency: 469,
@@ -12226,7 +12592,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'manage',
     keyword: 'manage',
     disambiguation: 'run a business',
-    mnemonic: 'Sparkles from a campfire fly over a cover where two mouths eat, as you manage the camp.',
+    mnemonic:
+        'Sparkles from a campfire fly over a cover where two mouths eat, as you manage the camp.',
     components: ['⺍ — sparkle', '冖 — cover', '口 — mouth'],
     difficulty: 32,
     frequency: 329,
@@ -12244,7 +12611,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '団',
     meaning: 'group',
     keyword: 'group',
-    mnemonic: 'A whole group squeezes into a tiny measurement of the enclosure.',
+    mnemonic:
+        'A whole group squeezes into a tiny measurement of the enclosure.',
     components: ['囗 — enclosure', '寸 — measurement'],
     difficulty: 8,
     frequency: 270,
@@ -12262,7 +12630,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '囲',
     meaning: 'surround',
     keyword: 'surround',
-    mnemonic: 'A well sits inside an enclosure that surrounds it on every side.',
+    mnemonic:
+        'A well sits inside an enclosure that surrounds it on every side.',
     components: ['囗 — enclosure', '井 — well'],
     difficulty: 26,
     frequency: 623,
@@ -12426,7 +12795,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '塔',
     meaning: 'pagoda',
     keyword: 'pagoda',
-    mnemonic: 'Earth and grass fit together into a pagoda, a tall temple tower.',
+    mnemonic:
+        'Earth and grass fit together into a pagoda, a tall temple tower.',
     components: ['土 — earth', '艹 — grass', '合 — fit'],
     difficulty: 67,
     frequency: 1466,
@@ -12506,7 +12876,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '中央', reading: 'ちゅうおう', meaning: 'centre'),
-      CommonWord(word: '中央集権', reading: 'ちゅうおうしゅうけん', meaning: 'centralized authoritarian rule'),
+      CommonWord(
+        word: '中央集権',
+        reading: 'ちゅうおうしゅうけん',
+        meaning: 'centralized authoritarian rule',
+      ),
     ],
   ),
   KanjiCard(
@@ -12613,7 +12987,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '宇宙', reading: 'うちゅう', meaning: 'universe'),
-      CommonWord(word: '宇宙開発', reading: 'うちゅうかいはつ', meaning: 'space development'),
+      CommonWord(
+        word: '宇宙開発',
+        reading: 'うちゅうかいはつ',
+        meaning: 'space development',
+      ),
       CommonWord(word: '宇宙飛行士', reading: 'うちゅうひこうし', meaning: 'astronaut'),
     ],
   ),
@@ -12640,7 +13018,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '寺',
     meaning: 'Buddhist temple',
     keyword: 'temple',
-    mnemonic: 'Every measurement of earth is swept clean at the Buddhist temple.',
+    mnemonic:
+        'Every measurement of earth is swept clean at the Buddhist temple.',
     components: ['土 — earth', '寸 — measurement'],
     difficulty: 15,
     frequency: 679,
@@ -12650,7 +13029,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '寺', reading: 'てら', meaning: 'temple'),
       CommonWord(word: '寺院', reading: 'じいん', meaning: 'Buddhist temple'),
-      CommonWord(word: '国分寺', reading: 'こくぶんじ', meaning: 'state-supported provincial temple'),
+      CommonWord(
+        word: '国分寺',
+        reading: 'こくぶんじ',
+        meaning: 'state-supported provincial temple',
+      ),
     ],
   ),
   KanjiCard(
@@ -12712,7 +13095,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '尊',
     meaning: 'revered',
     keyword: 'revered',
-    mnemonic: 'A wine jar is raised by careful measurement for the revered guest.',
+    mnemonic:
+        'A wine jar is raised by careful measurement for the revered guest.',
     components: ['酉 — wine', '寸 — measurement'],
     difficulty: 75,
     frequency: 1149,
@@ -12722,7 +13106,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '尊重', reading: 'そんちょう', meaning: 'respect'),
       CommonWord(word: '尊厳', reading: 'そんげん', meaning: 'dignity'),
-      CommonWord(word: '本尊', reading: 'ほんぞん', meaning: 'principal object of worship'),
+      CommonWord(
+        word: '本尊',
+        reading: 'ほんぞん',
+        meaning: 'principal object of worship',
+      ),
     ],
   ),
   KanjiCard(
@@ -12730,7 +13118,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '導',
     meaning: 'guidance',
     keyword: 'guidance',
-    mnemonic: 'A guide walks the road and takes each measurement, giving guidance.',
+    mnemonic:
+        'A guide walks the road and takes each measurement, giving guidance.',
     components: ['道 — road', '寸 — measurement'],
     difficulty: 38,
     frequency: 527,
@@ -12748,7 +13137,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '届',
     meaning: 'deliver',
     keyword: 'deliver',
-    mnemonic: 'Plant a flag on the rice field where the parcel must be delivered.',
+    mnemonic:
+        'Plant a flag on the rice field where the parcel must be delivered.',
     components: ['尸 — flag', '田 — rice field'],
     difficulty: 37,
     frequency: 951,
@@ -13000,7 +13390,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '幼',
     meaning: 'childhood',
     keyword: 'childhood',
-    mnemonic: 'A baby thin as a thread, with little power, is in early childhood.',
+    mnemonic:
+        'A baby thin as a thread, with little power, is in early childhood.',
     components: ['幺 — thread', '力 — power'],
     difficulty: 23,
     frequency: 1041,
@@ -13010,7 +13401,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '幼児', reading: 'ようじ', meaning: 'young child'),
       CommonWord(word: '幼稚園', reading: 'ようちえん', meaning: 'kindergarten'),
-      CommonWord(word: '乳幼児', reading: 'にゅうようじ', meaning: 'babies and preschool children'),
+      CommonWord(
+        word: '乳幼児',
+        reading: 'にゅうようじ',
+        meaning: 'babies and preschool children',
+      ),
     ],
   ),
   KanjiCard(
@@ -13026,7 +13421,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['チョウ', 'テイ'],
     kunyomi: ['やくしょ'],
     commonWords: [
-      CommonWord(word: '警視庁', reading: 'けいしちょう', meaning: 'Metropolitan Police Department'),
+      CommonWord(
+        word: '警視庁',
+        reading: 'けいしちょう',
+        meaning: 'Metropolitan Police Department',
+      ),
       CommonWord(word: '庁', reading: 'ちょう', meaning: 'government office'),
       CommonWord(word: '県庁', reading: 'けんちょう', meaning: 'prefectural office'),
     ],
@@ -13072,7 +13471,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '府',
     meaning: 'urban prefecture',
     keyword: 'urban prefecture',
-    mnemonic: 'A building where people adhere notices is the office of the urban prefecture.',
+    mnemonic:
+        'A building where people adhere notices is the office of the urban prefecture.',
     components: ['广 — building', '付 — adhere'],
     difficulty: 2,
     frequency: 304,
@@ -13217,7 +13617,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '患',
     meaning: 'afflicted',
     keyword: 'afflicted',
-    mnemonic: 'A skewer stuck through the heart leaves you afflicted with pain.',
+    mnemonic:
+        'A skewer stuck through the heart leaves you afflicted with pain.',
     components: ['串 — skewer', '心 — heart'],
     difficulty: 37,
     frequency: 1054,
@@ -13289,7 +13690,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '承',
     meaning: 'agree to',
     keyword: 'agree to',
-    mnemonic: 'A figure holding out both hands nods three times to agree to it.',
+    mnemonic:
+        'A figure holding out both hands nods three times to agree to it.',
     components: ['三 — three'],
     difficulty: 30,
     frequency: 785,
@@ -13380,7 +13782,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'sandwich',
     keyword: 'sandwich',
     disambiguation: 'put between',
-    mnemonic: 'A hand squeezes something in between two others, like a sandwich.',
+    mnemonic:
+        'A hand squeezes something in between two others, like a sandwich.',
     components: ['扌 — hand', '夹 — squeeze'],
     difficulty: 82,
     frequency: 1744,
@@ -13389,7 +13792,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['はさ', 'わきばさ', 'さしはさ'],
     commonWords: [
       CommonWord(word: '挟む', reading: 'はさむ', meaning: 'to hold between'),
-      CommonWord(word: '挟み撃ち', reading: 'はさみうち', meaning: 'attack on both sides'),
+      CommonWord(
+        word: '挟み撃ち',
+        reading: 'はさみうち',
+        meaning: 'attack on both sides',
+      ),
       CommonWord(word: '挟まる', reading: 'はさまる', meaning: 'to get between'),
     ],
   ),
@@ -13424,8 +13831,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['す'],
     commonWords: [
       CommonWord(word: '使い捨て', reading: 'つかいすて', meaning: 'throwaway'),
-      CommonWord(word: '切り捨て', reading: 'きりすて', meaning: 'cutting a person down'),
-      CommonWord(word: '切り捨てる', reading: 'きりすてる', meaning: 'to cut off and throw away'),
+      CommonWord(
+        word: '切り捨て',
+        reading: 'きりすて',
+        meaning: 'cutting a person down',
+      ),
+      CommonWord(
+        word: '切り捨てる',
+        reading: 'きりすてる',
+        meaning: 'to cut off and throw away',
+      ),
     ],
   ),
   KanjiCard(
@@ -13442,7 +13857,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['は'],
     commonWords: [
       CommonWord(word: '清掃', reading: 'せいそう', meaning: 'cleaning'),
-      CommonWord(word: '掃海', reading: 'そうかい', meaning: 'sweeping the sea for mines'),
+      CommonWord(
+        word: '掃海',
+        reading: 'そうかい',
+        meaning: 'sweeping the sea for mines',
+      ),
       CommonWord(word: '掃除機', reading: 'そうじき', meaning: 'vacuum cleaner'),
     ],
   ),
@@ -13487,7 +13906,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '接',
     meaning: 'contact',
     keyword: 'contact',
-    mnemonic: 'A hand makes contact with a standing woman\'s arm to get her attention.',
+    mnemonic:
+        'A hand makes contact with a standing woman\'s arm to get her attention.',
     components: ['扌 — hand', '立 — stand', '女 — woman'],
     difficulty: 34,
     frequency: 486,
@@ -13559,7 +13979,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '敬',
     meaning: 'awe',
     keyword: 'awe',
-    mnemonic: 'Bowing low in the grass with your mouth shut before a raised stick, you feel awe.',
+    mnemonic:
+        'Bowing low in the grass with your mouth shut before a raised stick, you feel awe.',
     components: ['艹 — grass', '口 — mouth', '攵 — stick'],
     difficulty: 63,
     frequency: 1122,
@@ -13568,7 +13989,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['うやま'],
     commonWords: [
       CommonWord(word: '敬意', reading: 'けいい', meaning: 'respect'),
-      CommonWord(word: '敬遠', reading: 'けいえん', meaning: 'pretending to respect (someone) while'),
+      CommonWord(
+        word: '敬遠',
+        reading: 'けいえん',
+        meaning: 'pretending to respect (someone) while',
+      ),
       CommonWord(word: '敬称', reading: 'けいしょう', meaning: 'honorific title'),
     ],
   ),
@@ -13649,7 +14074,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '暴',
     meaning: 'violent',
     keyword: 'violent',
-    mnemonic: 'Under the blazing sun, water rushes out all together in a violent burst.',
+    mnemonic:
+        'Under the blazing sun, water rushes out all together in a violent burst.',
     components: ['日 — sun', '共 — together', '水 — water'],
     difficulty: 66,
     frequency: 874,
@@ -13764,8 +14190,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['むら'],
     commonWords: [
       CommonWord(word: '村', reading: 'むら', meaning: 'village'),
-      CommonWord(word: '農村', reading: 'のうそん', meaning: 'agricultural community'),
-      CommonWord(word: '市町村', reading: 'しちょうそん', meaning: 'cities, towns and villages'),
+      CommonWord(
+        word: '農村',
+        reading: 'のうそん',
+        meaning: 'agricultural community',
+      ),
+      CommonWord(
+        word: '市町村',
+        reading: 'しちょうそん',
+        meaning: 'cities, towns and villages',
+      ),
     ],
   ),
   KanjiCard(
@@ -13801,7 +14235,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '林', reading: 'はやし', meaning: 'wood'),
       CommonWord(word: '森林', reading: 'しんりん', meaning: 'forest'),
-      CommonWord(word: '農林', reading: 'のうりん', meaning: 'agriculture and forestry'),
+      CommonWord(
+        word: '農林',
+        reading: 'のうりん',
+        meaning: 'agriculture and forestry',
+      ),
     ],
   ),
   KanjiCard(
@@ -13817,7 +14255,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['マイ', 'バイ'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '枚数', reading: 'まいすう', meaning: 'the number of flat things'),
+      CommonWord(
+        word: '枚数',
+        reading: 'まいすう',
+        meaning: 'the number of flat things',
+      ),
       CommonWord(word: '一枚', reading: 'いちまい', meaning: 'one'),
       CommonWord(word: '二枚', reading: 'にまい', meaning: 'two sheets'),
     ],
@@ -13917,7 +14359,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '栄',
     meaning: 'flourish',
     keyword: 'flourish',
-    mnemonic: 'Sparkling blossoms over a cover on a tree show it will flourish.',
+    mnemonic:
+        'Sparkling blossoms over a cover on a tree show it will flourish.',
     components: ['⺍ — sparkle', '冖 — cover', '木 — tree'],
     difficulty: 48,
     frequency: 931,
@@ -13953,7 +14396,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '械',
     meaning: 'mechanism',
     keyword: 'mechanism',
-    mnemonic: 'A tree trunk rigged with spears and two hands is a clever mechanism.',
+    mnemonic:
+        'A tree trunk rigged with spears and two hands is a clever mechanism.',
     components: ['木 — tree', '戈 — spear', '廾 — two hands'],
     difficulty: 58,
     frequency: 1319,
@@ -14096,7 +14540,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '歴',
     meaning: 'career',
     keyword: 'career',
-    mnemonic: 'Under the cliff and through the woods, you stop at each step of your career.',
+    mnemonic:
+        'Under the cliff and through the woods, you stop at each step of your career.',
     components: ['厂 — cliff', '林 — woods', '止 — stop'],
     difficulty: 46,
     frequency: 460,
@@ -14114,7 +14559,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '殿',
     meaning: 'palace hall',
     keyword: 'palace hall',
-    mnemonic: 'Under a flag, people together guard the palace hall with a club.',
+    mnemonic:
+        'Under a flag, people together guard the palace hall with a club.',
     components: ['尸 — flag', '共 — together', '殳 — club'],
     difficulty: 78,
     frequency: 1073,
@@ -14566,7 +15012,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '減',
     meaning: 'decrease',
     keyword: 'decrease',
-    mnemonic: 'Water drains away while a spear and a mouth stand guard, and the level decreases.',
+    mnemonic:
+        'Water drains away while a spear and a mouth stand guard, and the level decreases.',
     components: ['氵 — water', '戈 — spear', '口 — mouth'],
     difficulty: 30,
     frequency: 524,
@@ -14766,7 +15213,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '濃',
     meaning: 'concentrated',
     keyword: 'concentrated',
-    mnemonic: 'Water from agriculture fields is boiled down until concentrated.',
+    mnemonic:
+        'Water from agriculture fields is boiled down until concentrated.',
     components: ['氵 — water', '農 — agriculture'],
     difficulty: 75,
     frequency: 1057,
@@ -14981,7 +15429,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '版',
     meaning: 'printing block',
     keyword: 'printing block',
-    mnemonic: 'A one-sided slab of wood is pressed against paper as a printing block.',
+    mnemonic:
+        'A one-sided slab of wood is pressed against paper as a printing block.',
     components: ['片 — one-sided', '反 — against'],
     difficulty: 13,
     frequency: 546,
@@ -15072,7 +15521,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '畜',
     meaning: 'livestock',
     keyword: 'livestock',
-    mnemonic: 'A mysterious dark rope leads animals to the rice field as livestock.',
+    mnemonic:
+        'A mysterious dark rope leads animals to the rice field as livestock.',
     components: ['玄 — mysterious', '田 — rice field'],
     difficulty: 57,
     frequency: 1722,
@@ -15108,7 +15558,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '畳',
     meaning: 'tatami mat',
     keyword: 'tatami mat',
-    mnemonic: 'Rice fields of mats stack under a cover as tatami mats, the straw floor of Japan.',
+    mnemonic:
+        'Rice fields of mats stack under a cover as tatami mats, the straw floor of Japan.',
     components: ['田 — rice field', '冖 — cover', '且 — stack'],
     difficulty: 89,
     frequency: 1590,
@@ -15117,7 +15568,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['たた', 'たたみ', 'かさ'],
     commonWords: [
       CommonWord(word: '畳', reading: 'じょう', meaning: 'tatami mat'),
-      CommonWord(word: '四畳半', reading: 'よじょうはん', meaning: 'four and a half tatami mats'),
+      CommonWord(
+        word: '四畳半',
+        reading: 'よじょうはん',
+        meaning: 'four and a half tatami mats',
+      ),
     ],
   ),
   KanjiCard(
@@ -15135,7 +15590,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '医療', reading: 'いりょう', meaning: 'medical treatment'),
       CommonWord(word: '治療', reading: 'ちりょう', meaning: 'treatment'),
-      CommonWord(word: '診療', reading: 'しんりょう', meaning: 'diagnosis and treatment'),
+      CommonWord(
+        word: '診療',
+        reading: 'しんりょう',
+        meaning: 'diagnosis and treatment',
+      ),
     ],
   ),
   KanjiCard(
@@ -15187,7 +15646,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['セイ', 'ショウ'],
     kunyomi: ['かえり', 'はぶ'],
     commonWords: [
-      CommonWord(word: '外務省', reading: 'がいむしょう', meaning: 'Ministry of Foreign Affairs'),
+      CommonWord(
+        word: '外務省',
+        reading: 'がいむしょう',
+        meaning: 'Ministry of Foreign Affairs',
+      ),
       CommonWord(word: '反省', reading: 'はんせい', meaning: 'reflection'),
       CommonWord(word: '同省', reading: 'どうしょう', meaning: 'the said ministry'),
     ],
@@ -15252,7 +15715,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '硬',
     meaning: 'stiff',
     keyword: 'stiff',
-    mnemonic: 'As the night starts to grow late, a stone left outside turns stiff and cold.',
+    mnemonic:
+        'As the night starts to grow late, a stone left outside turns stiff and cold.',
     components: ['石 — stone', '更 — grow late'],
     difficulty: 56,
     frequency: 1291,
@@ -15332,7 +15796,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['まつ', 'まつり'],
     commonWords: [
       CommonWord(word: '祭り', reading: 'まつり', meaning: 'festival'),
-      CommonWord(word: '冠婚葬祭', reading: 'かんこんそうさい', meaning: 'important ceremonial occasions in'),
+      CommonWord(
+        word: '冠婚葬祭',
+        reading: 'かんこんそうさい',
+        meaning: 'important ceremonial occasions in',
+      ),
       CommonWord(word: '芸術祭', reading: 'げいじゅつさい', meaning: 'art festival'),
     ],
   ),
@@ -15350,7 +15818,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '禁止', reading: 'きんし', meaning: 'prohibition'),
-      CommonWord(word: '禁煙', reading: 'きんえん', meaning: 'abstaining from smoking'),
+      CommonWord(
+        word: '禁煙',
+        reading: 'きんえん',
+        meaning: 'abstaining from smoking',
+      ),
       CommonWord(word: '監禁', reading: 'かんきん', meaning: 'confinement'),
     ],
   ),
@@ -15548,7 +16020,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['そろ'],
     commonWords: [
       CommonWord(word: '予算', reading: 'よさん', meaning: 'estimate'),
-      CommonWord(word: '決算', reading: 'けっさん', meaning: 'settlement of accounts'),
+      CommonWord(
+        word: '決算',
+        reading: 'けっさん',
+        meaning: 'settlement of accounts',
+      ),
       CommonWord(word: '計算', reading: 'けいさん', meaning: 'calculation'),
     ],
   ),
@@ -15575,7 +16051,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '築',
     meaning: 'construct',
     keyword: 'construct',
-    mnemonic: 'Bamboo and tree wood are joined with craft to construct a house.',
+    mnemonic:
+        'Bamboo and tree wood are joined with craft to construct a house.',
     components: ['⺮ — bamboo', '工 — craft', '木 — tree'],
     difficulty: 59,
     frequency: 766,
@@ -15593,7 +16070,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '簡',
     meaning: 'brief',
     keyword: 'brief',
-    mnemonic: 'Plain bamboo hangs over a gate with the sun inside, short and brief.',
+    mnemonic:
+        'Plain bamboo hangs over a gate with the sun inside, short and brief.',
     components: ['⺮ — bamboo', '門 — gate', '日 — sun'],
     difficulty: 81,
     frequency: 851,
@@ -15719,7 +16197,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '細',
     meaning: 'slender',
     keyword: 'slender',
-    mnemonic: 'Thread stitched across a tiny rice field looks slender and fine.',
+    mnemonic:
+        'Thread stitched across a tiny rice field looks slender and fine.',
     components: ['糹 — thread', '田 — rice field'],
     difficulty: 43,
     frequency: 408,
@@ -15746,8 +16225,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '紹介', reading: 'しょうかい', meaning: 'introduction'),
-      CommonWord(word: '自己紹介', reading: 'じこしょうかい', meaning: 'self-introduction'),
-      CommonWord(word: '紹介者', reading: 'しょうかいしゃ', meaning: 'person who introduces someone'),
+      CommonWord(
+        word: '自己紹介',
+        reading: 'じこしょうかい',
+        meaning: 'self-introduction',
+      ),
+      CommonWord(
+        word: '紹介者',
+        reading: 'しょうかいしゃ',
+        meaning: 'person who introduces someone',
+      ),
     ],
   ),
   KanjiCard(
@@ -15845,7 +16332,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '編',
     meaning: 'compile',
     keyword: 'compile',
-    mnemonic: 'Thread binds a door-shaped cover onto a volume as you compile a book.',
+    mnemonic:
+        'Thread binds a door-shaped cover onto a volume as you compile a book.',
     components: ['糹 — thread', '戸 — door', '冊 — volume'],
     difficulty: 56,
     frequency: 464,
@@ -16070,7 +16558,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '胃', reading: 'い', meaning: 'stomach'),
-      CommonWord(word: '胃腸', reading: 'いちょう', meaning: 'stomach and intestines'),
+      CommonWord(
+        word: '胃腸',
+        reading: 'いちょう',
+        meaning: 'stomach and intestines',
+      ),
     ],
   ),
   KanjiCard(
@@ -16205,7 +16697,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '臣',
     meaning: 'minister',
     keyword: 'minister',
-    mnemonic: 'Looks like an eye peeking from a box, the loyal minister watching over the king.',
+    mnemonic:
+        'Looks like an eye peeking from a box, the loyal minister watching over the king.',
     components: [],
     difficulty: 29,
     frequency: 1012,
@@ -16232,7 +16725,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ふね', 'ふな', '-ぶね'],
     commonWords: [
       CommonWord(word: '小舟', reading: 'こぶね', meaning: 'small boat'),
-      CommonWord(word: '呉越同舟', reading: 'ごえつどうしゅう', meaning: 'bitter enemies in the same boat'),
+      CommonWord(
+        word: '呉越同舟',
+        reading: 'ごえつどうしゅう',
+        meaning: 'bitter enemies in the same boat',
+      ),
       CommonWord(word: '舟艇', reading: 'しゅうてい', meaning: 'boat'),
     ],
   ),
@@ -16260,7 +16757,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'general',
     keyword: 'general',
     disambiguation: 'in general / sort',
-    mnemonic: 'A boat struck with a club is the general sort of boat you see everywhere.',
+    mnemonic:
+        'A boat struck with a club is the general sort of boat you see everywhere.',
     components: ['舟 — boat', '殳 — club'],
     difficulty: 17,
     frequency: 670,
@@ -16296,7 +16794,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '荒',
     meaning: 'rough',
     keyword: 'rough',
-    mnemonic: 'Deceased grass lines the river, and the land turns rough and wild.',
+    mnemonic:
+        'Deceased grass lines the river, and the land turns rough and wild.',
     components: ['艹 — grass', '亡 — deceased', '川 — river'],
     difficulty: 55,
     frequency: 989,
@@ -16424,7 +16923,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'thin',
     keyword: 'thin',
     disambiguation: 'weak / watery',
-    mnemonic: 'Grass behind a fence soaks in water until the tea is thin and weak.',
+    mnemonic:
+        'Grass behind a fence soaks in water until the tea is thin and weak.',
     components: ['艹 — grass', '氵 — water', '甫 — fence'],
     difficulty: 85,
     frequency: 1027,
@@ -16569,7 +17069,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '補',
     meaning: 'supplement',
     keyword: 'supplement',
-    mnemonic: 'You patch the holes in your clothes with scraps from the fence, a handy supplement.',
+    mnemonic:
+        'You patch the holes in your clothes with scraps from the fence, a handy supplement.',
     components: ['衤 — clothes', '甫 — fence'],
     difficulty: 26,
     frequency: 563,
@@ -16786,7 +17287,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '谷',
     meaning: 'valley',
     keyword: 'valley',
-    mnemonic: 'Eight peaks stand over a person with an open mouth in the valley.',
+    mnemonic:
+        'Eight peaks stand over a person with an open mouth in the valley.',
     components: ['八 — eight', '人 — person', '口 — mouth'],
     difficulty: 14,
     frequency: 566,
@@ -16903,7 +17405,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '貯金', reading: 'ちょきん', meaning: 'putting money aside'),
       CommonWord(word: '貯蓄', reading: 'ちょちく', meaning: 'savings'),
-      CommonWord(word: '郵貯', reading: 'ゆうちょ', meaning: 'postal (post-office) savings'),
+      CommonWord(
+        word: '郵貯',
+        reading: 'ゆうちょ',
+        meaning: 'postal (post-office) savings',
+      ),
     ],
   ),
   KanjiCard(
@@ -16928,7 +17434,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '賞',
     meaning: 'prize',
     keyword: 'prize',
-    mnemonic: 'Sparkles over a cover and a mouth cheer the shells you win as a prize.',
+    mnemonic:
+        'Sparkles over a cover and a mouth cheer the shells you win as a prize.',
     components: ['⺌ — sparkle', '冖 — cover', '口 — mouth', '貝 — shell'],
     difficulty: 41,
     frequency: 555,
@@ -16946,7 +17453,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '賢',
     meaning: 'intelligent',
     keyword: 'intelligent',
-    mnemonic: 'A minister\'s hand guards the shells wisely, because he is intelligent.',
+    mnemonic:
+        'A minister\'s hand guards the shells wisely, because he is intelligent.',
     components: ['臣 — minister', '又 — hand', '貝 — shell'],
     difficulty: 74,
     frequency: 1367,
@@ -17163,7 +17671,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '農',
     meaning: 'agriculture',
     keyword: 'agriculture',
-    mnemonic: 'Bend over the soil under the dragon sign to farm, the work of agriculture.',
+    mnemonic:
+        'Bend over the soil under the dragon sign to farm, the work of agriculture.',
     components: ['曲 — bend', '辰 — dragon sign'],
     difficulty: 23,
     frequency: 569,
@@ -17173,7 +17682,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '農業', reading: 'のうぎょう', meaning: 'agriculture'),
       CommonWord(word: '農家', reading: 'のうか', meaning: 'farmer'),
-      CommonWord(word: '農協', reading: 'のうきょう', meaning: 'agricultural cooperative'),
+      CommonWord(
+        word: '農協',
+        reading: 'のうきょう',
+        meaning: 'agricultural cooperative',
+      ),
     ],
   ),
   KanjiCard(
@@ -17388,7 +17901,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '銅', reading: 'どう', meaning: 'copper'),
       CommonWord(word: '銅像', reading: 'どうぞう', meaning: 'bronze statue'),
-      CommonWord(word: '銅版画', reading: 'どうはんが', meaning: 'copperplate engraving'),
+      CommonWord(
+        word: '銅版画',
+        reading: 'どうはんが',
+        meaning: 'copperplate engraving',
+      ),
     ],
   ),
   KanjiCard(
@@ -17757,7 +18274,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '麦',
     meaning: 'wheat',
     keyword: 'wheat',
-    mnemonic: 'Stalks with thorns that survive winter under your feet are wheat.',
+    mnemonic:
+        'Stalks with thorns that survive winter under your feet are wheat.',
     components: ['龶 — thorns', '夂 — feet'],
     difficulty: 43,
     frequency: 1405,
@@ -17793,7 +18311,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '鼻',
     meaning: 'nose',
     keyword: 'nose',
-    mnemonic: 'Point to oneself, and that bump above the rice field and two hands is your nose.',
+    mnemonic:
+        'Point to oneself, and that bump above the rice field and two hands is your nose.',
     components: ['自 — oneself', '田 — rice field', '廾 — two hands'],
     difficulty: 84,
     frequency: 1324,
@@ -17847,7 +18366,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '丑',
     meaning: 'sign of the ox',
     keyword: 'ox sign',
-    mnemonic: 'Looks like a hand gripping tight, the ox sign of the zodiac calendar.',
+    mnemonic:
+        'Looks like a hand gripping tight, the ox sign of the zodiac calendar.',
     components: [],
     difficulty: 51,
     frequency: 2338,
@@ -17864,7 +18384,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '且',
     meaning: 'moreover',
     keyword: 'moreover',
-    mnemonic: 'Looks like offerings stacked one on another, and moreover, one more.',
+    mnemonic:
+        'Looks like offerings stacked one on another, and moreover, one more.',
     components: [],
     difficulty: 70,
     frequency: 2115,
@@ -17923,8 +18444,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ジョウ', 'ショウ'],
     kunyomi: ['すく', 'たす'],
     commonWords: [
-      CommonWord(word: '丞相', reading: 'じょうしょう', meaning: 'chancellor (ancient China)'),
-      CommonWord(word: '左丞相', reading: 'さじょうしょう', meaning: 'Minister of the Left'),
+      CommonWord(
+        word: '丞相',
+        reading: 'じょうしょう',
+        meaning: 'chancellor (ancient China)',
+      ),
+      CommonWord(
+        word: '左丞相',
+        reading: 'さじょうしょう',
+        meaning: 'Minister of the Left',
+      ),
     ],
   ),
   KanjiCard(
@@ -17966,7 +18495,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '之',
     meaning: 'of',
     keyword: 'of',
-    mnemonic: 'Looks like a zigzag path, part of the road, a sign of belonging.',
+    mnemonic:
+        'Looks like a zigzag path, part of the road, a sign of belonging.',
     components: [],
     difficulty: 35,
     frequency: 999,
@@ -17974,7 +18504,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['シ'],
     kunyomi: ['の', 'これ', 'ゆく', 'この'],
     commonWords: [
-      CommonWord(word: '之繞', reading: 'しんにょう', meaning: 'kanji "road" or "advance" radical'),
+      CommonWord(
+        word: '之繞',
+        reading: 'しんにょう',
+        meaning: 'kanji "road" or "advance" radical',
+      ),
       CommonWord(word: '熊之実', reading: 'くまのみ', meaning: 'clownfish'),
     ],
   ),
@@ -18009,7 +18543,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['オツ', 'イツ'],
     kunyomi: ['おと', 'きのと'],
     commonWords: [
-      CommonWord(word: '早乙女', reading: 'さおとめ', meaning: 'young female rice planter'),
+      CommonWord(
+        word: '早乙女',
+        reading: 'さおとめ',
+        meaning: 'young female rice planter',
+      ),
       CommonWord(word: '乙', reading: 'おつ', meaning: 'second'),
       CommonWord(word: '甲乙', reading: 'こうおつ', meaning: 'first and second'),
     ],
@@ -18027,8 +18565,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ヤ', 'エ'],
     kunyomi: ['なり', 'か', 'また'],
     commonWords: [
-      CommonWord(word: '空也餅', reading: 'くうやもち', meaning: 'chunky mochi made with half-polished'),
-      CommonWord(word: '事実は小説より奇也', reading: 'じじつはしょうせつよりきなり', meaning: 'truth is stranger than fiction'),
+      CommonWord(
+        word: '空也餅',
+        reading: 'くうやもち',
+        meaning: 'chunky mochi made with half-polished',
+      ),
+      CommonWord(
+        word: '事実は小説より奇也',
+        reading: 'じじつはしょうせつよりきなり',
+        meaning: 'truth is stranger than fiction',
+      ),
     ],
   ),
   KanjiCard(
@@ -18132,7 +18678,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['また'],
     commonWords: [
       CommonWord(word: '吾亦紅', reading: 'われもこう', meaning: 'great burnet'),
-      CommonWord(word: '如露亦如電', reading: 'にょろやくにょでん', meaning: 'existence (as we perceive it) is as'),
+      CommonWord(
+        word: '如露亦如電',
+        reading: 'にょろやくにょでん',
+        meaning: 'existence (as we perceive it) is as',
+      ),
     ],
   ),
   KanjiCard(
@@ -18140,7 +18690,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '亨',
     meaning: 'go smoothly',
     keyword: 'go smoothly',
-    mnemonic: 'Under a lid, a mouth completes its prayer, and all will go smoothly.',
+    mnemonic:
+        'Under a lid, a mouth completes its prayer, and all will go smoothly.',
     components: ['亠 — lid', '口 — mouth', '了 — complete'],
     difficulty: 69,
     frequency: 2271,
@@ -18174,7 +18725,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '亭',
     meaning: 'pavilion',
     keyword: 'pavilion',
-    mnemonic: 'A lid and a mouth sit under a cover held up by a nail, a pavilion.',
+    mnemonic:
+        'A lid and a mouth sit under a cover held up by a nail, a pavilion.',
     components: ['亠 — lid', '口 — mouth', '冖 — cover', '丁 — nail'],
     difficulty: 56,
     frequency: 1423,
@@ -18235,7 +18787,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['セン', 'セント'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '仙人', reading: 'せんにん', meaning: 'immortal mountain wizard'),
+      CommonWord(
+        word: '仙人',
+        reading: 'せんにん',
+        meaning: 'immortal mountain wizard',
+      ),
       CommonWord(word: '仙台', reading: 'せんだい', meaning: 'Sendai'),
       CommonWord(word: '水仙', reading: 'すいせん', meaning: 'daffodil'),
     ],
@@ -18586,7 +19142,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ユウ', 'ウ'],
     kunyomi: ['すす', 'たす'],
     commonWords: [
-      CommonWord(word: '侑觴', reading: 'ゆうしょう', meaning: 'urging a guest to drink'),
+      CommonWord(
+        word: '侑觴',
+        reading: 'ゆうしょう',
+        meaning: 'urging a guest to drink',
+      ),
       CommonWord(word: '侑子', reading: 'ゆうこ', meaning: 'Yūko (given name)'),
     ],
   ),
@@ -18640,7 +19200,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '侯爵', reading: 'こうしゃく', meaning: 'marquis'),
-      CommonWord(word: '王侯', reading: 'おうこう', meaning: 'the king and his feudal lords'),
+      CommonWord(
+        word: '王侯',
+        reading: 'おうこう',
+        meaning: 'the king and his feudal lords',
+      ),
     ],
   ),
   KanjiCard(
@@ -18648,7 +19212,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '侵',
     meaning: 'invade',
     keyword: 'invade',
-    mnemonic: 'A person slips a hand under the cover and another hand follows, to invade.',
+    mnemonic:
+        'A person slips a hand under the cover and another hand follows, to invade.',
     components: ['亻 — person', '彐 — hand', '冖 — cover', '又 — hand'],
     difficulty: 32,
     frequency: 1151,
@@ -18737,7 +19302,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '修',
     meaning: 'discipline',
     keyword: 'discipline',
-    mnemonic: 'A person combs their hair under the teacher\'s stick, learning discipline.',
+    mnemonic:
+        'A person combs their hair under the teacher\'s stick, learning discipline.',
     components: ['亻 — person', '彡 — hair', '攵 — stick'],
     difficulty: 36,
     frequency: 526,
@@ -18773,7 +19339,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '俵',
     meaning: 'straw bag',
     keyword: 'straw bag',
-    mnemonic: 'A person wraps the surface of a bundle of straw into a straw bag.',
+    mnemonic:
+        'A person wraps the surface of a bundle of straw into a straw bag.',
     components: ['亻 — person', '表 — surface'],
     difficulty: 57,
     frequency: 1881,
@@ -18845,7 +19412,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '倣',
     meaning: 'imitate',
     keyword: 'imitate',
-    mnemonic: 'A person watches others set free their worries and tries to imitate them.',
+    mnemonic:
+        'A person watches others set free their worries and tries to imitate them.',
     components: ['亻 — person', '放 — set free'],
     difficulty: 82,
     frequency: 2131,
@@ -18880,7 +19448,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '倭',
     meaning: 'Yamato',
     keyword: 'Yamato',
-    mnemonic: 'A person on the committee rules old Yamato, the first name of Japan.',
+    mnemonic:
+        'A person on the committee rules old Yamato, the first name of Japan.',
     components: ['亻 — person', '委 — committee'],
     difficulty: 88,
     frequency: 2295,
@@ -18914,7 +19483,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '偏',
     meaning: 'partial',
     keyword: 'partial',
-    mnemonic: 'A person by the door reads only one volume, being partial to it.',
+    mnemonic:
+        'A person by the door reads only one volume, being partial to it.',
     components: ['亻 — person', '戸 — door', '冊 — volume'],
     difficulty: 58,
     frequency: 1480,
@@ -18924,7 +19494,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '偏差値', reading: 'へんさち', meaning: 'deviation value'),
       CommonWord(word: '偏見', reading: 'へんけん', meaning: 'prejudice'),
-      CommonWord(word: '偏重', reading: 'へんちょう', meaning: 'attaching too much importance to'),
+      CommonWord(
+        word: '偏重',
+        reading: 'へんちょう',
+        meaning: 'attaching too much importance to',
+      ),
     ],
   ),
   KanjiCard(
@@ -18959,7 +19533,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['しの'],
     commonWords: [
       CommonWord(word: '偲ぶ', reading: 'しのぶ', meaning: 'to recollect'),
-      CommonWord(word: '偲ぶ会', reading: 'しのぶかい', meaning: 'gathering to remember a dead person'),
+      CommonWord(
+        word: '偲ぶ会',
+        reading: 'しのぶかい',
+        meaning: 'gathering to remember a dead person',
+      ),
     ],
   ),
   KanjiCard(
@@ -19021,7 +19599,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '傑',
     meaning: 'greatness',
     keyword: 'greatness',
-    mnemonic: 'A person with dancing feet leaps on top of a tree, showing greatness.',
+    mnemonic:
+        'A person with dancing feet leaps on top of a tree, showing greatness.',
     components: ['亻 — person', '舛 — dancing feet', '木 — tree'],
     difficulty: 88,
     frequency: 1856,
@@ -19039,7 +19618,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '傘',
     meaning: 'umbrella',
     keyword: 'umbrella',
-    mnemonic: 'Looks like a person huddled under the crossing spokes of an umbrella.',
+    mnemonic:
+        'Looks like a person huddled under the crossing spokes of an umbrella.',
     components: ['人 — person'],
     difficulty: 78,
     frequency: 1573,
@@ -19057,7 +19637,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '催',
     meaning: 'sponsor',
     keyword: 'sponsor',
-    mnemonic: 'A person invites a bird from the mountain and offers to sponsor the event.',
+    mnemonic:
+        'A person invites a bird from the mountain and offers to sponsor the event.',
     components: ['亻 — person', '山 — mountain', '隹 — bird'],
     difficulty: 47,
     frequency: 759,
@@ -19112,7 +19693,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'me',
     keyword: 'me',
     disambiguation: 'I (said by boys)',
-    mnemonic: 'A humble person bows like a servant, points to himself, and says me.',
+    mnemonic:
+        'A humble person bows like a servant, points to himself, and says me.',
     components: ['亻 — person', '菐 — servant'],
     difficulty: 71,
     frequency: 867,
@@ -19183,7 +19765,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '儒',
     meaning: 'Confucian',
     keyword: 'Confucian',
-    mnemonic: 'A person who makes a demand for guidance studies Confucian thought.',
+    mnemonic:
+        'A person who makes a demand for guidance studies Confucian thought.',
     components: ['亻 — person', '需 — demand'],
     difficulty: 90,
     frequency: 2089,
@@ -19317,7 +19900,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '兼', reading: 'けん', meaning: 'and'),
       CommonWord(word: '兼ねる', reading: 'かねる', meaning: 'to be unable to'),
-      CommonWord(word: '兼務', reading: 'けんむ', meaning: 'serving concurrently as'),
+      CommonWord(
+        word: '兼務',
+        reading: 'けんむ',
+        meaning: 'serving concurrently as',
+      ),
     ],
   ),
   KanjiCard(
@@ -19360,7 +19947,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '冠',
     meaning: 'crown',
     keyword: 'crown',
-    mnemonic: 'A cover set on the origin of the head by careful measurement is a crown.',
+    mnemonic:
+        'A cover set on the origin of the head by careful measurement is a crown.',
     components: ['冖 — cover', '元 — origin', '寸 — measurement'],
     difficulty: 51,
     frequency: 1482,
@@ -19368,8 +19956,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['カン'],
     kunyomi: ['かんむり'],
     commonWords: [
-      CommonWord(word: '冠', reading: 'かんむり', meaning: 'traditional cap worn by Shinto clergy'),
-      CommonWord(word: '冠婚葬祭', reading: 'かんこんそうさい', meaning: 'important ceremonial occasions in'),
+      CommonWord(
+        word: '冠',
+        reading: 'かんむり',
+        meaning: 'traditional cap worn by Shinto clergy',
+      ),
+      CommonWord(
+        word: '冠婚葬祭',
+        reading: 'かんこんそうさい',
+        meaning: 'important ceremonial occasions in',
+      ),
       CommonWord(word: '栄冠', reading: 'えいかん', meaning: 'crown of victory'),
     ],
   ),
@@ -19413,7 +20009,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '准',
     meaning: 'associate',
     keyword: 'associate',
-    mnemonic: 'Ice forms around a bird, making it an associate member of the winter club.',
+    mnemonic:
+        'Ice forms around a bird, making it an associate member of the winter club.',
     components: ['冫 — ice', '隹 — bird'],
     difficulty: 44,
     frequency: 1989,
@@ -19623,7 +20220,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '刈',
     meaning: 'reap',
     keyword: 'reap',
-    mnemonic: 'Crossed scissors and a knife sweep through the field to reap it.',
+    mnemonic:
+        'Crossed scissors and a knife sweep through the field to reap it.',
     components: ['乂 — scissors', '刂 — knife'],
     difficulty: 45,
     frequency: 1751,
@@ -19764,7 +20362,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '創',
     meaning: 'invent',
     keyword: 'invent',
-    mnemonic: 'A knife carves the first board in the warehouse, where you invent something new.',
+    mnemonic:
+        'A knife carves the first board in the warehouse, where you invent something new.',
     components: ['刂 — knife', '倉 — warehouse'],
     difficulty: 60,
     frequency: 769,
@@ -19845,7 +20444,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '弾劾', reading: 'だんがい', meaning: 'impeachment'),
-      CommonWord(word: '劾奏', reading: 'がいそう', meaning: 'report of an official\'s offence to the'),
+      CommonWord(
+        word: '劾奏',
+        reading: 'がいそう',
+        meaning: 'report of an official\'s offence to the',
+      ),
     ],
   ),
   KanjiCard(
@@ -19897,7 +20500,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '勘定', reading: 'かんじょう', meaning: 'calculation'),
       CommonWord(word: '勘', reading: 'かん', meaning: 'perception'),
-      CommonWord(word: '勘案', reading: 'かんあん', meaning: 'taking into consideration'),
+      CommonWord(
+        word: '勘案',
+        reading: 'かんあん',
+        meaning: 'taking into consideration',
+      ),
     ],
   ),
   KanjiCard(
@@ -19932,8 +20539,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['いさお'],
     commonWords: [
       CommonWord(word: '勲章', reading: 'くんしょう', meaning: 'decoration'),
-      CommonWord(word: '殊勲', reading: 'しゅくん', meaning: 'distinguished services'),
-      CommonWord(word: '叙勲', reading: 'じょくん', meaning: 'conferring of decorations'),
+      CommonWord(
+        word: '殊勲',
+        reading: 'しゅくん',
+        meaning: 'distinguished services',
+      ),
+      CommonWord(
+        word: '叙勲',
+        reading: 'じょくん',
+        meaning: 'conferring of decorations',
+      ),
     ],
   ),
   KanjiCard(
@@ -19958,7 +20573,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '匁',
     meaning: 'monme',
     keyword: 'monme',
-    mnemonic: 'A wrapped bundle on the scale weighs one monme, an old unit of weight.',
+    mnemonic:
+        'A wrapped bundle on the scale weighs one monme, an old unit of weight.',
     components: ['勹 — wrap'],
     difficulty: 53,
     frequency: 2377,
@@ -19967,7 +20583,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['もんめ', 'め'],
     commonWords: [
       CommonWord(word: '匁', reading: 'もんめ', meaning: 'monme'),
-      CommonWord(word: '花一匁', reading: 'はないちもんめ', meaning: 'children\'s game in which two groups'),
+      CommonWord(
+        word: '花一匁',
+        reading: 'はないちもんめ',
+        meaning: 'children\'s game in which two groups',
+      ),
     ],
   ),
   KanjiCard(
@@ -20081,7 +20701,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '博',
     meaning: 'doctorate',
     keyword: 'doctorate',
-    mnemonic: 'Ten courses studied behind a fence with careful measurement earn a doctorate.',
+    mnemonic:
+        'Ten courses studied behind a fence with careful measurement earn a doctorate.',
     components: ['十 — ten', '甫 — fence', '寸 — measurement'],
     difficulty: 44,
     frequency: 748,
@@ -20282,7 +20903,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ジョ'],
     kunyomi: ['つい', 'ついで'],
     commonWords: [
-      CommonWord(word: '叙勲', reading: 'じょくん', meaning: 'conferring of decorations'),
+      CommonWord(
+        word: '叙勲',
+        reading: 'じょくん',
+        meaning: 'conferring of decorations',
+      ),
       CommonWord(word: '叙情', reading: 'じょじょう', meaning: 'lyricism'),
       CommonWord(word: '叙事詩', reading: 'じょじし', meaning: 'epic'),
     ],
@@ -20292,7 +20917,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '叡',
     meaning: 'insight',
     keyword: 'insight',
-    mnemonic: 'A hand digs deep so the eye can see the whole valley clearly, which shows wisdom.',
+    mnemonic:
+        'A hand digs deep so the eye can see the whole valley clearly, which shows wisdom.',
     components: ['又 — hand', '目 — eye', '谷 — valley'],
     difficulty: 97,
     frequency: 2378,
@@ -20369,7 +20995,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['シ'],
     kunyomi: ['つかさど'],
     commonWords: [
-      CommonWord(word: '司法', reading: 'しほう', meaning: 'administration of justice'),
+      CommonWord(
+        word: '司法',
+        reading: 'しほう',
+        meaning: 'administration of justice',
+      ),
       CommonWord(word: '上司', reading: 'じょうし', meaning: 'superior'),
       CommonWord(word: '司会', reading: 'しかい', meaning: 'leading a meeting'),
     ],
@@ -20502,7 +21132,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'Wu (ancient China) / give',
     keyword: 'Wu',
     disambiguation: 'ancient China / give',
-    mnemonic: 'A mouth over heaven is ready to give gifts, as in the old kingdom of Wu.',
+    mnemonic:
+        'A mouth over heaven is ready to give gifts, as in the old kingdom of Wu.',
     components: ['口 — mouth', '天 — heaven'],
     difficulty: 56,
     frequency: 1651,
@@ -20511,7 +21142,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['く', 'くれ'],
     commonWords: [
       CommonWord(word: '呉服', reading: 'ごふく', meaning: 'cloth'),
-      CommonWord(word: '呉越同舟', reading: 'ごえつどうしゅう', meaning: 'bitter enemies in the same boat'),
+      CommonWord(
+        word: '呉越同舟',
+        reading: 'ごえつどうしゅう',
+        meaning: 'bitter enemies in the same boat',
+      ),
     ],
   ),
   KanjiCard(
@@ -20554,7 +21189,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '哲',
     meaning: 'philosophy',
     keyword: 'philosophy',
-    mnemonic: 'Fold a problem in your hand and use your mouth to explain, philosophy.',
+    mnemonic:
+        'Fold a problem in your hand and use your mouth to explain, philosophy.',
     components: ['折 — fold', '口 — mouth'],
     difficulty: 51,
     frequency: 1165,
@@ -20580,7 +21216,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['うた'],
     commonWords: [
       CommonWord(word: '唄', reading: 'うた', meaning: 'song'),
-      CommonWord(word: '長唄', reading: 'ながうた', meaning: 'long epic song with shamisen'),
+      CommonWord(
+        word: '長唄',
+        reading: 'ながうた',
+        meaning: 'long epic song with shamisen',
+      ),
     ],
   ),
   KanjiCard(
@@ -20668,7 +21308,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ついば', 'つつ'],
     commonWords: [
       CommonWord(word: '啄木', reading: 'たくぼく', meaning: 'woodpecker'),
-      CommonWord(word: '啄', reading: 'たく', meaning: 'seventh principle of the Eight'),
+      CommonWord(
+        word: '啄',
+        reading: 'たく',
+        meaning: 'seventh principle of the Eight',
+      ),
     ],
   ),
   KanjiCard(
@@ -20774,7 +21418,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['たか'],
     commonWords: [
       CommonWord(word: '喬木', reading: 'きょうぼく', meaning: 'tall tree'),
-      CommonWord(word: '落葉喬木', reading: 'らくようきょうぼく', meaning: 'deciduous tall tree'),
+      CommonWord(
+        word: '落葉喬木',
+        reading: 'らくようきょうぼく',
+        meaning: 'deciduous tall tree',
+      ),
     ],
   ),
   KanjiCard(
@@ -20782,7 +21430,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '嗣',
     meaning: 'heir',
     keyword: 'heir',
-    mnemonic: 'A mouth reads the director\'s volume aloud, ready to be the heir.',
+    mnemonic:
+        'A mouth reads the director\'s volume aloud, ready to be the heir.',
     components: ['口 — mouth', '冊 — volume', '司 — director'],
     difficulty: 86,
     frequency: 2032,
@@ -20825,7 +21474,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['カ'],
     kunyomi: ['よみ', 'よい'],
     commonWords: [
-      CommonWord(word: '嘉納', reading: 'かのう', meaning: 'accepting with pleasure'),
+      CommonWord(
+        word: '嘉納',
+        reading: 'かのう',
+        meaning: 'accepting with pleasure',
+      ),
       CommonWord(word: '嘉言', reading: 'かげん', meaning: 'good words'),
     ],
   ),
@@ -20844,7 +21497,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '嘱託', reading: 'しょくたく', meaning: 'commission'),
       CommonWord(word: '委嘱', reading: 'いしょく', meaning: 'commissioning'),
-      CommonWord(word: '嘱望', reading: 'しょくぼう', meaning: 'having great hopes for'),
+      CommonWord(
+        word: '嘱望',
+        reading: 'しょくぼう',
+        meaning: 'having great hopes for',
+      ),
     ],
   ),
   KanjiCard(
@@ -20913,7 +21570,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['シュウ'],
     kunyomi: ['とら'],
     commonWords: [
-      CommonWord(word: '死刑囚', reading: 'しけいしゅう', meaning: 'criminal condemned to death'),
+      CommonWord(
+        word: '死刑囚',
+        reading: 'しけいしゅう',
+        meaning: 'criminal condemned to death',
+      ),
       CommonWord(word: '囚人', reading: 'しゅうじん', meaning: 'prisoner'),
     ],
   ),
@@ -20930,7 +21591,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ケン'],
     kunyomi: ['かこ'],
     commonWords: [
-      CommonWord(word: '首都圏', reading: 'しゅとけん', meaning: 'Greater Tokyo Metropolitan area'),
+      CommonWord(
+        word: '首都圏',
+        reading: 'しゅとけん',
+        meaning: 'Greater Tokyo Metropolitan area',
+      ),
       CommonWord(word: '圏内', reading: 'けんない', meaning: 'inside'),
       CommonWord(word: '北極圏', reading: 'ほっきょくけん', meaning: 'Arctic Circle'),
     ],
@@ -20974,7 +21639,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '坪',
     meaning: 'two-mat area',
     keyword: 'two-mat area',
-    mnemonic: 'Earth leveled even makes a two-mat area, the size of two floor mats.',
+    mnemonic:
+        'Earth leveled even makes a two-mat area, the size of two floor mats.',
     components: ['土 — earth', '平 — even'],
     difficulty: 57,
     frequency: 1801,
@@ -21117,7 +21783,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '堕',
     meaning: 'degenerate',
     keyword: 'degenerate',
-    mnemonic: 'What you have on the hill crumbles to earth, and things degenerate.',
+    mnemonic:
+        'What you have on the hill crumbles to earth, and things degenerate.',
     components: ['阝 — hill', '有 — have', '土 — earth'],
     difficulty: 95,
     frequency: 2051,
@@ -21256,7 +21923,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '塾',
     meaning: 'cram school',
     keyword: 'cram school',
-    mnemonic: 'Who on earth runs the cram school where students study at night?',
+    mnemonic:
+        'Who on earth runs the cram school where students study at night?',
     components: ['孰 — who', '土 — earth'],
     difficulty: 60,
     frequency: 1435,
@@ -21265,7 +21933,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '塾', reading: 'じゅく', meaning: 'cram school'),
-      CommonWord(word: '塾長', reading: 'じゅくちょう', meaning: 'principal of a private school'),
+      CommonWord(
+        word: '塾長',
+        reading: 'じゅくちょう',
+        meaning: 'principal of a private school',
+      ),
       CommonWord(word: '塾生', reading: 'じゅくせい', meaning: 'cram school student'),
     ],
   ),
@@ -21337,7 +22009,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '墳墓', reading: 'ふんぼ', meaning: 'grave'),
-      CommonWord(word: '前方後円墳', reading: 'ぜんぽうこうえんふん', meaning: 'keyhole-shaped ancient Japanese tumulus'),
+      CommonWord(
+        word: '前方後円墳',
+        reading: 'ぜんぽうこうえんふん',
+        meaning: 'keyhole-shaped ancient Japanese tumulus',
+      ),
     ],
   ),
   KanjiCard(
@@ -21531,7 +22207,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['たてまつ', 'まつ', 'ほう'],
     commonWords: [
       CommonWord(word: '奉仕', reading: 'ほうし', meaning: 'service'),
-      CommonWord(word: '奉公', reading: 'ほうこう', meaning: 'live-in domestic service'),
+      CommonWord(
+        word: '奉公',
+        reading: 'ほうこう',
+        meaning: 'live-in domestic service',
+      ),
       CommonWord(word: '信奉', reading: 'しんぽう', meaning: 'belief'),
     ],
   ),
@@ -21620,7 +22300,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '奨励', reading: 'しょうれい', meaning: 'encouragement'),
       CommonWord(word: '奨学金', reading: 'しょうがくきん', meaning: 'scholarship'),
-      CommonWord(word: '奨学', reading: 'しょうがく', meaning: 'encouragement to study'),
+      CommonWord(
+        word: '奨学',
+        reading: 'しょうがく',
+        meaning: 'encouragement to study',
+      ),
     ],
   ),
   KanjiCard(
@@ -21628,7 +22312,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '奪',
     meaning: 'rob',
     keyword: 'rob',
-    mnemonic: 'A big thief snatches the bird after careful measurement, to rob its owner.',
+    mnemonic:
+        'A big thief snatches the bird after careful measurement, to rob its owner.',
     components: ['大 — big', '隹 — bird', '寸 — measurement'],
     difficulty: 60,
     frequency: 1103,
@@ -21637,7 +22322,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['うば'],
     commonWords: [
       CommonWord(word: '奪う', reading: 'うばう', meaning: 'to take'),
-      CommonWord(word: '奪三振', reading: 'だつさんしん', meaning: 'striking a batter out'),
+      CommonWord(
+        word: '奪三振',
+        reading: 'だつさんしん',
+        meaning: 'striking a batter out',
+      ),
       CommonWord(word: '奪回', reading: 'だっかい', meaning: 'recovery'),
     ],
   ),
@@ -21770,7 +22459,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '妥',
     meaning: 'compromise',
     keyword: 'compromise',
-    mnemonic: 'A claw gently strokes a woman\'s hair until she agrees to compromise.',
+    mnemonic:
+        'A claw gently strokes a woman\'s hair until she agrees to compromise.',
     components: ['爫 — claw', '女 — woman'],
     difficulty: 16,
     frequency: 1586,
@@ -21813,7 +22503,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['キ'],
     kunyomi: ['ひめ'],
     commonWords: [
-      CommonWord(word: '姫', reading: 'ひめ', meaning: 'young lady of noble birth'),
+      CommonWord(
+        word: '姫',
+        reading: 'ひめ',
+        meaning: 'young lady of noble birth',
+      ),
       CommonWord(word: '舞姫', reading: 'まいひめ', meaning: 'female dancer'),
       CommonWord(word: '歌姫', reading: 'うたひめ', meaning: 'songstress'),
     ],
@@ -21850,7 +22544,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '姿', reading: 'すがた', meaning: 'figure'),
       CommonWord(word: '姿勢', reading: 'しせい', meaning: 'posture'),
-      CommonWord(word: '後ろ姿', reading: 'うしろすがた', meaning: 'appearance from behind'),
+      CommonWord(
+        word: '後ろ姿',
+        reading: 'うしろすがた',
+        meaning: 'appearance from behind',
+      ),
     ],
   ),
   KanjiCard(
@@ -22093,8 +22791,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '孝行', reading: 'こうこう', meaning: 'filial piety'),
-      CommonWord(word: '親不孝', reading: 'おやふこう', meaning: 'lack of filial piety'),
-      CommonWord(word: '不孝', reading: 'ふこう', meaning: 'undutifulness to one\'s parents'),
+      CommonWord(
+        word: '親不孝',
+        reading: 'おやふこう',
+        meaning: 'lack of filial piety',
+      ),
+      CommonWord(
+        word: '不孝',
+        reading: 'ふこう',
+        meaning: 'undutifulness to one\'s parents',
+      ),
     ],
   ),
   KanjiCard(
@@ -22182,7 +22888,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '宇宙', reading: 'うちゅう', meaning: 'universe'),
       CommonWord(word: '宙', reading: 'ちゅう', meaning: 'space'),
-      CommonWord(word: '宇宙開発', reading: 'うちゅうかいはつ', meaning: 'space development'),
+      CommonWord(
+        word: '宇宙開発',
+        reading: 'うちゅうかいはつ',
+        meaning: 'space development',
+      ),
     ],
   ),
   KanjiCard(
@@ -22251,8 +22961,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['キュウ', 'グウ', 'ク', 'クウ'],
     kunyomi: ['みや'],
     commonWords: [
-      CommonWord(word: '宮内庁', reading: 'くないちょう', meaning: 'Imperial Household Agency'),
-      CommonWord(word: '神宮', reading: 'じんぐう', meaning: 'high-status Shinto shrine with'),
+      CommonWord(
+        word: '宮内庁',
+        reading: 'くないちょう',
+        meaning: 'Imperial Household Agency',
+      ),
+      CommonWord(
+        word: '神宮',
+        reading: 'じんぐう',
+        meaning: 'high-status Shinto shrine with',
+      ),
       CommonWord(word: '宮殿', reading: 'きゅうでん', meaning: 'palace'),
     ],
   ),
@@ -22296,7 +23014,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '宵',
     meaning: 'early evening',
     keyword: 'early evening',
-    mnemonic: 'Under a roof, small sparkles and the moon mark the early evening.',
+    mnemonic:
+        'Under a roof, small sparkles and the moon mark the early evening.',
     components: ['宀 — roof', '⺌ — sparkle', '月 — moon'],
     difficulty: 80,
     frequency: 2109,
@@ -22331,7 +23050,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '寅',
     meaning: 'sign of the tiger',
     keyword: 'tiger sign',
-    mnemonic: 'Under the roof, one sprouting field and eight legs make the tiger sign.',
+    mnemonic:
+        'Under the roof, one sprouting field and eight legs make the tiger sign.',
     components: ['宀 — roof', '一 — one', '由 — sprouting field', '八 — eight'],
     difficulty: 80,
     frequency: 2274,
@@ -22402,7 +23122,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '寧',
     meaning: 'rather',
     keyword: 'rather',
-    mnemonic: 'Under the roof, with heart and dish full, you would rather stay.',
+    mnemonic:
+        'Under the roof, with heart and dish full, you would rather stay.',
     components: ['宀 — roof', '心 — heart', '皿 — dish'],
     difficulty: 86,
     frequency: 1483,
@@ -22454,7 +23175,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '寸',
     meaning: 'measurement',
     keyword: 'measurement',
-    mnemonic: 'Looks like a hand with a dot at the wrist, taking one measurement.',
+    mnemonic:
+        'Looks like a hand with a dot at the wrist, taking one measurement.',
     components: [],
     difficulty: 22,
     frequency: 1556,
@@ -22491,7 +23213,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '尉',
     meaning: 'military officer',
     keyword: 'military officer',
-    mnemonic: 'A military officer raises a flag over the show and takes measurement of the troops.',
+    mnemonic:
+        'A military officer raises a flag over the show and takes measurement of the troops.',
     components: ['尸 — flag', '示 — show', '寸 — measurement'],
     difficulty: 81,
     frequency: 1897,
@@ -22509,7 +23232,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '尋',
     meaning: 'inquire',
     keyword: 'inquire',
-    mnemonic: 'A hand, a craft tool, a mouth, and a measurement help you inquire.',
+    mnemonic:
+        'A hand, a craft tool, a mouth, and a measurement help you inquire.',
     components: ['彐 — hand', '工 — craft', '口 — mouth', '寸 — measurement'],
     difficulty: 76,
     frequency: 1360,
@@ -22555,7 +23279,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['たか'],
     commonWords: [
       CommonWord(word: '尭尭', reading: 'ぎょうぎょう', meaning: 'lofty'),
-      CommonWord(word: '尭舜', reading: 'ぎょうしゅん', meaning: 'Yao and Shun (sage emperors)'),
+      CommonWord(
+        word: '尭舜',
+        reading: 'ぎょうしゅん',
+        meaning: 'Yao and Shun (sage emperors)',
+      ),
     ],
   ),
   KanjiCard(
@@ -22724,7 +23452,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '履',
     meaning: 'put on shoes',
     keyword: 'put on shoes',
-    mnemonic: 'Under the flag, you restore your tired feet by putting on shoes.',
+    mnemonic:
+        'Under the flag, you restore your tired feet by putting on shoes.',
     components: ['尸 — flag', '復 — restore'],
     difficulty: 86,
     frequency: 1192,
@@ -22732,7 +23461,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['リ'],
     kunyomi: ['は'],
     commonWords: [
-      CommonWord(word: '履歴書', reading: 'りれきしょ', meaning: 'personal history document'),
+      CommonWord(
+        word: '履歴書',
+        reading: 'りれきしょ',
+        meaning: 'personal history document',
+      ),
       CommonWord(word: '履行', reading: 'りこう', meaning: 'performance'),
       CommonWord(word: '履物', reading: 'はきもの', meaning: 'footwear'),
     ],
@@ -22742,7 +23475,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '屯',
     meaning: 'barracks',
     keyword: 'barracks',
-    mnemonic: 'Looks like a sprout poking through one line, a camp of barracks.',
+    mnemonic:
+        'Looks like a sprout poking through one line, a camp of barracks.',
     components: [],
     difficulty: 44,
     frequency: 2062,
@@ -22976,7 +23710,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['あらし'],
     commonWords: [
       CommonWord(word: '嵐', reading: 'あらし', meaning: 'storm'),
-      CommonWord(word: '青嵐', reading: 'あおあらし', meaning: 'wind blowing through fresh verdure'),
+      CommonWord(
+        word: '青嵐',
+        reading: 'あおあらし',
+        meaning: 'wind blowing through fresh verdure',
+      ),
     ],
   ),
   KanjiCard(
@@ -23001,7 +23739,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '嵯',
     meaning: 'jagged',
     keyword: 'jagged',
-    mnemonic: 'A mountain with a big distinction between top and bottom looks jagged.',
+    mnemonic:
+        'A mountain with a big distinction between top and bottom looks jagged.',
     components: ['山 — mountain', '差 — distinction'],
     difficulty: 92,
     frequency: 2312,
@@ -23010,7 +23749,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '嵯峨野線', reading: 'さがのせん', meaning: 'Sagano Line'),
-      CommonWord(word: '嵯峨美術大学', reading: 'さがびじゅつだいがく', meaning: 'Kyoto Saga University of Arts'),
+      CommonWord(
+        word: '嵯峨美術大学',
+        reading: 'さがびじゅつだいがく',
+        meaning: 'Kyoto Saga University of Arts',
+      ),
     ],
   ),
   KanjiCard(
@@ -23062,7 +23805,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '巡査', reading: 'じゅんさ', meaning: 'police officer'),
       CommonWord(word: '巡回', reading: 'じゅんかい', meaning: 'going around'),
-      CommonWord(word: '巡り会う', reading: 'めぐりあう', meaning: 'to meet fortuitously'),
+      CommonWord(
+        word: '巡り会う',
+        reading: 'めぐりあう',
+        meaning: 'to meet fortuitously',
+      ),
     ],
   ),
   KanjiCard(
@@ -23150,7 +23897,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ともえ', 'うずまき'],
     commonWords: [
       CommonWord(word: '巴', reading: 'ともえ', meaning: 'tomoe'),
-      CommonWord(word: '三つ巴', reading: 'みつどもえ', meaning: 'three comma-shaped figures arranged to'),
+      CommonWord(
+        word: '三つ巴',
+        reading: 'みつどもえ',
+        meaning: 'three comma-shaped figures arranged to',
+      ),
     ],
   ),
   KanjiCard(
@@ -23193,7 +23944,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '帝',
     meaning: 'monarch',
     keyword: 'monarch',
-    mnemonic: 'Stand tall under a cover in fine cloth, and you look like the monarch.',
+    mnemonic:
+        'Stand tall under a cover in fine cloth, and you look like the monarch.',
     components: ['立 — stand', '冖 — cover', '巾 — cloth'],
     difficulty: 42,
     frequency: 1063,
@@ -23353,7 +24105,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '序',
     meaning: 'preface',
     keyword: 'preface',
-    mnemonic: 'In a building, you read the part written beforehand, the preface.',
+    mnemonic:
+        'In a building, you read the part written beforehand, the preface.',
     components: ['广 — building', '予 — beforehand'],
     difficulty: 34,
     frequency: 1289,
@@ -23726,7 +24479,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '彩',
     meaning: 'vivid colors',
     keyword: 'vivid colors',
-    mnemonic: 'A claw picks colors from a tree and paints hair-thin lines of vivid colors.',
+    mnemonic:
+        'A claw picks colors from a tree and paints hair-thin lines of vivid colors.',
     components: ['爫 — claw', '木 — tree', '彡 — hair'],
     difficulty: 55,
     frequency: 1188,
@@ -23787,7 +24541,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ヒン', 'フン'],
     kunyomi: ['うるわ', 'あき'],
     commonWords: [
-      CommonWord(word: '文質彬彬', reading: 'ぶんしつひんぴん', meaning: 'harmony of beauty and substance'),
+      CommonWord(
+        word: '文質彬彬',
+        reading: 'ぶんしつひんぴん',
+        meaning: 'harmony of beauty and substance',
+      ),
       CommonWord(word: '彬蔚', reading: 'ひんうつ', meaning: 'erudite and refined'),
     ],
   ),
@@ -23939,7 +24697,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '微',
     meaning: 'slight',
     keyword: 'slight',
-    mnemonic: 'Step over a mountain with a stick, taking one slight step at a time.',
+    mnemonic:
+        'Step over a mountain with a stick, taking one slight step at a time.',
     components: ['彳 — step', '山 — mountain', '攵 — stick'],
     difficulty: 61,
     frequency: 1028,
@@ -23957,7 +24716,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '徳',
     meaning: 'virtue',
     keyword: 'virtue',
-    mnemonic: 'Step forward and cast ten nets of kindness from one heart, a true virtue.',
+    mnemonic:
+        'Step forward and cast ten nets of kindness from one heart, a true virtue.',
     components: ['彳 — step', '十 — ten', '罒 — net', '心 — heart'],
     difficulty: 52,
     frequency: 829,
@@ -23994,7 +24754,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '徹',
     meaning: 'penetrate',
     keyword: 'penetrate',
-    mnemonic: 'Step in, bring up a child, and strike with a stick to penetrate.',
+    mnemonic:
+        'Step in, bring up a child, and strike with a stick to penetrate.',
     components: ['彳 — step', '育 — bring up', '攵 — stick'],
     difficulty: 51,
     frequency: 1109,
@@ -24012,7 +24773,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '忌',
     meaning: 'taboo',
     keyword: 'taboo',
-    mnemonic: 'Your self buries a feeling deep in your heart, a taboo you never speak of.',
+    mnemonic:
+        'Your self buries a feeling deep in your heart, a taboo you never speak of.',
     components: ['己 — self', '心 — heart'],
     difficulty: 67,
     frequency: 1877,
@@ -24182,7 +24944,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ゆる'],
     commonWords: [
       CommonWord(word: '仁恕', reading: 'じんじょ', meaning: 'benevolence'),
-      CommonWord(word: '忠恕', reading: 'ちゅうじょ', meaning: 'sincerity and consideration'),
+      CommonWord(
+        word: '忠恕',
+        reading: 'ちゅうじょ',
+        meaning: 'sincerity and consideration',
+      ),
     ],
   ),
   KanjiCard(
@@ -24200,7 +24966,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '恨み', reading: 'うらみ', meaning: 'resentment'),
       CommonWord(word: '痛恨', reading: 'つうこん', meaning: 'deep regret'),
-      CommonWord(word: '恨む', reading: 'うらむ', meaning: 'to bear a grudge against'),
+      CommonWord(
+        word: '恨む',
+        reading: 'うらむ',
+        meaning: 'to bear a grudge against',
+      ),
     ],
   ),
   KanjiCard(
@@ -24218,7 +24988,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '恩恵', reading: 'おんけい', meaning: 'grace'),
       CommonWord(word: '恩', reading: 'おん', meaning: 'favour'),
-      CommonWord(word: '恩返し', reading: 'おんがえし', meaning: 'paying back a favour'),
+      CommonWord(
+        word: '恩返し',
+        reading: 'おんがえし',
+        meaning: 'paying back a favour',
+      ),
     ],
   ),
   KanjiCard(
@@ -24253,7 +25027,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '知恵', reading: 'ちえ', meaning: 'wisdom'),
       CommonWord(word: '恩恵', reading: 'おんけい', meaning: 'grace'),
-      CommonWord(word: '最恵国', reading: 'さいけいこく', meaning: 'most favored nation'),
+      CommonWord(
+        word: '最恵国',
+        reading: 'さいけいこく',
+        meaning: 'most favored nation',
+      ),
     ],
   ),
   KanjiCard(
@@ -24261,7 +25039,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '悌',
     meaning: 'brotherly respect',
     keyword: 'brotherly respect',
-    mnemonic: 'A heart full of care for your younger brother is brotherly respect.',
+    mnemonic:
+        'A heart full of care for your younger brother is brotherly respect.',
     components: ['忄 — heart', '弟 — younger brother'],
     difficulty: 82,
     frequency: 2364,
@@ -24270,7 +25049,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '孝悌', reading: 'こうてい', meaning: 'filial piety'),
-      CommonWord(word: '悌', reading: 'てい', meaning: 'respect for one\'s elders'),
+      CommonWord(
+        word: '悌',
+        reading: 'てい',
+        meaning: 'respect for one\'s elders',
+      ),
     ],
   ),
   KanjiCard(
@@ -24278,7 +25061,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '悔',
     meaning: 'regret',
     keyword: 'regret',
-    mnemonic: 'A heart that makes the same mistake every time is full of regret.',
+    mnemonic:
+        'A heart that makes the same mistake every time is full of regret.',
     components: ['忄 — heart', '毎 — every'],
     difficulty: 63,
     frequency: 1461,
@@ -24287,7 +25071,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['く', 'くや'],
     commonWords: [
       CommonWord(word: '悔い', reading: 'くい', meaning: 'regret'),
-      CommonWord(word: '悔し泣き', reading: 'くやしなき', meaning: 'crying from vexation'),
+      CommonWord(
+        word: '悔し泣き',
+        reading: 'くやしなき',
+        meaning: 'crying from vexation',
+      ),
       CommonWord(word: '悔しい', reading: 'くやしい', meaning: 'frustrated'),
     ],
   ),
@@ -24436,7 +25224,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '惣',
     meaning: 'everything',
     keyword: 'everything',
-    mnemonic: 'A heart that cares for every thing in the world cares for everything.',
+    mnemonic:
+        'A heart that cares for every thing in the world cares for everything.',
     components: ['物 — thing', '心 — heart'],
     difficulty: 89,
     frequency: 2316,
@@ -24611,7 +25400,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '慢',
     meaning: 'arrogant',
     keyword: 'arrogant',
-    mnemonic: 'A heart under the sun, a net, and a hand stretches out lazily, looking arrogant.',
+    mnemonic:
+        'A heart under the sun, a net, and a hand stretches out lazily, looking arrogant.',
     components: ['忄 — heart', '日 — sun', '罒 — net', '又 — hand'],
     difficulty: 63,
     frequency: 1276,
@@ -24646,7 +25436,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '慨',
     meaning: 'lament',
     keyword: 'lament',
-    mnemonic: 'A heart thinks of what has already happened and starts to lament it.',
+    mnemonic:
+        'A heart thinks of what has already happened and starts to lament it.',
     components: ['忄 — heart', '既 — already'],
     difficulty: 87,
     frequency: 2095,
@@ -24690,7 +25481,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['なぐさ'],
     commonWords: [
       CommonWord(word: '慰安', reading: 'いあん', meaning: 'solace'),
-      CommonWord(word: '慰霊', reading: 'いれい', meaning: 'consoling the spirits of the dead'),
+      CommonWord(
+        word: '慰霊',
+        reading: 'いれい',
+        meaning: 'consoling the spirits of the dead',
+      ),
       CommonWord(word: '慰謝', reading: 'いしゃ', meaning: 'consolation'),
     ],
   ),
@@ -24727,7 +25522,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '憂慮', reading: 'ゆうりょ', meaning: 'anxiety'),
       CommonWord(word: '憂える', reading: 'うれえる', meaning: 'to worry about'),
-      CommonWord(word: '一喜一憂', reading: 'いっきいちゆう', meaning: 'alternating between happiness and'),
+      CommonWord(
+        word: '一喜一憂',
+        reading: 'いっきいちゆう',
+        meaning: 'alternating between happiness and',
+      ),
     ],
   ),
   KanjiCard(
@@ -24762,7 +25561,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '憧れ', reading: 'あこがれ', meaning: 'yearning'),
       CommonWord(word: '憧れる', reading: 'あこがれる', meaning: 'to long for'),
-      CommonWord(word: '憧れの的', reading: 'あこがれのまと', meaning: 'object of adoration, longing'),
+      CommonWord(
+        word: '憧れの的',
+        reading: 'あこがれのまと',
+        meaning: 'object of adoration, longing',
+      ),
     ],
   ),
   KanjiCard(
@@ -24866,7 +25669,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['カイ', 'エ'],
     kunyomi: ['ふところ', 'なつ', 'なず', 'いだ'],
     commonWords: [
-      CommonWord(word: '懐', reading: 'ふところ', meaning: 'inside the breast of one\'s clothing'),
+      CommonWord(
+        word: '懐',
+        reading: 'ふところ',
+        meaning: 'inside the breast of one\'s clothing',
+      ),
       CommonWord(word: '懐疑', reading: 'かいぎ', meaning: 'doubt'),
       CommonWord(word: '懐かしい', reading: 'なつかしい', meaning: 'dear'),
     ],
@@ -24886,7 +25693,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '懲役', reading: 'ちょうえき', meaning: 'penal servitude'),
       CommonWord(word: '懲戒', reading: 'ちょうかい', meaning: 'discipline'),
-      CommonWord(word: '懲りる', reading: 'こりる', meaning: 'to learn by experience'),
+      CommonWord(
+        word: '懲りる',
+        reading: 'こりる',
+        meaning: 'to learn by experience',
+      ),
     ],
   ),
   KanjiCard(
@@ -24894,7 +25705,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '懸',
     meaning: 'suspend',
     keyword: 'suspend',
-    mnemonic: 'The prefecture and its lineage hang over your heart, suspended in the air.',
+    mnemonic:
+        'The prefecture and its lineage hang over your heart, suspended in the air.',
     components: ['県 — prefecture', '系 — lineage', '心 — heart'],
     difficulty: 79,
     frequency: 1136,
@@ -25116,7 +25928,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['おさ'],
     commonWords: [
       CommonWord(word: '抑制', reading: 'よくせい', meaning: 'control'),
-      CommonWord(word: '抑える', reading: 'おさえる', meaning: 'to keep within limits'),
+      CommonWord(
+        word: '抑える',
+        reading: 'おさえる',
+        meaning: 'to keep within limits',
+      ),
       CommonWord(word: '抑止', reading: 'よくし', meaning: 'keeping in check'),
     ],
   ),
@@ -25170,7 +25986,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '披露', reading: 'ひろう', meaning: 'announcement'),
-      CommonWord(word: '披瀝', reading: 'ひれき', meaning: 'expressing one\'s opinion'),
+      CommonWord(
+        word: '披瀝',
+        reading: 'ひれき',
+        meaning: 'expressing one\'s opinion',
+      ),
       CommonWord(word: '披露宴', reading: 'ひろうえん', meaning: 'reception'),
     ],
   ),
@@ -25562,7 +26382,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '教授', reading: 'きょうじゅ', meaning: 'professor'),
       CommonWord(word: '授業', reading: 'じゅぎょう', meaning: 'lesson'),
-      CommonWord(word: '助教授', reading: 'じょきょうじゅ', meaning: 'assistant professor'),
+      CommonWord(
+        word: '助教授',
+        reading: 'じょきょうじゅ',
+        meaning: 'assistant professor',
+      ),
     ],
   ),
   KanjiCard(
@@ -25615,7 +26439,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ひか'],
     commonWords: [
       CommonWord(word: '控える', reading: 'ひかえる', meaning: 'to be temperate in'),
-      CommonWord(word: '控訴', reading: 'こうそ', meaning: 'appeal to a higher court'),
+      CommonWord(
+        word: '控訴',
+        reading: 'こうそ',
+        meaning: 'appeal to a higher court',
+      ),
       CommonWord(word: '控除', reading: 'こうじょ', meaning: 'subtraction'),
     ],
   ),
@@ -25929,7 +26757,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'shoot',
     keyword: 'shoot',
     disambiguation: 'fire a gun / strike',
-    mnemonic: 'A hand fires from a car while a club swings, and everyone starts to shoot.',
+    mnemonic:
+        'A hand fires from a car while a club swings, and everyone starts to shoot.',
     components: ['車 — car', '殳 — club', '手 — hand'],
     difficulty: 43,
     frequency: 483,
@@ -25947,7 +26776,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '撤',
     meaning: 'withdraw',
     keyword: 'withdraw',
-    mnemonic: 'A hand with a stick helps bring up the child, then you withdraw.',
+    mnemonic:
+        'A hand with a stick helps bring up the child, then you withdraw.',
     components: ['扌 — hand', '育 — bring up', '攵 — stick'],
     difficulty: 45,
     frequency: 1377,
@@ -26169,8 +26999,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['トン', 'タイ', 'ダン', 'チョウ'],
     kunyomi: ['あつ'],
     commonWords: [
-      CommonWord(word: '敦厚', reading: 'とんこう', meaning: 'sincerity and kindheartedness'),
-      CommonWord(word: '敦盛草', reading: 'あつもりそう', meaning: 'large-flowered lady\'s slipper'),
+      CommonWord(
+        word: '敦厚',
+        reading: 'とんこう',
+        meaning: 'sincerity and kindheartedness',
+      ),
+      CommonWord(
+        word: '敦盛草',
+        reading: 'あつもりそう',
+        meaning: 'large-flowered lady\'s slipper',
+      ),
     ],
   ),
   KanjiCard(
@@ -26178,7 +27016,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '整',
     meaning: 'organize',
     keyword: 'organize',
-    mnemonic: 'A bundle struck by a stick until it is correct helps you organize.',
+    mnemonic:
+        'A bundle struck by a stick until it is correct helps you organize.',
     components: ['束 — bundle', '攵 — stick', '正 — correct'],
     difficulty: 54,
     frequency: 583,
@@ -26284,7 +27123,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '斗',
     meaning: 'Big Dipper',
     keyword: 'Big Dipper',
-    mnemonic: 'Looks like a ladle with ten drops, like the Big Dipper in the sky.',
+    mnemonic:
+        'Looks like a ladle with ten drops, like the Big Dipper in the sky.',
     components: ['十 — ten'],
     difficulty: 41,
     frequency: 1687,
@@ -26487,8 +27327,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '下旬', reading: 'げじゅん', meaning: 'last third of a month'),
-      CommonWord(word: '中旬', reading: 'ちゅうじゅん', meaning: 'middle ten days of a month'),
-      CommonWord(word: '上旬', reading: 'じょうじゅん', meaning: 'first third of a month'),
+      CommonWord(
+        word: '中旬',
+        reading: 'ちゅうじゅん',
+        meaning: 'middle ten days of a month',
+      ),
+      CommonWord(
+        word: '上旬',
+        reading: 'じょうじゅん',
+        meaning: 'first third of a month',
+      ),
     ],
   ),
   KanjiCard(
@@ -26616,7 +27464,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '昴',
     meaning: 'the Pleiades',
     keyword: 'the Pleiades',
-    mnemonic: 'The sun over two doors reveals the Pleiades, a cluster of stars.',
+    mnemonic:
+        'The sun over two doors reveals the Pleiades, a cluster of stars.',
     components: ['日 — sun', '卯 — two doors'],
     difficulty: 84,
     frequency: 2388,
@@ -26625,7 +27474,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['すばる'],
     commonWords: [
       CommonWord(word: '昴', reading: 'すばる', meaning: 'Pleiades'),
-      CommonWord(word: '昴星', reading: 'ぼうせい', meaning: 'Pleiades (Chinese astronomy)'),
+      CommonWord(
+        word: '昴星',
+        reading: 'ぼうせい',
+        meaning: 'Pleiades (Chinese astronomy)',
+      ),
     ],
   ),
   KanjiCard(
@@ -26658,8 +27511,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['シン'],
     kunyomi: ['すす'],
     commonWords: [
-      CommonWord(word: '晋山', reading: 'しんざん', meaning: 'taking up a new position as chief'),
-      CommonWord(word: '晋書', reading: 'しんじょ', meaning: 'History of the Jin Dynasty'),
+      CommonWord(
+        word: '晋山',
+        reading: 'しんざん',
+        meaning: 'taking up a new position as chief',
+      ),
+      CommonWord(
+        word: '晋書',
+        reading: 'しんじょ',
+        meaning: 'History of the Jin Dynasty',
+      ),
     ],
   ),
   KanjiCard(
@@ -26709,7 +27570,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['シン'],
     kunyomi: ['あした', 'とき', 'あさ'],
     commonWords: [
-      CommonWord(word: '晨朝', reading: 'じんじょう', meaning: 'around six o\'clock AM'),
+      CommonWord(
+        word: '晨朝',
+        reading: 'じんじょう',
+        meaning: 'around six o\'clock AM',
+      ),
       CommonWord(word: '晨鴨', reading: 'しのりがも', meaning: 'harlequin duck'),
     ],
   ),
@@ -26795,8 +27660,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['キ'],
     kunyomi: ['かが'],
     commonWords: [
-      CommonWord(word: '旭暉', reading: 'きょっき', meaning: 'rays of the rising sun'),
-      CommonWord(word: '夕暉', reading: 'せっき', meaning: 'rays of the setting sun'),
+      CommonWord(
+        word: '旭暉',
+        reading: 'きょっき',
+        meaning: 'rays of the rising sun',
+      ),
+      CommonWord(
+        word: '夕暉',
+        reading: 'せっき',
+        meaning: 'rays of the setting sun',
+      ),
     ],
   ),
   KanjiCard(
@@ -26841,7 +27714,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '暢',
     meaning: 'carefree',
     keyword: 'carefree',
-    mnemonic: 'You humbly say thanks under the sun and a waving flag, feeling carefree.',
+    mnemonic:
+        'You humbly say thanks under the sun and a waving flag, feeling carefree.',
     components: ['申 — humbly say', '日 — sun', '勿 — flag'],
     difficulty: 93,
     frequency: 2303,
@@ -26902,7 +27776,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['あけぼの'],
     commonWords: [
       CommonWord(word: '曙', reading: 'あけぼの', meaning: 'dawn'),
-      CommonWord(word: '曙貴', reading: 'あけたか', meaning: 'era during mid-1990s dominated by grand'),
+      CommonWord(
+        word: '曙貴',
+        reading: 'あけたか',
+        meaning: 'era during mid-1990s dominated by grand',
+      ),
     ],
   ),
   KanjiCard(
@@ -26952,7 +27830,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['サク'],
     kunyomi: ['ついたち'],
     commonWords: [
-      CommonWord(word: '正朔', reading: 'せいさく', meaning: 'beginning of the month or the year'),
+      CommonWord(
+        word: '正朔',
+        reading: 'せいさく',
+        meaning: 'beginning of the month or the year',
+      ),
       CommonWord(word: '八朔', reading: 'はっさく', meaning: 'Hassaku orange'),
     ],
   ),
@@ -27546,7 +28428,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '桜', reading: 'さくら', meaning: 'cherry tree'),
       CommonWord(word: '桜花', reading: 'おうか', meaning: 'cherry blossom'),
-      CommonWord(word: '八重桜', reading: 'やえざくら', meaning: 'double-flowered cherry tree'),
+      CommonWord(
+        word: '八重桜',
+        reading: 'やえざくら',
+        meaning: 'double-flowered cherry tree',
+      ),
     ],
   ),
   KanjiCard(
@@ -27582,7 +28468,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '梅', reading: 'うめ', meaning: 'Japanese apricot'),
       CommonWord(word: '梅雨', reading: 'つゆ', meaning: 'rainy season'),
-      CommonWord(word: '梅雨明け', reading: 'つゆあけ', meaning: 'end of the rainy season'),
+      CommonWord(
+        word: '梅雨明け',
+        reading: 'つゆあけ',
+        meaning: 'end of the rainy season',
+      ),
     ],
   ),
   KanjiCard(
@@ -27590,7 +28480,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '梓',
     meaning: 'catalpa tree',
     keyword: 'catalpa tree',
-    mnemonic: 'A tree with spicy bark used for printing blocks is the catalpa tree.',
+    mnemonic:
+        'A tree with spicy bark used for printing blocks is the catalpa tree.',
     components: ['木 — tree', '辛 — spicy'],
     difficulty: 86,
     frequency: 2337,
@@ -27616,7 +28507,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['こずえ', 'くすのき'],
     commonWords: [
       CommonWord(word: '末梢', reading: 'まっしょう', meaning: 'tip of a twig'),
-      CommonWord(word: '黄梢', reading: 'こうしょう', meaning: 'spring of yellow buds'),
+      CommonWord(
+        word: '黄梢',
+        reading: 'こうしょう',
+        meaning: 'spring of yellow buds',
+      ),
     ],
   ),
   KanjiCard(
@@ -27624,7 +28519,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '梧',
     meaning: 'Chinese parasol tree',
     keyword: 'parasol tree',
-    mnemonic: 'A tree where five mouths chatter in the shade is the Chinese parasol tree.',
+    mnemonic:
+        'A tree where five mouths chatter in the shade is the Chinese parasol tree.',
     components: ['木 — tree', '五 — five', '口 — mouth'],
     difficulty: 87,
     frequency: 2396,
@@ -27650,7 +28546,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['なし'],
     commonWords: [
       CommonWord(word: '梨', reading: 'なし', meaning: 'nashi'),
-      CommonWord(word: '山梨県', reading: 'やまなしけん', meaning: 'Yamanashi Prefecture'),
+      CommonWord(
+        word: '山梨県',
+        reading: 'やまなしけん',
+        meaning: 'Yamanashi Prefecture',
+      ),
     ],
   ),
   KanjiCard(
@@ -27686,7 +28586,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '将棋', reading: 'しょうぎ', meaning: 'shogi'),
       CommonWord(word: '棋聖', reading: 'きせい', meaning: 'great master of go'),
-      CommonWord(word: '棋士', reading: 'きし', meaning: 'professional shogi player'),
+      CommonWord(
+        word: '棋士',
+        reading: 'きし',
+        meaning: 'professional shogi player',
+      ),
     ],
   ),
   KanjiCard(
@@ -27747,7 +28651,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '椋',
     meaning: 'muku tree',
     keyword: 'muku tree',
-    mnemonic: 'A tree in the capital loses its leaves each fall, the muku tree.',
+    mnemonic:
+        'A tree in the capital loses its leaves each fall, the muku tree.',
     components: ['木 — tree', '京 — capital'],
     difficulty: 91,
     frequency: 2397,
@@ -27790,7 +28695,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['しら'],
     commonWords: [
       CommonWord(word: '検査', reading: 'けんさ', meaning: 'inspection'),
-      CommonWord(word: '検察', reading: 'けんさつ', meaning: 'criminal investigation'),
+      CommonWord(
+        word: '検察',
+        reading: 'けんさつ',
+        meaning: 'criminal investigation',
+      ),
       CommonWord(word: '検討', reading: 'けんとう', meaning: 'consideration'),
     ],
   ),
@@ -27799,7 +28708,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '椰',
     meaning: 'coconut tree',
     keyword: 'coconut tree',
-    mnemonic: 'A tall tree with ear-shaped leaves near the city is a coconut tree.',
+    mnemonic:
+        'A tall tree with ear-shaped leaves near the city is a coconut tree.',
     components: ['木 — tree', '耳 — ear', '阝 — city'],
     difficulty: 94,
     frequency: 2398,
@@ -27825,7 +28735,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['つばき'],
     commonWords: [
       CommonWord(word: '椿', reading: 'つばき', meaning: 'common camellia'),
-      CommonWord(word: '寒椿', reading: 'かんつばき', meaning: 'camellia-like plant native to China'),
+      CommonWord(
+        word: '寒椿',
+        reading: 'かんつばき',
+        meaning: 'camellia-like plant native to China',
+      ),
     ],
   ),
   KanjiCard(
@@ -27963,7 +28877,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['つき'],
     commonWords: [
       CommonWord(word: '槻', reading: 'けやき', meaning: 'Japanese zelkova'),
-      CommonWord(word: '若槻養護学校', reading: 'わかつきようごがっこう', meaning: 'Wakatsuki Special Needs School'),
+      CommonWord(
+        word: '若槻養護学校',
+        reading: 'わかつきようごがっこう',
+        meaning: 'Wakatsuki Special Needs School',
+      ),
     ],
   ),
   KanjiCard(
@@ -27981,7 +28899,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '浴槽', reading: 'よくそう', meaning: 'bathtub'),
       CommonWord(word: '水槽', reading: 'すいそう', meaning: 'water tank'),
-      CommonWord(word: '浄化槽', reading: 'じょうかそう', meaning: 'water-purification tank'),
+      CommonWord(
+        word: '浄化槽',
+        reading: 'じょうかそう',
+        meaning: 'water-purification tank',
+      ),
     ],
   ),
   KanjiCard(
@@ -28086,7 +29008,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['まゆみ'],
     commonWords: [
       CommonWord(word: '黒檀', reading: 'こくたん', meaning: 'ebony'),
-      CommonWord(word: '檀君', reading: 'だんくん', meaning: 'mythical founder of Korea'),
+      CommonWord(
+        word: '檀君',
+        reading: 'だんくん',
+        meaning: 'mythical founder of Korea',
+      ),
     ],
   ),
   KanjiCard(
@@ -28094,7 +29020,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '欄',
     meaning: 'column',
     keyword: 'column',
-    mnemonic: 'Wood from a tree made into a rail beside the gate forms a column.',
+    mnemonic:
+        'Wood from a tree made into a rail beside the gate forms a column.',
     components: ['木 — tree', '門 — gate'],
     difficulty: 88,
     frequency: 1469,
@@ -28173,7 +29100,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '借款', reading: 'しゃっかん', meaning: 'loan'),
-      CommonWord(word: '定款', reading: 'ていかん', meaning: 'articles of incorporation'),
+      CommonWord(
+        word: '定款',
+        reading: 'ていかん',
+        meaning: 'articles of incorporation',
+      ),
       CommonWord(word: '約款', reading: 'やっかん', meaning: 'agreement'),
     ],
   ),
@@ -28182,7 +29113,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '歓',
     meaning: 'delight',
     keyword: 'delight',
-    mnemonic: 'A bird in the grass sings with its beak open like a yawn, pure delight.',
+    mnemonic:
+        'A bird in the grass sings with its beak open like a yawn, pure delight.',
     components: ['艹 — grass', '隹 — bird', '欠 — yawn'],
     difficulty: 67,
     frequency: 1286,
@@ -28208,7 +29140,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ジュン'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '殉職', reading: 'じゅんしょく', meaning: 'dying at one\'s post'),
+      CommonWord(
+        word: '殉職',
+        reading: 'じゅんしょく',
+        meaning: 'dying at one\'s post',
+      ),
       CommonWord(word: '殉難', reading: 'じゅんなん', meaning: 'martyrdom'),
     ],
   ),
@@ -28217,7 +29153,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '殊',
     meaning: 'particularly',
     keyword: 'particularly',
-    mnemonic: 'Bones painted bright vermilion look particularly special to everyone.',
+    mnemonic:
+        'Bones painted bright vermilion look particularly special to everyone.',
     components: ['歹 — bones', '朱 — vermilion'],
     difficulty: 53,
     frequency: 1293,
@@ -28226,8 +29163,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['こと'],
     commonWords: [
       CommonWord(word: '特殊', reading: 'とくしゅ', meaning: 'special'),
-      CommonWord(word: '殊勲', reading: 'しゅくん', meaning: 'distinguished services'),
-      CommonWord(word: '特殊法人', reading: 'とくしゅほうじん', meaning: 'semigovernmental corporation'),
+      CommonWord(
+        word: '殊勲',
+        reading: 'しゅくん',
+        meaning: 'distinguished services',
+      ),
+      CommonWord(
+        word: '特殊法人',
+        reading: 'とくしゅほうじん',
+        meaning: 'semigovernmental corporation',
+      ),
     ],
   ),
   KanjiCard(
@@ -28401,7 +29346,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['タ', 'タイ'],
     kunyomi: ['おご', 'にご', 'よな'],
     commonWords: [
-      CommonWord(word: 'ご無沙汰', reading: 'ごぶさた', meaning: 'not writing or contacting for a while'),
+      CommonWord(
+        word: 'ご無沙汰',
+        reading: 'ごぶさた',
+        meaning: 'not writing or contacting for a while',
+      ),
       CommonWord(word: '淘汰', reading: 'とうた', meaning: 'weeding out'),
     ],
   ),
@@ -28455,7 +29404,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['サ', 'シャ'],
     kunyomi: ['すな', 'よなげる'],
     commonWords: [
-      CommonWord(word: 'ご無沙汰', reading: 'ごぶさた', meaning: 'not writing or contacting for a while'),
+      CommonWord(
+        word: 'ご無沙汰',
+        reading: 'ごぶさた',
+        meaning: 'not writing or contacting for a while',
+      ),
       CommonWord(word: '沙汰', reading: 'さた', meaning: 'affair'),
     ],
   ),
@@ -28528,7 +29481,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '沿岸', reading: 'えんがん', meaning: 'coast'),
       CommonWord(word: '沿い', reading: 'ぞい', meaning: 'along'),
-      CommonWord(word: '沿線', reading: 'えんせん', meaning: 'places alongside a railway line, bus'),
+      CommonWord(
+        word: '沿線',
+        reading: 'えんせん',
+        meaning: 'places alongside a railway line, bus',
+      ),
     ],
   ),
   KanjiCard(
@@ -28580,7 +29537,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['キュウ'],
     kunyomi: ['な'],
     commonWords: [
-      CommonWord(word: '悔し泣き', reading: 'くやしなき', meaning: 'crying from vexation'),
+      CommonWord(
+        word: '悔し泣き',
+        reading: 'くやしなき',
+        meaning: 'crying from vexation',
+      ),
       CommonWord(word: '泣き', reading: 'なき', meaning: 'weeping'),
       CommonWord(word: '泣き声', reading: 'なきごえ', meaning: 'cry'),
     ],
@@ -28634,7 +29595,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['つ'],
     commonWords: [
       CommonWord(word: '津波', reading: 'つなみ', meaning: 'tsunami'),
-      CommonWord(word: '興味津々', reading: 'きょうみしんしん', meaning: 'very interesting'),
+      CommonWord(
+        word: '興味津々',
+        reading: 'きょうみしんしん',
+        meaning: 'very interesting',
+      ),
     ],
   ),
   KanjiCard(
@@ -28774,7 +29739,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['うら'],
     commonWords: [
       CommonWord(word: '浦', reading: 'うら', meaning: 'inlet'),
-      CommonWord(word: '津々浦々', reading: 'つつうらうら', meaning: 'all over the country'),
+      CommonWord(
+        word: '津々浦々',
+        reading: 'つつうらうら',
+        meaning: 'all over the country',
+      ),
     ],
   ),
   KanjiCard(
@@ -28817,7 +29786,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '浸',
     meaning: 'soak',
     keyword: 'soak',
-    mnemonic: 'Water covers one hand under the cover, then the other hand, until both soak.',
+    mnemonic:
+        'Water covers one hand under the cover, then the other hand, until both soak.',
     components: ['氵 — water', '彐 — hand', '冖 — cover', '又 — hand'],
     difficulty: 70,
     frequency: 1504,
@@ -28844,7 +29814,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['はて'],
     commonWords: [
       CommonWord(word: '生涯', reading: 'しょうがい', meaning: 'life'),
-      CommonWord(word: '生涯教育', reading: 'しょうがいきょういく', meaning: 'lifelong education'),
+      CommonWord(
+        word: '生涯教育',
+        reading: 'しょうがいきょういく',
+        meaning: 'lifelong education',
+      ),
     ],
   ),
   KanjiCard(
@@ -29098,7 +30072,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '滅',
     meaning: 'perish',
     keyword: 'perish',
-    mnemonic: 'Water, fire, and a spear come together, and everything will perish.',
+    mnemonic:
+        'Water, fire, and a spear come together, and everything will perish.',
     components: ['氵 — water', '火 — fire', '戈 — spear'],
     difficulty: 79,
     frequency: 1051,
@@ -29275,7 +30250,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '漫',
     meaning: 'comics',
     keyword: 'comics',
-    mnemonic: 'A hand splashes water colors under the sun and a net to draw comics.',
+    mnemonic:
+        'A hand splashes water colors under the sun and a net to draw comics.',
     components: ['氵 — water', '日 — sun', '罒 — net', '又 — hand'],
     difficulty: 84,
     frequency: 1199,
@@ -29318,7 +30294,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ソウ', 'シュウ', 'ス'],
     kunyomi: ['くちすす', 'くちそそ', 'うがい', 'すす'],
     commonWords: [
-      CommonWord(word: '盥漱', reading: 'かんそう', meaning: 'washing one\'s hands and rinsing one\'s'),
+      CommonWord(
+        word: '盥漱',
+        reading: 'かんそう',
+        meaning: 'washing one\'s hands and rinsing one\'s',
+      ),
       CommonWord(word: '漱ぐ', reading: 'くちすすぐ', meaning: 'to gargle'),
     ],
   ),
@@ -29453,7 +30433,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '澪',
     meaning: 'water route',
     keyword: 'water route',
-    mnemonic: 'Water lanes where rain falls and orders guide ships are the water route.',
+    mnemonic:
+        'Water lanes where rain falls and orders guide ships are the water route.',
     components: ['氵 — water', '雨 — rain', '令 — orders'],
     difficulty: 97,
     frequency: 2402,
@@ -29461,7 +30442,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['レイ'],
     kunyomi: ['みお'],
     commonWords: [
-      CommonWord(word: '澪標', reading: 'みおつくし', meaning: 'marks in a water channel'),
+      CommonWord(
+        word: '澪標',
+        reading: 'みおつくし',
+        meaning: 'marks in a water channel',
+      ),
       CommonWord(word: '澪', reading: 'みお', meaning: 'waterway'),
     ],
   ),
@@ -29470,7 +30455,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '激',
     meaning: 'intense',
     keyword: 'intense',
-    mnemonic: 'A stick strikes the water in every direction into white spray, so intense.',
+    mnemonic:
+        'A stick strikes the water in every direction into white spray, so intense.',
     components: ['氵 — water', '白 — white', '方 — direction', '攵 — stick'],
     difficulty: 48,
     frequency: 653,
@@ -29515,7 +30501,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['みだ'],
     commonWords: [
       CommonWord(word: '氾濫', reading: 'はんらん', meaning: 'overflowing'),
-      CommonWord(word: '濫伐', reading: 'らんばつ', meaning: 'reckless deforestation'),
+      CommonWord(
+        word: '濫伐',
+        reading: 'らんばつ',
+        meaning: 'reckless deforestation',
+      ),
     ],
   ),
   KanjiCard(
@@ -29807,7 +30797,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '爵',
     meaning: 'baron',
     keyword: 'baron',
-    mnemonic: 'A claw lifts a goblet with careful measurement to toast the baron.',
+    mnemonic:
+        'A claw lifts a goblet with careful measurement to toast the baron.',
     components: ['爫 — claw', '寸 — measurement'],
     difficulty: 93,
     frequency: 1805,
@@ -30072,7 +31063,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '猶',
     meaning: 'furthermore',
     keyword: 'furthermore',
-    mnemonic: 'An animal drinks from the wine jar, and furthermore, it wants more.',
+    mnemonic:
+        'An animal drinks from the wine jar, and furthermore, it wants more.',
     components: ['犭 — animal', '酉 — wine'],
     difficulty: 88,
     frequency: 1999,
@@ -30081,8 +31073,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['なお'],
     commonWords: [
       CommonWord(word: '猶予', reading: 'ゆうよ', meaning: 'postponement'),
-      CommonWord(word: '執行猶予', reading: 'しっこうゆうよ', meaning: 'stay of execution'),
-      CommonWord(word: '起訴猶予', reading: 'きそゆうよ', meaning: 'suspension of indictment'),
+      CommonWord(
+        word: '執行猶予',
+        reading: 'しっこうゆうよ',
+        meaning: 'stay of execution',
+      ),
+      CommonWord(
+        word: '起訴猶予',
+        reading: 'きそゆうよ',
+        meaning: 'suspension of indictment',
+      ),
     ],
   ),
   KanjiCard(
@@ -30100,7 +31100,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '猿', reading: 'さる', meaning: 'monkey'),
       CommonWord(word: '類人猿', reading: 'るいじんえん', meaning: 'anthropoid ape'),
-      CommonWord(word: '犬猿の仲', reading: 'けんえんのなか', meaning: 'like cats and dogs'),
+      CommonWord(
+        word: '犬猿の仲',
+        reading: 'けんえんのなか',
+        meaning: 'like cats and dogs',
+      ),
     ],
   ),
   KanjiCard(
@@ -30144,7 +31148,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '獲',
     meaning: 'capture',
     keyword: 'capture',
-    mnemonic: 'An animal snatches a bird in the grass with its hand to capture it.',
+    mnemonic:
+        'An animal snatches a bird in the grass with its hand to capture it.',
     components: ['犭 — animal', '艹 — grass', '隹 — bird', '又 — hand'],
     difficulty: 66,
     frequency: 1074,
@@ -30215,7 +31220,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '玲',
     meaning: 'sound of jewels',
     keyword: 'sound of jewels',
-    mnemonic: 'A king gives orders, and his crown rings with the sound of jewels.',
+    mnemonic:
+        'A king gives orders, and his crown rings with the sound of jewels.',
     components: ['王 — king', '令 — orders'],
     difficulty: 54,
     frequency: 2268,
@@ -30241,7 +31247,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['たま'],
     commonWords: [
       CommonWord(word: '真珠', reading: 'しんじゅ', meaning: 'pearl'),
-      CommonWord(word: '珠算', reading: 'しゅざん', meaning: 'calculation on an abacus'),
+      CommonWord(
+        word: '珠算',
+        reading: 'しゅざん',
+        meaning: 'calculation on an abacus',
+      ),
       CommonWord(word: '数珠', reading: 'じゅず', meaning: 'rosary'),
     ],
   ),
@@ -30277,7 +31287,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '琉球', reading: 'りゅうきゅう', meaning: 'Ryukyu'),
-      CommonWord(word: '琉球語', reading: 'りゅうきゅうご', meaning: 'Ryukyuan languages'),
+      CommonWord(
+        word: '琉球語',
+        reading: 'りゅうきゅうご',
+        meaning: 'Ryukyuan languages',
+      ),
     ],
   ),
   KanjiCard(
@@ -30285,7 +31299,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '琢',
     meaning: 'polish gems',
     keyword: 'polish gems',
-    mnemonic: 'A king carefully polishes a little pig-shaped jewel, the way you polish gems.',
+    mnemonic:
+        'A king carefully polishes a little pig-shaped jewel, the way you polish gems.',
     components: ['王 — king', '豕 — pig'],
     difficulty: 81,
     frequency: 2281,
@@ -30294,7 +31309,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['みが'],
     commonWords: [
       CommonWord(word: '琢磨', reading: 'たくま', meaning: 'polish'),
-      CommonWord(word: '切磋琢磨', reading: 'せっさたくま', meaning: 'diligent application'),
+      CommonWord(
+        word: '切磋琢磨',
+        reading: 'せっさたくま',
+        meaning: 'diligent application',
+      ),
     ],
   ),
   KanjiCard(
@@ -30328,7 +31347,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['こと'],
     commonWords: [
       CommonWord(word: '琴', reading: 'こと', meaning: 'koto'),
-      CommonWord(word: '一弦琴', reading: 'いちげんきん', meaning: 'single-stringed Japanese zither'),
+      CommonWord(
+        word: '一弦琴',
+        reading: 'いちげんきん',
+        meaning: 'single-stringed Japanese zither',
+      ),
     ],
   ),
   KanjiCard(
@@ -30378,8 +31401,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ズイ', 'スイ'],
     kunyomi: ['みず', 'しるし'],
     commonWords: [
-      CommonWord(word: '瑞宝章', reading: 'ずいほうしょう', meaning: 'Orders of the Sacred Treasure'),
-      CommonWord(word: '瑞々しい', reading: 'みずみずしい', meaning: 'fresh and youthful'),
+      CommonWord(
+        word: '瑞宝章',
+        reading: 'ずいほうしょう',
+        meaning: 'Orders of the Sacred Treasure',
+      ),
+      CommonWord(
+        word: '瑞々しい',
+        reading: 'みずみずしい',
+        meaning: 'fresh and youthful',
+      ),
     ],
   ),
   KanjiCard(
@@ -30500,7 +31531,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['はじ'],
     commonWords: [
       CommonWord(word: '年甫', reading: 'ねんぽ', meaning: 'beginning of the year'),
-      CommonWord(word: '新甫', reading: 'しんぽ', meaning: 'new futures on the first trading'),
+      CommonWord(
+        word: '新甫',
+        reading: 'しんぽ',
+        meaning: 'new futures on the first trading',
+      ),
     ],
   ),
   KanjiCard(
@@ -30543,7 +31578,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '畝',
     meaning: 'furrow',
     keyword: 'furrow',
-    mnemonic: 'Under a lid, a rice field plowed for a long time gets a deep furrow.',
+    mnemonic:
+        'Under a lid, a rice field plowed for a long time gets a deep furrow.',
     components: ['亠 — lid', '田 — rice field', '久 — long time'],
     difficulty: 93,
     frequency: 2202,
@@ -30606,7 +31642,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '免疫', reading: 'めんえき', meaning: 'immunity'),
       CommonWord(word: '検疫', reading: 'けんえき', meaning: 'quarantine'),
-      CommonWord(word: '防疫', reading: 'ぼうえき', meaning: 'communicable disease control'),
+      CommonWord(
+        word: '防疫',
+        reading: 'ぼうえき',
+        meaning: 'communicable disease control',
+      ),
     ],
   ),
   KanjiCard(
@@ -30632,7 +31672,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '症',
     meaning: 'symptoms',
     keyword: 'symptoms',
-    mnemonic: 'On the sickbed, the doctor checks what is correct in the symptoms.',
+    mnemonic:
+        'On the sickbed, the doctor checks what is correct in the symptoms.',
     components: ['疒 — sickbed', '正 — correct'],
     difficulty: 30,
     frequency: 954,
@@ -30667,7 +31708,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '痢',
     meaning: 'diarrhea',
     keyword: 'diarrhea',
-    mnemonic: 'On the sickbed, food that profits nobody rushes through, diarrhea.',
+    mnemonic:
+        'On the sickbed, food that profits nobody rushes through, diarrhea.',
     components: ['疒 — sickbed', '利 — profit'],
     difficulty: 77,
     frequency: 2161,
@@ -30702,7 +31744,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '癒',
     meaning: 'heal',
     keyword: 'heal',
-    mnemonic: 'On the sickbed, a heart on a boat grows calm and starts to heal.',
+    mnemonic:
+        'On the sickbed, a heart on a boat grows calm and starts to heal.',
     components: ['疒 — sickbed', '俞 — boat', '心 — heart'],
     difficulty: 97,
     frequency: 1592,
@@ -30763,8 +31806,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['コウ'],
     kunyomi: ['さつき'],
     commonWords: [
-      CommonWord(word: '皐月鱒', reading: 'さつきます', meaning: 'sea-run variety of red-spotted masu'),
-      CommonWord(word: '皐月晴れ', reading: 'さつきばれ', meaning: 'fine weather during the rainy season'),
+      CommonWord(
+        word: '皐月鱒',
+        reading: 'さつきます',
+        meaning: 'sea-run variety of red-spotted masu',
+      ),
+      CommonWord(
+        word: '皐月晴れ',
+        reading: 'さつきばれ',
+        meaning: 'fine weather during the rainy season',
+      ),
     ],
   ),
   KanjiCard(
@@ -30781,7 +31832,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['しろ', 'ひか'],
     commonWords: [
       CommonWord(word: '皓歯', reading: 'こうし', meaning: 'pearly white teeth'),
-      CommonWord(word: '皓礬', reading: 'こうばん', meaning: 'zinc sulfate heptahydrate'),
+      CommonWord(
+        word: '皓礬',
+        reading: 'こうばん',
+        meaning: 'zinc sulfate heptahydrate',
+      ),
     ],
   ),
   KanjiCard(
@@ -30907,7 +31962,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '盲導犬', reading: 'もうどうけん', meaning: 'guide dog'),
       CommonWord(word: '盲人', reading: 'もうじん', meaning: 'blind person'),
-      CommonWord(word: '盲学校', reading: 'もうがっこう', meaning: 'school for the blind'),
+      CommonWord(
+        word: '盲学校',
+        reading: 'もうがっこう',
+        meaning: 'school for the blind',
+      ),
     ],
   ),
   KanjiCard(
@@ -31066,7 +32125,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['むつ'],
     commonWords: [
       CommonWord(word: '親睦', reading: 'しんぼく', meaning: 'friendship'),
-      CommonWord(word: '親睦会', reading: 'しんぼくかい', meaning: 'informal social gathering'),
+      CommonWord(
+        word: '親睦会',
+        reading: 'しんぼくかい',
+        meaning: 'informal social gathering',
+      ),
     ],
   ),
   KanjiCard(
@@ -31126,7 +32189,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '矛',
     meaning: 'halberd',
     keyword: 'halberd',
-    mnemonic: 'Looks like a long pole with a hooked blade, a halberd for battle.',
+    mnemonic:
+        'Looks like a long pole with a hooked blade, a halberd for battle.',
     components: [],
     difficulty: 40,
     frequency: 1683,
@@ -31136,7 +32200,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '矛盾', reading: 'むじゅん', meaning: 'contradiction'),
       CommonWord(word: '矛先', reading: 'ほこさき', meaning: 'point of a spear'),
-      CommonWord(word: '矛', reading: 'ほこ', meaning: 'long-handled Chinese spear'),
+      CommonWord(
+        word: '矛',
+        reading: 'ほこ',
+        meaning: 'long-handled Chinese spear',
+      ),
     ],
   ),
   KanjiCard(
@@ -31232,7 +32300,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '硫',
     meaning: 'sulfur',
     keyword: 'sulfur',
-    mnemonic: 'A stone with yellow water flowing from it like a baby\'s bath is sulfur.',
+    mnemonic:
+        'A stone with yellow water flowing from it like a baby\'s bath is sulfur.',
     components: ['石 — stone', '㐬 — baby'],
     difficulty: 73,
     frequency: 1971,
@@ -31275,7 +32344,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ヒ'],
     kunyomi: ['いしぶみ'],
     commonWords: [
-      CommonWord(word: '碑', reading: 'いしぶみ', meaning: 'stone monument bearing an inscription'),
+      CommonWord(
+        word: '碑',
+        reading: 'いしぶみ',
+        meaning: 'stone monument bearing an inscription',
+      ),
       CommonWord(word: '記念碑', reading: 'きねんひ', meaning: 'commemorative plaque'),
       CommonWord(word: '碑文', reading: 'ひぶん', meaning: 'inscription'),
     ],
@@ -31371,7 +32444,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '礎',
     meaning: 'cornerstone',
     keyword: 'cornerstone',
-    mnemonic: 'A stone in the woods under a leg holds up the house, the cornerstone.',
+    mnemonic:
+        'A stone in the woods under a leg holds up the house, the cornerstone.',
     components: ['石 — stone', '林 — woods', '疋 — leg'],
     difficulty: 78,
     frequency: 1210,
@@ -31398,7 +32472,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '福祉', reading: 'ふくし', meaning: 'welfare'),
       CommonWord(word: '社会福祉', reading: 'しゃかいふくし', meaning: 'social welfare'),
-      CommonWord(word: '老人福祉', reading: 'ろうじんふくし', meaning: 'welfare for the aged'),
+      CommonWord(
+        word: '老人福祉',
+        reading: 'ろうじんふくし',
+        meaning: 'welfare for the aged',
+      ),
     ],
   ),
   KanjiCard(
@@ -31467,7 +32545,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ロク'],
     kunyomi: ['さいわ', 'ふち'],
     commonWords: [
-      CommonWord(word: '加禄', reading: 'かろく', meaning: 'increase in a samurai\'s stipend'),
+      CommonWord(
+        word: '加禄',
+        reading: 'かろく',
+        meaning: 'increase in a samurai\'s stipend',
+      ),
       CommonWord(word: '貫禄', reading: 'かんろく', meaning: 'presence'),
     ],
   ),
@@ -31537,7 +32619,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ひい'],
     commonWords: [
       CommonWord(word: '優秀', reading: 'ゆうしゅう', meaning: 'superior'),
-      CommonWord(word: '秀作', reading: 'しゅうさく', meaning: 'excellent (piece of) work'),
+      CommonWord(
+        word: '秀作',
+        reading: 'しゅうさく',
+        meaning: 'excellent (piece of) work',
+      ),
       CommonWord(word: '秀才', reading: 'しゅうさい', meaning: 'bright person'),
     ],
   ),
@@ -31685,7 +32771,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '稜',
     meaning: 'sharp edge',
     keyword: 'sharp edge',
-    mnemonic: 'Grain stalks on the earth are cut by passing feet to a sharp edge.',
+    mnemonic:
+        'Grain stalks on the earth are cut by passing feet to a sharp edge.',
     components: ['禾 — grain', '土 — earth', '夂 — feet'],
     difficulty: 97,
     frequency: 2294,
@@ -31693,7 +32780,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['リョウ', 'ロウ'],
     kunyomi: ['いつ', 'かど'],
     commonWords: [
-      CommonWord(word: '五稜郭', reading: 'ごりょうかく', meaning: 'five-sided fortification'),
+      CommonWord(
+        word: '五稜郭',
+        reading: 'ごりょうかく',
+        meaning: 'five-sided fortification',
+      ),
       CommonWord(word: '五稜堡', reading: 'ごりょうほ', meaning: 'five-sided fort'),
     ],
   ),
@@ -31728,7 +32819,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['カ'],
     kunyomi: ['かせ'],
     commonWords: [
-      CommonWord(word: '出稼ぎ', reading: 'でかせぎ', meaning: 'working away from home'),
+      CommonWord(
+        word: '出稼ぎ',
+        reading: 'でかせぎ',
+        meaning: 'working away from home',
+      ),
       CommonWord(word: '稼ぎ', reading: 'かせぎ', meaning: 'earnings'),
       CommonWord(word: '稼働', reading: 'かどう', meaning: 'operation'),
     ],
@@ -31747,7 +32842,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['わら', 'したがき'],
     commonWords: [
       CommonWord(word: '原稿', reading: 'げんこう', meaning: 'manuscript'),
-      CommonWord(word: '原稿用紙', reading: 'げんこうようし', meaning: 'Japanese writing paper'),
+      CommonWord(
+        word: '原稿用紙',
+        reading: 'げんこうようし',
+        meaning: 'Japanese writing paper',
+      ),
       CommonWord(word: '投稿', reading: 'とうこう', meaning: 'contribution'),
     ],
   ),
@@ -31791,7 +32890,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '穏',
     meaning: 'calm',
     keyword: 'calm',
-    mnemonic: 'Grain sways gently, a claw and hand rest, and the heart is calm.',
+    mnemonic:
+        'Grain sways gently, a claw and hand rest, and the heart is calm.',
     components: ['禾 — grain', '爫 — claw', '彐 — hand', '心 — heart'],
     difficulty: 86,
     frequency: 1639,
@@ -31817,7 +32917,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ジョウ'],
     kunyomi: ['わら', 'ゆたか'],
     commonWords: [
-      CommonWord(word: '豊穣', reading: 'ほうじょう', meaning: 'abundant (grain) crop'),
+      CommonWord(
+        word: '豊穣',
+        reading: 'ほうじょう',
+        meaning: 'abundant (grain) crop',
+      ),
       CommonWord(word: '穣', reading: 'じょう', meaning: '10^28'),
     ],
   ),
@@ -31826,7 +32930,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '穫',
     meaning: 'harvest',
     keyword: 'harvest',
-    mnemonic: 'A hand grabs the grain in the grass before the bird can, the harvest.',
+    mnemonic:
+        'A hand grabs the grain in the grass before the bird can, the harvest.',
     components: ['禾 — grain', '艹 — grass', '隹 — bird', '又 — hand'],
     difficulty: 81,
     frequency: 1912,
@@ -31878,7 +32983,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '窒',
     meaning: 'suffocate',
     keyword: 'suffocate',
-    mnemonic: 'Something arrives and blocks the hole, and you start to suffocate.',
+    mnemonic:
+        'Something arrives and blocks the hole, and you start to suffocate.',
     components: ['穴 — hole', '至 — arrive'],
     difficulty: 62,
     frequency: 2048,
@@ -31957,7 +33063,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ドウ', 'シュン'],
     kunyomi: ['わらわ', 'わらべ', 'おわ'],
     commonWords: [
-      CommonWord(word: '竣工', reading: 'しゅんこう', meaning: 'completion of construction'),
+      CommonWord(
+        word: '竣工',
+        reading: 'しゅんこう',
+        meaning: 'completion of construction',
+      ),
       CommonWord(word: '竣成', reading: 'しゅんせい', meaning: 'completion'),
     ],
   ),
@@ -31992,7 +33102,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ショウ', 'ソウ'],
     kunyomi: ['ふえ'],
     commonWords: [
-      CommonWord(word: '笙', reading: 'しょう', meaning: 'traditional Japanese wind instrument'),
+      CommonWord(
+        word: '笙',
+        reading: 'しょう',
+        meaning: 'traditional Japanese wind instrument',
+      ),
       CommonWord(word: '笙の笛', reading: 'しょうのふえ', meaning: 'shō'),
     ],
   ),
@@ -32089,7 +33203,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '箇',
     meaning: 'counter for items',
     keyword: 'item counter',
-    mnemonic: 'Bamboo hardens into separate pieces, counted with the item counter.',
+    mnemonic:
+        'Bamboo hardens into separate pieces, counted with the item counter.',
     components: ['⺮ — bamboo', '固 — harden'],
     difficulty: 96,
     frequency: 1776,
@@ -32124,7 +33239,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '範',
     meaning: 'scope',
     keyword: 'scope',
-    mnemonic: 'A crouching worker builds a car from a bamboo frame, wide in scope.',
+    mnemonic:
+        'A crouching worker builds a car from a bamboo frame, wide in scope.',
     components: ['⺮ — bamboo', '車 — car', '㔾 — crouch'],
     difficulty: 56,
     frequency: 1018,
@@ -32159,7 +33275,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '簿',
     meaning: 'register',
     keyword: 'register',
-    mnemonic: 'Bamboo slips stained with water are kept behind a fence in the register.',
+    mnemonic:
+        'Bamboo slips stained with water are kept behind a fence in the register.',
     components: ['⺮ — bamboo', '氵 — water', '甫 — fence'],
     difficulty: 72,
     frequency: 1561,
@@ -32169,7 +33286,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '名簿', reading: 'めいぼ', meaning: 'register of names'),
       CommonWord(word: '帳簿', reading: 'ちょうぼ', meaning: 'account book'),
-      CommonWord(word: '家計簿', reading: 'かけいぼ', meaning: 'household account book'),
+      CommonWord(
+        word: '家計簿',
+        reading: 'かけいぼ',
+        meaning: 'household account book',
+      ),
     ],
   ),
   KanjiCard(
@@ -32401,7 +33522,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['おおづな', 'つな', 'つなぐ'],
     commonWords: [
       CommonWord(word: '八紘', reading: 'はっこう', meaning: 'the eight directions'),
-      CommonWord(word: '八紘一宇', reading: 'はっこういちう', meaning: 'universal brotherhood'),
+      CommonWord(
+        word: '八紘一宇',
+        reading: 'はっこういちう',
+        meaning: 'universal brotherhood',
+      ),
     ],
   ),
   KanjiCard(
@@ -32553,7 +33678,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     meaning: 'gentleman',
     keyword: 'gentleman',
     disambiguation: 'well-dressed man',
-    mnemonic: 'Thread woven into a belt for one who humbly says thanks, a gentleman.',
+    mnemonic:
+        'Thread woven into a belt for one who humbly says thanks, a gentleman.',
     components: ['糹 — thread', '申 — humbly say'],
     difficulty: 63,
     frequency: 1852,
@@ -32562,7 +33688,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '紳士', reading: 'しんし', meaning: 'gentleman'),
-      CommonWord(word: '紳士協定', reading: 'しんしきょうてい', meaning: 'gentlemen\'s agreement'),
+      CommonWord(
+        word: '紳士協定',
+        reading: 'しんしきょうてい',
+        meaning: 'gentlemen\'s agreement',
+      ),
     ],
   ),
   KanjiCard(
@@ -32641,7 +33771,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '絢',
     meaning: 'brilliant fabric design',
     keyword: 'brilliant fabric design',
-    mnemonic: 'Thread woven for a ten-day period becomes a brilliant fabric design.',
+    mnemonic:
+        'Thread woven for a ten-day period becomes a brilliant fabric design.',
     components: ['糹 — thread', '旬 — ten-day period'],
     difficulty: 82,
     frequency: 2340,
@@ -32712,7 +33843,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '綜',
     meaning: 'weave together',
     keyword: 'weave together',
-    mnemonic: 'Threads gathered by one religion weave together into a single cloth.',
+    mnemonic:
+        'Threads gathered by one religion weave together into a single cloth.',
     components: ['糹 — thread', '宗 — religion'],
     difficulty: 97,
     frequency: 2313,
@@ -32747,7 +33879,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '綱',
     meaning: 'cable',
     keyword: 'cable',
-    mnemonic: 'Thread twisted into a rope as strong as a mount is a cable, a ship\'s thick rope.',
+    mnemonic:
+        'Thread twisted into a rope as strong as a mount is a cable, a ship\'s thick rope.',
     components: ['糹 — thread', '岡 — mount'],
     difficulty: 63,
     frequency: 1220,
@@ -32774,7 +33907,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['あみ'],
     commonWords: [
       CommonWord(word: '網', reading: 'あみ', meaning: 'net'),
-      CommonWord(word: '通信網', reading: 'つうしんもう', meaning: 'communications network'),
+      CommonWord(
+        word: '通信網',
+        reading: 'つうしんもう',
+        meaning: 'communications network',
+      ),
       CommonWord(word: '網膜', reading: 'もうまく', meaning: 'retina'),
     ],
   ),
@@ -32817,7 +33954,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '綾',
     meaning: 'twill',
     keyword: 'twill',
-    mnemonic: 'Thread crosses over and under on walking feet in a twill design.',
+    mnemonic:
+        'Thread crosses over and under on walking feet in a twill design.',
     components: ['糹 — thread', '夂 — feet'],
     difficulty: 87,
     frequency: 1711,
@@ -32825,7 +33963,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['リン'],
     kunyomi: ['あや'],
     commonWords: [
-      CommonWord(word: '綾錦', reading: 'あやにしき', meaning: 'twill damask and brocade'),
+      CommonWord(
+        word: '綾錦',
+        reading: 'あやにしき',
+        meaning: 'twill damask and brocade',
+      ),
       CommonWord(word: '綾糸', reading: 'あやいと', meaning: 'colored thread'),
     ],
   ),
@@ -32905,7 +34047,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '緯',
     meaning: 'horizontal',
     keyword: 'horizontal',
-    mnemonic: 'Thread woven straight across a piece of leather runs horizontal.',
+    mnemonic:
+        'Thread woven straight across a piece of leather runs horizontal.',
     components: ['糹 — thread', '韋 — leather'],
     difficulty: 89,
     frequency: 1490,
@@ -32950,7 +34093,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['なわ', 'ただ'],
     commonWords: [
       CommonWord(word: '沖縄', reading: 'おきなわ', meaning: 'Okinawa'),
-      CommonWord(word: '縄張り', reading: 'なわばり', meaning: 'stretching a rope around'),
+      CommonWord(
+        word: '縄張り',
+        reading: 'なわばり',
+        meaning: 'stretching a rope around',
+      ),
       CommonWord(word: '縄', reading: 'なわ', meaning: 'rope'),
     ],
   ),
@@ -33021,7 +34168,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['シュク'],
     kunyomi: ['ちぢ'],
     commonWords: [
-      CommonWord(word: '軍縮', reading: 'ぐんしゅく', meaning: 'reduction of armaments'),
+      CommonWord(
+        word: '軍縮',
+        reading: 'ぐんしゅく',
+        meaning: 'reduction of armaments',
+      ),
       CommonWord(word: '縮小', reading: 'しゅくしょう', meaning: 'reduction'),
       CommonWord(word: '短縮', reading: 'たんしゅく', meaning: 'shortening'),
     ],
@@ -33067,7 +34218,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '織',
     meaning: 'weave',
     keyword: 'weave',
-    mnemonic: 'Thread clacks with the sound of a spear-like shuttle as you weave.',
+    mnemonic:
+        'Thread clacks with the sound of a spear-like shuttle as you weave.',
     components: ['糹 — thread', '音 — sound', '戈 — spear'],
     difficulty: 73,
     frequency: 603,
@@ -33095,7 +34247,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '修繕', reading: 'しゅうぜん', meaning: 'repair'),
       CommonWord(word: '繕う', reading: 'つくろう', meaning: 'to mend'),
-      CommonWord(word: '営繕', reading: 'えいぜん', meaning: 'maintenance and repair'),
+      CommonWord(
+        word: '営繕',
+        reading: 'えいぜん',
+        meaning: 'maintenance and repair',
+      ),
     ],
   ),
   KanjiCard(
@@ -33227,7 +34383,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '翁',
     meaning: 'elder',
     keyword: 'elder',
-    mnemonic: 'A public figure with feathers of white hair is a respected elder.',
+    mnemonic:
+        'A public figure with feathers of white hair is a respected elder.',
     components: ['公 — public', '羽 — feathers'],
     difficulty: 77,
     frequency: 2006,
@@ -33331,7 +34488,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '耐',
     meaning: 'resistant',
     keyword: 'resistant',
-    mnemonic: 'A beard grown long under strict measurement makes the man weather resistant.',
+    mnemonic:
+        'A beard grown long under strict measurement makes the man weather resistant.',
     components: ['而 — beard', '寸 — measurement'],
     difficulty: 43,
     frequency: 1262,
@@ -33359,7 +34517,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '消耗', reading: 'しょうもう', meaning: 'exhaustion'),
       CommonWord(word: '消耗品', reading: 'しょうもうひん', meaning: 'consumable goods'),
-      CommonWord(word: '心神耗弱', reading: 'しんしんこうじゃく', meaning: 'diminished capacity'),
+      CommonWord(
+        word: '心神耗弱',
+        reading: 'しんしんこうじゃく',
+        meaning: 'diminished capacity',
+      ),
     ],
   ),
   KanjiCard(
@@ -33384,7 +34546,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '聖',
     meaning: 'holy',
     keyword: 'holy',
-    mnemonic: 'A king who listens with his ear and speaks with his mouth is holy.',
+    mnemonic:
+        'A king who listens with his ear and speaks with his mouth is holy.',
     components: ['耳 — ear', '口 — mouth', '王 — king'],
     difficulty: 72,
     frequency: 940,
@@ -33419,7 +34582,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '聴',
     meaning: 'listen',
     keyword: 'listen',
-    mnemonic: 'Lend your ear, look through the net, and open your heart to listen.',
+    mnemonic:
+        'Lend your ear, look through the net, and open your heart to listen.',
     components: ['耳 — ear', '罒 — net', '心 — heart'],
     difficulty: 73,
     frequency: 812,
@@ -33446,7 +34610,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['はじ', 'はじめ'],
     commonWords: [
       CommonWord(word: '肇国', reading: 'ちょうこく', meaning: 'founding of a state'),
-      CommonWord(word: '肇歳', reading: 'ちょうさい', meaning: 'beginning of the year'),
+      CommonWord(
+        word: '肇歳',
+        reading: 'ちょうさい',
+        meaning: 'beginning of the year',
+      ),
     ],
   ),
   KanjiCard(
@@ -33454,7 +34622,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '肖',
     meaning: 'portrait',
     keyword: 'portrait',
-    mnemonic: 'A small sparkle of moon looks just like the big one, like a portrait.',
+    mnemonic:
+        'A small sparkle of moon looks just like the big one, like a portrait.',
     components: ['⺌ — sparkle', '月 — moon'],
     difficulty: 53,
     frequency: 1972,
@@ -33552,7 +34721,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '肺', reading: 'はい', meaning: 'lung'),
       CommonWord(word: '肺炎', reading: 'はいえん', meaning: 'pneumonia'),
-      CommonWord(word: '肺結核', reading: 'はいけっかく', meaning: 'pulmonary tuberculosis'),
+      CommonWord(
+        word: '肺結核',
+        reading: 'はいけっかく',
+        meaning: 'pulmonary tuberculosis',
+      ),
     ],
   ),
   KanjiCard(
@@ -33658,7 +34831,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '胴', reading: 'どう', meaning: 'trunk'),
-      CommonWord(word: '胴上げ', reading: 'どうあげ', meaning: 'tossing (someone) into the air'),
+      CommonWord(
+        word: '胴上げ',
+        reading: 'どうあげ',
+        meaning: 'tossing (someone) into the air',
+      ),
     ],
   ),
   KanjiCard(
@@ -33736,7 +34913,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '脱',
     meaning: 'undress',
     keyword: 'undress',
-    mnemonic: 'Flesh shows as the elder brother pulls off his hat with horns to undress.',
+    mnemonic:
+        'Flesh shows as the elder brother pulls off his hat with horns to undress.',
     components: ['月 — flesh', '丷 — horns', '兄 — elder brother'],
     difficulty: 45,
     frequency: 832,
@@ -33798,7 +34976,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['はらわた', 'わた'],
     commonWords: [
       CommonWord(word: '腸', reading: 'ちょう', meaning: 'intestine'),
-      CommonWord(word: '胃腸', reading: 'いちょう', meaning: 'stomach and intestines'),
+      CommonWord(
+        word: '胃腸',
+        reading: 'いちょう',
+        meaning: 'stomach and intestines',
+      ),
       CommonWord(word: '大腸', reading: 'だいちょう', meaning: 'large intestine'),
     ],
   ),
@@ -33807,7 +34989,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '膜',
     meaning: 'membrane',
     keyword: 'membrane',
-    mnemonic: 'Flesh wrapped in a thin layer like grass over a big sun is a membrane.',
+    mnemonic:
+        'Flesh wrapped in a thin layer like grass over a big sun is a membrane.',
     components: ['月 — flesh', '艹 — grass', '日 — sun', '大 — big'],
     difficulty: 79,
     frequency: 1685,
@@ -33879,7 +35062,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '至',
     meaning: 'reach',
     keyword: 'reach',
-    mnemonic: 'Looks like an arrow landing in the earth as it reaches its goal.',
+    mnemonic:
+        'Looks like an arrow landing in the earth as it reaches its goal.',
     components: ['土 — earth'],
     difficulty: 19,
     frequency: 998,
@@ -33987,7 +35171,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '舜',
     meaning: 'morning glory',
     keyword: 'morning glory',
-    mnemonic: 'A claw and a cover sit over dancing feet as the morning glory opens.',
+    mnemonic:
+        'A claw and a cover sit over dancing feet as the morning glory opens.',
     components: ['爫 — claw', '冖 — cover', '舛 — dancing feet'],
     difficulty: 86,
     frequency: 2348,
@@ -33995,8 +35180,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['シュン'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '尭舜', reading: 'ぎょうしゅん', meaning: 'Yao and Shun (sage emperors)'),
-      CommonWord(word: '舜', reading: 'しゅん', meaning: 'Shun (legendary emperor)'),
+      CommonWord(
+        word: '尭舜',
+        reading: 'ぎょうしゅん',
+        meaning: 'Yao and Shun (sage emperors)',
+      ),
+      CommonWord(
+        word: '舜',
+        reading: 'しゅん',
+        meaning: 'Shun (legendary emperor)',
+      ),
     ],
   ),
   KanjiCard(
@@ -34500,7 +35693,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ほうむ'],
     commonWords: [
       CommonWord(word: '葬式', reading: 'そうしき', meaning: 'funeral'),
-      CommonWord(word: '冠婚葬祭', reading: 'かんこんそうさい', meaning: 'important ceremonial occasions in'),
+      CommonWord(
+        word: '冠婚葬祭',
+        reading: 'かんこんそうさい',
+        meaning: 'important ceremonial occasions in',
+      ),
       CommonWord(word: '社葬', reading: 'しゃそう', meaning: 'company funeral'),
     ],
   ),
@@ -34637,8 +35834,16 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ショウ'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '蕉風', reading: 'しょうふう', meaning: 'correct style in a haiku'),
-      CommonWord(word: '水芭蕉', reading: 'みずばしょう', meaning: 'Asian skunk cabbage'),
+      CommonWord(
+        word: '蕉風',
+        reading: 'しょうふう',
+        meaning: 'correct style in a haiku',
+      ),
+      CommonWord(
+        word: '水芭蕉',
+        reading: 'みずばしょう',
+        meaning: 'Asian skunk cabbage',
+      ),
     ],
   ),
   KanjiCard(
@@ -34655,7 +35860,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['ふき'],
     commonWords: [
       CommonWord(word: '蕗', reading: 'ふき', meaning: 'giant butterbur'),
-      CommonWord(word: '伽羅蕗', reading: 'きゃらぶき', meaning: 'stalks of butterbur boiled in soy sauce'),
+      CommonWord(
+        word: '伽羅蕗',
+        reading: 'きゃらぶき',
+        meaning: 'stalks of butterbur boiled in soy sauce',
+      ),
     ],
   ),
   KanjiCard(
@@ -34757,7 +35966,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ハン'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '旧藩', reading: 'きゅうはん', meaning: 'former (feudal) domain'),
+      CommonWord(
+        word: '旧藩',
+        reading: 'きゅうはん',
+        meaning: 'former (feudal) domain',
+      ),
       CommonWord(word: '藩屏', reading: 'はんぺい', meaning: 'fence'),
     ],
   ),
@@ -34766,7 +35979,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '藻',
     meaning: 'seaweed',
     keyword: 'seaweed',
-    mnemonic: 'Grass grows in water, wrapping around goods and a tree, as seaweed.',
+    mnemonic:
+        'Grass grows in water, wrapping around goods and a tree, as seaweed.',
     components: ['艹 — grass', '氵 — water', '品 — goods', '木 — tree'],
     difficulty: 97,
     frequency: 2033,
@@ -34801,7 +36015,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '虎',
     meaning: 'tiger',
     keyword: 'tiger',
-    mnemonic: 'Looks like a striped tiger crouching on a table, ready to pounce.',
+    mnemonic:
+        'Looks like a striped tiger crouching on a table, ready to pounce.',
     components: ['虍 — tiger', '几 — table'],
     difficulty: 51,
     frequency: 1477,
@@ -34810,7 +36025,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['とら'],
     commonWords: [
       CommonWord(word: '虎', reading: 'とら', meaning: 'tiger'),
-      CommonWord(word: '虎の巻', reading: 'とらのまき', meaning: 'book of (trade) secrets'),
+      CommonWord(
+        word: '虎の巻',
+        reading: 'とらのまき',
+        meaning: 'book of (trade) secrets',
+      ),
     ],
   ),
   KanjiCard(
@@ -34880,7 +36099,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['おそれ', 'おもんぱか', 'はか', 'うれ'],
     commonWords: [
       CommonWord(word: '憂虞', reading: 'ゆうぐ', meaning: 'anxiety'),
-      CommonWord(word: '虞犯', reading: 'ぐはん', meaning: 'being likely to commit a crime'),
+      CommonWord(
+        word: '虞犯',
+        reading: 'ぐはん',
+        meaning: 'being likely to commit a crime',
+      ),
     ],
   ),
   KanjiCard(
@@ -34993,7 +36216,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '蝶',
     meaning: 'butterfly',
     keyword: 'butterfly',
-    mnemonic: 'An insect flits around the world and rests on a tree, a butterfly.',
+    mnemonic:
+        'An insect flits around the world and rests on a tree, a butterfly.',
     components: ['虫 — insect', '世 — world', '木 — tree'],
     difficulty: 86,
     frequency: 1906,
@@ -35046,7 +36270,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '街',
     meaning: 'main street',
     keyword: 'main street',
-    mnemonic: 'Earth piled along both sides of the crossroads makes a main street.',
+    mnemonic:
+        'Earth piled along both sides of the crossroads makes a main street.',
     components: ['行 — crossroads', '土 — earth'],
     difficulty: 56,
     frequency: 711,
@@ -35064,7 +36289,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '衛',
     meaning: 'defense',
     keyword: 'defense',
-    mnemonic: 'Leather armor guards the busy crossroads for the city\'s defense.',
+    mnemonic:
+        'Leather armor guards the busy crossroads for the city\'s defense.',
     components: ['行 — crossroads', '韋 — leather'],
     difficulty: 42,
     frequency: 506,
@@ -35072,7 +36298,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['エイ', 'エ'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '自衛隊', reading: 'じえいたい', meaning: 'Japan Self-Defense Forces'),
+      CommonWord(
+        word: '自衛隊',
+        reading: 'じえいたい',
+        meaning: 'Japan Self-Defense Forces',
+      ),
       CommonWord(word: '防衛', reading: 'ぼうえい', meaning: 'defense'),
       CommonWord(word: '衛星', reading: 'えいせい', meaning: 'satellite'),
     ],
@@ -35100,7 +36330,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '衡',
     meaning: 'balance',
     keyword: 'balance',
-    mnemonic: 'A horn and a big man balanced at the crossroads keep their balance.',
+    mnemonic:
+        'A horn and a big man balanced at the crossroads keep their balance.',
     components: ['行 — crossroads', '角 — horn', '大 — big'],
     difficulty: 85,
     frequency: 1894,
@@ -35110,7 +36341,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '均衡', reading: 'きんこう', meaning: 'balance'),
       CommonWord(word: '不均衡', reading: 'ふきんこう', meaning: 'imbalance'),
-      CommonWord(word: '拡大均衡', reading: 'かくだいきんこう', meaning: 'an expanded or expanding equilibrium'),
+      CommonWord(
+        word: '拡大均衡',
+        reading: 'かくだいきんこう',
+        meaning: 'an expanded or expanding equilibrium',
+      ),
     ],
   ),
   KanjiCard(
@@ -35136,7 +36371,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '衷',
     meaning: 'innermost',
     keyword: 'innermost',
-    mnemonic: 'A garment with something hidden in the middle holds your innermost thoughts.',
+    mnemonic:
+        'A garment with something hidden in the middle holds your innermost thoughts.',
     components: ['衣 — garment', '中 — middle'],
     difficulty: 61,
     frequency: 2212,
@@ -35146,7 +36382,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '折衷', reading: 'せっちゅう', meaning: 'compromise'),
       CommonWord(word: '衷心', reading: 'ちゅうしん', meaning: 'innermost feelings'),
-      CommonWord(word: '和洋折衷', reading: 'わようせっちゅう', meaning: 'blending of Japanese and Western styles'),
+      CommonWord(
+        word: '和洋折衷',
+        reading: 'わようせっちゅう',
+        meaning: 'blending of Japanese and Western styles',
+      ),
     ],
   ),
   KanjiCard(
@@ -35302,7 +36542,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '褐色', reading: 'かっしょく', meaning: 'dark brown'),
-      CommonWord(word: '茶褐色', reading: 'ちゃかっしょく', meaning: 'dark reddish-brown'),
+      CommonWord(
+        word: '茶褐色',
+        reading: 'ちゃかっしょく',
+        meaning: 'dark reddish-brown',
+      ),
     ],
   ),
   KanjiCard(
@@ -35364,7 +36608,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '覆',
     meaning: 'overturn',
     keyword: 'overturn',
-    mnemonic: 'Going west, it tries to restore its balance but starts to overturn.',
+    mnemonic:
+        'Going west, it tries to restore its balance but starts to overturn.',
     components: ['覀 — west', '復 — restore'],
     difficulty: 91,
     frequency: 1433,
@@ -35382,7 +36627,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '覇',
     meaning: 'supremacy',
     keyword: 'supremacy',
-    mnemonic: 'A leather-clad ruler from the west under the moon holds supremacy.',
+    mnemonic:
+        'A leather-clad ruler from the west under the moon holds supremacy.',
     components: ['覀 — west', '革 — leather', '月 — moon'],
     difficulty: 84,
     frequency: 1420,
@@ -35390,7 +36636,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ハ', 'ハク'],
     kunyomi: ['はたがしら'],
     commonWords: [
-      CommonWord(word: '連覇', reading: 'れんぱ', meaning: 'successive championships'),
+      CommonWord(
+        word: '連覇',
+        reading: 'れんぱ',
+        meaning: 'successive championships',
+      ),
       CommonWord(word: '制覇', reading: 'せいは', meaning: 'conquest'),
       CommonWord(word: '覇権', reading: 'はけん', meaning: 'hegemony'),
     ],
@@ -35410,7 +36660,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['み'],
     commonWords: [
       CommonWord(word: '監視', reading: 'かんし', meaning: 'monitoring'),
-      CommonWord(word: '警視庁', reading: 'けいしちょう', meaning: 'Metropolitan Police Department'),
+      CommonWord(
+        word: '警視庁',
+        reading: 'けいしちょう',
+        meaning: 'Metropolitan Police Department',
+      ),
       CommonWord(word: '視点', reading: 'してん', meaning: 'point of view'),
     ],
   ),
@@ -35482,7 +36736,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['かこつ', 'かこ'],
     commonWords: [
       CommonWord(word: '信託', reading: 'しんたく', meaning: 'trust'),
-      CommonWord(word: '託す', reading: 'たくす', meaning: 'to entrust (someone) with'),
+      CommonWord(
+        word: '託す',
+        reading: 'たくす',
+        meaning: 'to entrust (someone) with',
+      ),
       CommonWord(word: '委託', reading: 'いたく', meaning: 'entrusting'),
     ],
   ),
@@ -35500,7 +36758,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '訴訟', reading: 'そしょう', meaning: 'lawsuit'),
-      CommonWord(word: '行政訴訟', reading: 'ぎょうせいそしょう', meaning: 'administrative litigation'),
+      CommonWord(
+        word: '行政訴訟',
+        reading: 'ぎょうせいそしょう',
+        meaning: 'administrative litigation',
+      ),
     ],
   ),
   KanjiCard(
@@ -35536,7 +36798,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '訴訟', reading: 'そしょう', meaning: 'lawsuit'),
       CommonWord(word: '起訴', reading: 'きそ', meaning: 'prosecution'),
-      CommonWord(word: '控訴', reading: 'こうそ', meaning: 'appeal to a higher court'),
+      CommonWord(
+        word: '控訴',
+        reading: 'こうそ',
+        meaning: 'appeal to a higher court',
+      ),
     ],
   ),
   KanjiCard(
@@ -35553,7 +36819,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['み'],
     commonWords: [
       CommonWord(word: '診断', reading: 'しんだん', meaning: 'diagnosis'),
-      CommonWord(word: '診療', reading: 'しんりょう', meaning: 'diagnosis and treatment'),
+      CommonWord(
+        word: '診療',
+        reading: 'しんりょう',
+        meaning: 'diagnosis and treatment',
+      ),
       CommonWord(word: '診察', reading: 'しんさつ', meaning: 'medical examination'),
     ],
   ),
@@ -35658,7 +36928,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ジュン', 'シュン'],
     kunyomi: ['はか', 'まこと'],
     commonWords: [
-      CommonWord(word: '交詢', reading: 'こうじゅん', meaning: 'promotion of social intercourse'),
+      CommonWord(
+        word: '交詢',
+        reading: 'こうじゅん',
+        meaning: 'promotion of social intercourse',
+      ),
       CommonWord(word: '諮詢', reading: 'しじゅん', meaning: 'question'),
     ],
   ),
@@ -35677,7 +36951,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '詩人', reading: 'しじん', meaning: 'poet'),
       CommonWord(word: '詩', reading: 'し', meaning: 'poem'),
-      CommonWord(word: '詩歌', reading: 'しいか', meaning: 'Japanese and Chinese poetry'),
+      CommonWord(
+        word: '詩歌',
+        reading: 'しいか',
+        meaning: 'Japanese and Chinese poetry',
+      ),
     ],
   ),
   KanjiCard(
@@ -35905,7 +37183,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['さと'],
     commonWords: [
       CommonWord(word: '教諭', reading: 'きょうゆ', meaning: 'teacher'),
-      CommonWord(word: '諭す', reading: 'さとす', meaning: 'to make (someone) understand'),
+      CommonWord(
+        word: '諭す',
+        reading: 'さとす',
+        meaning: 'to make (someone) understand',
+      ),
     ],
   ),
   KanjiCard(
@@ -35948,7 +37230,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '謀',
     meaning: 'conspire',
     keyword: 'conspire',
-    mnemonic: 'Words whispered behind a tree full of sweet fruit help you conspire.',
+    mnemonic:
+        'Words whispered behind a tree full of sweet fruit help you conspire.',
     components: ['言 — words', '甘 — sweet', '木 — tree'],
     difficulty: 92,
     frequency: 1415,
@@ -35966,7 +37249,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '謁',
     meaning: 'audience',
     keyword: 'audience',
-    mnemonic: 'You ask why you may speak, and your words before the king grant an audience.',
+    mnemonic:
+        'You ask why you may speak, and your words before the king grant an audience.',
     components: ['言 — words', '曷 — why'],
     difficulty: 91,
     frequency: 2223,
@@ -35992,7 +37276,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '謄本', reading: 'とうほん', meaning: 'certified copy'),
-      CommonWord(word: '戸籍謄本', reading: 'こせきとうほん', meaning: 'official copy of the family register'),
+      CommonWord(
+        word: '戸籍謄本',
+        reading: 'こせきとうほん',
+        meaning: 'official copy of the family register',
+      ),
     ],
   ),
   KanjiCard(
@@ -36000,7 +37288,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '謙',
     meaning: 'humble',
     keyword: 'humble',
-    mnemonic: 'Quiet words from someone pulling double duty without complaint are humble.',
+    mnemonic:
+        'Quiet words from someone pulling double duty without complaint are humble.',
     components: ['言 — words', '兼 — double duty'],
     difficulty: 87,
     frequency: 1667,
@@ -36088,7 +37377,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '譲',
     meaning: 'give way',
     keyword: 'give way',
-    mnemonic: 'Words spoken with a polite bow in a fine garment show you give way.',
+    mnemonic:
+        'Words spoken with a polite bow in a fine garment show you give way.',
     components: ['言 — words', '衣 — garment'],
     difficulty: 71,
     frequency: 1189,
@@ -36098,7 +37388,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '譲歩', reading: 'じょうほ', meaning: 'concession'),
       CommonWord(word: '譲渡', reading: 'じょうと', meaning: 'transfer'),
-      CommonWord(word: '分譲', reading: 'ぶんじょう', meaning: 'selling (real-estate) lots'),
+      CommonWord(
+        word: '分譲',
+        reading: 'ぶんじょう',
+        meaning: 'selling (real-estate) lots',
+      ),
     ],
   ),
   KanjiCard(
@@ -36106,7 +37400,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '護',
     meaning: 'safeguard',
     keyword: 'safeguard',
-    mnemonic: 'Words guard a bird hiding in the grass with a hand to safeguard it.',
+    mnemonic:
+        'Words guard a bird hiding in the grass with a hand to safeguard it.',
     components: ['言 — words', '艹 — grass', '隹 — bird', '又 — hand'],
     difficulty: 45,
     frequency: 396,
@@ -36169,7 +37464,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['えら'],
     commonWords: [
       CommonWord(word: '豪華', reading: 'ごうか', meaning: 'extravagant'),
-      CommonWord(word: '強豪', reading: 'きょうごう', meaning: 'overwhelming strength'),
+      CommonWord(
+        word: '強豪',
+        reading: 'きょうごう',
+        meaning: 'overwhelming strength',
+      ),
       CommonWord(word: '豪快', reading: 'ごうかい', meaning: 'hearty'),
     ],
   ),
@@ -36222,7 +37521,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '貫', reading: 'かん', meaning: 'kan'),
       CommonWord(word: '一貫', reading: 'いっかん', meaning: 'consistency'),
-      CommonWord(word: '突貫', reading: 'とっかん', meaning: 'charging (at the enemy) with a shout'),
+      CommonWord(
+        word: '突貫',
+        reading: 'とっかん',
+        meaning: 'charging (at the enemy) with a shout',
+      ),
     ],
   ),
   KanjiCard(
@@ -36320,7 +37623,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '賓',
     meaning: 'guest of honor',
     keyword: 'guest of honor',
-    mnemonic: 'Small shells are laid out under the roof for the guest of honor.',
+    mnemonic:
+        'Small shells are laid out under the roof for the guest of honor.',
     components: ['宀 — roof', '小 — small', '貝 — shell'],
     difficulty: 92,
     frequency: 2114,
@@ -36355,7 +37659,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '賠',
     meaning: 'compensation',
     keyword: 'compensation',
-    mnemonic: 'Stand up and open your mouth about shell money for compensation.',
+    mnemonic:
+        'Stand up and open your mouth about shell money for compensation.',
     components: ['貝 — shell', '立 — stand', '口 — mouth'],
     difficulty: 62,
     frequency: 1749,
@@ -36451,9 +37756,21 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['フ'],
     kunyomi: ['おもむ'],
     commonWords: [
-      CommonWord(word: '赴任', reading: 'ふにん', meaning: 'moving to a different location to start'),
-      CommonWord(word: '赴く', reading: 'おもむく', meaning: 'to go in the direction of'),
-      CommonWord(word: '単身赴任', reading: 'たんしんふにん', meaning: 'taking up a post away from one\'s family'),
+      CommonWord(
+        word: '赴任',
+        reading: 'ふにん',
+        meaning: 'moving to a different location to start',
+      ),
+      CommonWord(
+        word: '赴く',
+        reading: 'おもむく',
+        meaning: 'to go in the direction of',
+      ),
+      CommonWord(
+        word: '単身赴任',
+        reading: 'たんしんふにん',
+        meaning: 'taking up a post away from one\'s family',
+      ),
     ],
   ),
   KanjiCard(
@@ -36587,7 +37904,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '軸',
     meaning: 'axis',
     keyword: 'axis',
-    mnemonic: 'A car\'s wheels spin on the axis while crossing a sprouting field.',
+    mnemonic:
+        'A car\'s wheels spin on the axis while crossing a sprouting field.',
     components: ['車 — car', '由 — sprouting field'],
     difficulty: 50,
     frequency: 1430,
@@ -36648,7 +37966,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ホ', 'フ'],
     kunyomi: ['たす'],
     commonWords: [
-      CommonWord(word: '輔弼', reading: 'ほひつ', meaning: 'giving the Emperor advice on affairs of'),
+      CommonWord(
+        word: '輔弼',
+        reading: 'ほひつ',
+        meaning: 'giving the Emperor advice on affairs of',
+      ),
       CommonWord(word: '輔翼', reading: 'ほよく', meaning: 'aid'),
     ],
   ),
@@ -36685,7 +38007,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '先輩', reading: 'せんぱい', meaning: 'senior'),
       CommonWord(word: '後輩', reading: 'こうはい', meaning: 'junior'),
-      CommonWord(word: '輩出', reading: 'はいしゅつ', meaning: 'producing (people) in great numbers'),
+      CommonWord(
+        word: '輩出',
+        reading: 'はいしゅつ',
+        meaning: 'producing (people) in great numbers',
+      ),
     ],
   ),
   KanjiCard(
@@ -36737,7 +38063,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '侮辱', reading: 'ぶじょく', meaning: 'insult'),
       CommonWord(word: '屈辱', reading: 'くつじょく', meaning: 'disgrace'),
-      CommonWord(word: '雪辱', reading: 'せつじょく', meaning: 'vindication of honour'),
+      CommonWord(
+        word: '雪辱',
+        reading: 'せつじょく',
+        meaning: 'vindication of honour',
+      ),
     ],
   ),
   KanjiCard(
@@ -36754,7 +38084,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '迅速', reading: 'じんそく', meaning: 'quick'),
-      CommonWord(word: '迅雷', reading: 'じんらい', meaning: 'sudden peal of thunder'),
+      CommonWord(
+        word: '迅雷',
+        reading: 'じんらい',
+        meaning: 'sudden peal of thunder',
+      ),
     ],
   ),
   KanjiCard(
@@ -36814,7 +38148,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '透',
     meaning: 'transparent',
     keyword: 'transparent',
-    mnemonic: 'Nothing blocks the road, so your view can excel: it is transparent.',
+    mnemonic:
+        'Nothing blocks the road, so your view can excel: it is transparent.',
     components: ['辶 — road', '秀 — excel'],
     difficulty: 58,
     frequency: 1203,
@@ -36919,7 +38254,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '遂',
     meaning: 'carry through',
     keyword: 'carry through',
-    mnemonic: 'A pig with horns reaches the end of the road to carry through the trip.',
+    mnemonic:
+        'A pig with horns reaches the end of the road to carry through the trip.',
     components: ['辶 — road', '丷 — horns', '豕 — pig'],
     difficulty: 77,
     frequency: 1373,
@@ -37070,7 +38406,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['うつ', 'みやこがえ'],
     commonWords: [
       CommonWord(word: '変遷', reading: 'へんせん', meaning: 'change'),
-      CommonWord(word: '遷都', reading: 'せんと', meaning: 'relocation of the capital'),
+      CommonWord(
+        word: '遷都',
+        reading: 'せんと',
+        meaning: 'relocation of the capital',
+      ),
       CommonWord(word: '左遷', reading: 'させん', meaning: 'demotion'),
     ],
   ),
@@ -37106,7 +38446,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '遼遠', reading: 'りょうえん', meaning: 'remote'),
-      CommonWord(word: '遼寧省', reading: 'りょうねいしょう', meaning: 'Liaoning Province'),
+      CommonWord(
+        word: '遼寧省',
+        reading: 'りょうねいしょう',
+        meaning: 'Liaoning Province',
+      ),
     ],
   ),
   KanjiCard(
@@ -37298,7 +38642,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['くるわ'],
     commonWords: [
       CommonWord(word: '輪郭', reading: 'りんかく', meaning: 'contour'),
-      CommonWord(word: '外郭団体', reading: 'がいかくだんたい', meaning: 'auxiliary organization'),
+      CommonWord(
+        word: '外郭団体',
+        reading: 'がいかくだんたい',
+        meaning: 'auxiliary organization',
+      ),
       CommonWord(word: '外郭', reading: 'がいかく', meaning: 'outer fence'),
     ],
   ),
@@ -37351,7 +38699,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['く'],
     commonWords: [
       CommonWord(word: '媒酌', reading: 'ばいしゃく', meaning: 'matchmaking'),
-      CommonWord(word: '晩酌', reading: 'ばんしゃく', meaning: 'drink at home with one\'s evening meal'),
+      CommonWord(
+        word: '晩酌',
+        reading: 'ばんしゃく',
+        meaning: 'drink at home with one\'s evening meal',
+      ),
     ],
   ),
   KanjiCard(
@@ -37776,7 +39128,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['にしき'],
     commonWords: [
       CommonWord(word: '錦', reading: 'にしき', meaning: 'brocade'),
-      CommonWord(word: '綾錦', reading: 'あやにしき', meaning: 'twill damask and brocade'),
+      CommonWord(
+        word: '綾錦',
+        reading: 'あやにしき',
+        meaning: 'twill damask and brocade',
+      ),
     ],
   ),
   KanjiCard(
@@ -37953,7 +39309,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '閑散', reading: 'かんさん', meaning: 'deserted'),
       CommonWord(word: '閑静', reading: 'かんせい', meaning: 'quiet'),
-      CommonWord(word: '農閑期', reading: 'のうかんき', meaning: 'slack season for farmers'),
+      CommonWord(
+        word: '農閑期',
+        reading: 'のうかんき',
+        meaning: 'slack season for farmers',
+      ),
     ],
   ),
   KanjiCard(
@@ -38040,7 +39400,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['ソ'],
     kunyomi: ['はば'],
     commonWords: [
-      CommonWord(word: '阻む', reading: 'はばむ', meaning: 'to keep someone from doing'),
+      CommonWord(
+        word: '阻む',
+        reading: 'はばむ',
+        meaning: 'to keep someone from doing',
+      ),
       CommonWord(word: '阻止', reading: 'そし', meaning: 'obstruction'),
     ],
   ),
@@ -38092,7 +39456,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '陛下', reading: 'へいか', meaning: 'Your Majesty'),
-      CommonWord(word: '天皇陛下', reading: 'てんのうへいか', meaning: 'His Majesty the Emperor'),
+      CommonWord(
+        word: '天皇陛下',
+        reading: 'てんのうへいか',
+        meaning: 'His Majesty the Emperor',
+      ),
     ],
   ),
   KanjiCard(
@@ -38250,7 +39618,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     onyomi: ['タイ'],
     kunyomi: [],
     commonWords: [
-      CommonWord(word: '自衛隊', reading: 'じえいたい', meaning: 'Japan Self-Defense Forces'),
+      CommonWord(
+        word: '自衛隊',
+        reading: 'じえいたい',
+        meaning: 'Japan Self-Defense Forces',
+      ),
       CommonWord(word: '軍隊', reading: 'ぐんたい', meaning: 'armed forces'),
       CommonWord(word: '機動隊', reading: 'きどうたい', meaning: 'riot police'),
     ],
@@ -38324,7 +39696,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '隠す', reading: 'かくす', meaning: 'to hide'),
       CommonWord(word: '隠滅', reading: 'いんめつ', meaning: 'destruction'),
-      CommonWord(word: '見え隠れ', reading: 'みえかくれ', meaning: 'appearing and disappearing'),
+      CommonWord(
+        word: '見え隠れ',
+        reading: 'みえかくれ',
+        meaning: 'appearing and disappearing',
+      ),
     ],
   ),
   KanjiCard(
@@ -38482,7 +39858,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: [],
     commonWords: [
       CommonWord(word: '雰囲気', reading: 'ふんいき', meaning: 'atmosphere'),
-      CommonWord(word: '雰囲気美人', reading: 'ふんいきびじん', meaning: 'woman who is not traditionally'),
+      CommonWord(
+        word: '雰囲気美人',
+        reading: 'ふんいきびじん',
+        meaning: 'woman who is not traditionally',
+      ),
     ],
   ),
   KanjiCard(
@@ -38537,7 +39917,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '幽霊', reading: 'ゆうれい', meaning: 'ghost'),
       CommonWord(word: '霊', reading: 'れい', meaning: 'soul'),
-      CommonWord(word: '慰霊', reading: 'いれい', meaning: 'consoling the spirits of the dead'),
+      CommonWord(
+        word: '慰霊',
+        reading: 'いれい',
+        meaning: 'consoling the spirits of the dead',
+      ),
     ],
   ),
   KanjiCard(
@@ -38641,7 +40025,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['まり'],
     commonWords: [
       CommonWord(word: '鞠', reading: 'まり', meaning: 'ball'),
-      CommonWord(word: '手鞠', reading: 'てまり', meaning: 'traditional Japanese handball'),
+      CommonWord(
+        word: '手鞠',
+        reading: 'てまり',
+        meaning: 'traditional Japanese handball',
+      ),
     ],
   ),
   KanjiCard(
@@ -38712,7 +40100,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['すべから', 'すべし', 'ひげ', 'まつ'],
     commonWords: [
       CommonWord(word: '必須', reading: 'ひっす', meaning: 'indispensable'),
-      CommonWord(word: '必須条件', reading: 'ひっすじょうけん', meaning: 'essential condition'),
+      CommonWord(
+        word: '必須条件',
+        reading: 'ひっすじょうけん',
+        meaning: 'essential condition',
+      ),
     ],
   ),
   KanjiCard(
@@ -38889,7 +40281,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     commonWords: [
       CommonWord(word: '飽和', reading: 'ほうわ', meaning: 'saturation'),
       CommonWord(word: '飽きる', reading: 'あきる', meaning: 'to get tired of'),
-      CommonWord(word: '飽食', reading: 'ほうしょく', meaning: 'eating until one is full'),
+      CommonWord(
+        word: '飽食',
+        reading: 'ほうしょく',
+        meaning: 'eating until one is full',
+      ),
     ],
   ),
   KanjiCard(
@@ -38950,7 +40346,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '馨',
     meaning: 'sweet scent',
     keyword: 'sweet scent',
-    mnemonic: 'Incense spreads like the sound of a struck chime, a sweet scent.',
+    mnemonic:
+        'Incense spreads like the sound of a struck chime, a sweet scent.',
     components: ['香 — incense'],
     difficulty: 100,
     frequency: 2307,
@@ -39216,7 +40613,8 @@ const hardcodedKanjiCards = <KanjiCard>[
     character: '鮎',
     meaning: 'sweetfish (ayu)',
     keyword: 'sweetfish',
-    mnemonic: 'A fish that fortune tellers once used to read the future is the sweetfish.',
+    mnemonic:
+        'A fish that fortune tellers once used to read the future is the sweetfish.',
     components: ['魚 — fish', '占 — fortune teller'],
     difficulty: 99,
     frequency: 2055,
@@ -39225,7 +40623,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['あゆ', 'なまず'],
     commonWords: [
       CommonWord(word: '鮎', reading: 'あゆ', meaning: 'ayu'),
-      CommonWord(word: '落ち鮎', reading: 'おちあゆ', meaning: 'sweetfish going downstream to spawn'),
+      CommonWord(
+        word: '落ち鮎',
+        reading: 'おちあゆ',
+        meaning: 'sweetfish going downstream to spawn',
+      ),
     ],
   ),
   KanjiCard(
@@ -39277,7 +40679,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['たい'],
     commonWords: [
       CommonWord(word: '鯛', reading: 'たい', meaning: 'sea bream'),
-      CommonWord(word: '鯛焼き', reading: 'たいやき', meaning: 'fish-shaped pancake filled with bean jam'),
+      CommonWord(
+        word: '鯛焼き',
+        reading: 'たいやき',
+        meaning: 'fish-shaped pancake filled with bean jam',
+      ),
     ],
   ),
   KanjiCard(
@@ -39398,7 +40804,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['つる'],
     commonWords: [
       CommonWord(word: '鶴', reading: 'つる', meaning: 'crane'),
-      CommonWord(word: '千羽鶴', reading: 'せんばづる', meaning: 'many (traditionally 1000) paper cranes'),
+      CommonWord(
+        word: '千羽鶴',
+        reading: 'せんばづる',
+        meaning: 'many (traditionally 1000) paper cranes',
+      ),
     ],
   ),
   KanjiCard(
@@ -39502,7 +40912,11 @@ const hardcodedKanjiCards = <KanjiCard>[
     kunyomi: ['まろ'],
     commonWords: [
       CommonWord(word: '麿', reading: 'まろ', meaning: 'I (archaic)'),
-      CommonWord(word: '麿崖仏', reading: 'まがいぶつ', meaning: 'Buddha carved on a rock face'),
+      CommonWord(
+        word: '麿崖仏',
+        reading: 'まがいぶつ',
+        meaning: 'Buddha carved on a rock face',
+      ),
     ],
   ),
   KanjiCard(
@@ -39580,7 +40994,5 @@ const hardcodedKanjiCards = <KanjiCard>[
 const rtkMvpCurriculum = Curriculum(
   id: rtkMvpCurriculumId,
   name: 'RTK',
-  lessons: [
-    Lesson(id: rtkMvpLessonId, name: 'Sample', cardIds: []),
-  ],
+  lessons: [Lesson(id: rtkMvpLessonId, name: 'Sample', cardIds: [])],
 );

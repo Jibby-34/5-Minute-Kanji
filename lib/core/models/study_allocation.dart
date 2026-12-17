@@ -45,8 +45,7 @@ class StudyAllocation {
   /// False when a kanji is returning and it was not timed.
   bool get returningTimeKnown => returningCards <= 0 || returningSeconds > 0;
 
-  bool get totalKnown =>
-      reviewTimeKnown && newTimeKnown && returningTimeKnown;
+  bool get totalKnown => reviewTimeKnown && newTimeKnown && returningTimeKnown;
 
   /// Widths of the bar segments inside [width]: reviews, new kanji, then a
   /// returning kanji.

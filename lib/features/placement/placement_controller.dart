@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/models/curriculum_mode.dart';
 import '../../core/models/kanji_card.dart';
 import '../../core/models/placement.dart';
 import '../../services/analytics/analytics_service.dart';
@@ -11,7 +12,7 @@ enum PlacementPhase { loading, selfAssessment, intro, asking, saving, results }
 class PlacementController extends ChangeNotifier {
   PlacementController({
     required this.service,
-    this.engine = const PlacementTestEngine(),
+    this.engine = const PlacementTestEngine.batched(),
     AnalyticsService? analytics,
   }) : analytics = analytics ?? AnalyticsService();
 
@@ -26,6 +27,8 @@ class PlacementController extends ChangeNotifier {
 
   List<KanjiCard> _pool = const [];
   List<KanjiCard> _catalog = const [];
+  Set<String> _studied = const {};
+  CurriculumMode _mode = CurriculumMode.defaultMode;
   List<PlacementAnswer> _answers = const [];
   PlacementRun? _run;
 
@@ -33,6 +36,12 @@ class PlacementController extends ChangeNotifier {
   bool _saving = false;
 
   KanjiCard? get question => _run?.currentQuestion;
+
+  /// Every kanji on the current screen. One for the single-kanji test.
+  List<KanjiCard> get screen => _run?.currentScreen ?? const [];
+
+  /// 1-based number of the screen on display.
+  int get screenNumber => (_run?.screensAnswered ?? 0) + 1;
 
   int get answeredCount => _answers.length;
 
@@ -42,7 +51,7 @@ class PlacementController extends ChangeNotifier {
   double get progress {
     final total = estimatedTotal;
     if (total <= 0) return 0;
-    return (answeredCount / total).clamp(0.0, 1.0);
+    return ((screenNumber - 1) / total).clamp(0.0, 1.0);
   }
 
   /// True when a previous run was interrupted and can be picked up.
@@ -56,21 +65,28 @@ class PlacementController extends ChangeNotifier {
     try {
       _catalog = await service.catalog();
       _pool = await service.candidates();
+      _studied = await service.studiedIds();
+      _mode = await service.curriculumMode();
       final saved = await service.progress();
       _answers = saved.answers;
       assessment = saved.selfAssessment;
     } catch (_) {
       _catalog = const [];
       _pool = const [];
+      _studied = const {};
+      _mode = CurriculumMode.defaultMode;
       _answers = const [];
       assessment = null;
     }
 
     // Nothing left to ask: finish straight away, without the self-assessment.
-    final probe = PlacementTestEngine(
-      maxQuestions: engine.maxQuestions,
-      selectionSeed: engine.selectionSeed,
-    ).replay(_pool, const [], corpus: _catalog);
+    final probe = engine.replay(
+      _pool,
+      const [],
+      corpus: _catalog,
+      studied: _studied,
+      mode: _mode,
+    );
     if (probe.isFinished) {
       _run = probe;
       await _finish();
@@ -107,10 +123,16 @@ class PlacementController extends ChangeNotifier {
 
   Future<void> _openRun(PlacementSelfAssessment assessment) async {
     final seed = _pool.isEmpty ? engine.selectionSeed : await _selectionSeed();
-    _run = PlacementTestEngine(
-      maxQuestions: engine.maxQuestions,
-      selectionSeed: seed,
-    ).replay(_pool, _answers, corpus: _catalog, selfAssessment: assessment);
+    _run = engine
+        .withSeed(seed)
+        .replay(
+          _pool,
+          _answers,
+          corpus: _catalog,
+          selfAssessment: assessment,
+          studied: _studied,
+          mode: _mode,
+        );
 
     if (_run!.isFinished) {
       await _finish();
@@ -147,6 +169,30 @@ class PlacementController extends ChangeNotifier {
     }
     phase = PlacementPhase.asking;
     notifyListeners();
+  }
+
+  /// Answers a whole screen at once: [knownIds] are the kanji the learner
+  /// tapped; everything else on the screen is "not yet".
+  Future<void> answerScreen(Set<String> knownIds) async {
+    final run = _run;
+    final cards = run?.currentScreen ?? const <KanjiCard>[];
+    if (phase != PlacementPhase.asking || run == null || cards.isEmpty) return;
+
+    final answers = [
+      for (final card in cards)
+        PlacementAnswer(cardId: card.id, known: knownIds.contains(card.id)),
+    ];
+    _answers = [..._answers, ...answers];
+    for (final answer in answers) {
+      run.record(answer);
+    }
+
+    final finished = run.isFinished;
+    if (finished) phase = PlacementPhase.saving;
+    notifyListeners();
+
+    await _persistAnswers();
+    if (finished) await _finish();
   }
 
   Future<void> answer({required bool known}) async {

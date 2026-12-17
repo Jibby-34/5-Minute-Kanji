@@ -1,6 +1,6 @@
 import 'dart:developer' as developer;
-import 'dart:math' as math;
 
+import '../core/models/curriculum_mode.dart';
 import '../core/models/kanji_card.dart';
 import '../core/models/placement.dart';
 import 'placement_model.dart';
@@ -26,11 +26,13 @@ class PlacementStep {
 ///
 /// Answers are noisy evidence about a position on the Learning Path,
 /// scaled from 1 (first to study) to 100 (last).
-/// The test keeps a probability distribution over that position, asks up to
-/// [questionCap] kanji, and never treats a single answer as a hard cutoff.
-/// A self-assessment, when one was chosen, is only a soft prior and a
-/// starting slice of that same order. Answers can move the estimate, and
-/// the questions, well outside the slice.
+/// The test keeps a probability distribution over that position and asks,
+/// each time, the kanji whose answer is expected to shrink that distribution
+/// the most. It stops once the estimate is tight, and never after more than
+/// [questionCap] kanji. No single answer is treated as a hard cutoff.
+/// A self-assessment, when one was chosen, is only a soft prior: it decides
+/// where the first questions land, and answers can move the estimate, and
+/// the questions, anywhere on the path.
 /// A run is a pure function of the pool, the selection seed, the
 /// self-assessment, and the answers so far, so a test interrupted by the
 /// app closing is replayed.
@@ -38,16 +40,46 @@ class PlacementTestEngine {
   const PlacementTestEngine({
     this.maxQuestions = placementMaxQuestions,
     this.selectionSeed = 1,
+    this.batchSize = 1,
+    this.minQuestions = placementMinQuestions,
   });
 
-  /// Hard ceiling for one test. [maxQuestions] cannot raise it.
+  /// Several kanji per screen; the learner taps the ones they can write.
+  ///
+  /// Each screen is one "question" for [maxQuestions] and [minQuestions].
+  const PlacementTestEngine.batched({
+    this.selectionSeed = 1,
+    this.batchSize = placementBatchSize,
+    this.maxQuestions = placementBatchScreens,
+    this.minQuestions = placementBatchScreens,
+  });
+
+  /// Hard ceiling for one test, in screens. [maxQuestions] cannot raise it.
   static const int questionCap = placementMaxQuestions;
 
+  /// Most screens in one test.
   final int maxQuestions;
 
-  /// Mixes which kanji is chosen near a target difficulty. The same seed and
+  /// Fewest screens before the test may stop on a tight estimate.
+  final int minQuestions;
+
+  /// Kanji shown together on one screen.
+  final int batchSize;
+
+  /// Mixes which kanji is chosen at a target position. The same seed and
   /// answers always reproduce the same question.
   final int selectionSeed;
+
+  /// Same settings, different [selectionSeed].
+  PlacementTestEngine withSeed(int seed) => PlacementTestEngine(
+    maxQuestions: maxQuestions,
+    selectionSeed: seed,
+    batchSize: batchSize,
+    minQuestions: minQuestions,
+  );
+
+  /// [batchSize] kept to at least one.
+  int get screenSize => batchSize < 1 ? 1 : batchSize;
 
   /// [maxQuestions] clamped to [questionCap].
   int get questionLimit {
@@ -55,11 +87,16 @@ class PlacementTestEngine {
     return requested < questionCap ? requested : questionCap;
   }
 
-  /// The denominator behind the `1 / ~20` progress hint. A ceiling, not a
-  /// prediction: finishing early reads as a bonus, finishing late would not.
+  /// Most kanji answered in one test.
+  int get answerLimit => questionLimit * screenSize;
+
+  /// The denominator behind the `1 / ~20` progress hint, in screens. A
+  /// ceiling, not a prediction: finishing early reads as a bonus, finishing
+  /// late would not.
   int estimatedQuestionCount(int poolSize) {
     if (poolSize <= 0) return 0;
-    return questionLimit < poolSize ? questionLimit : poolSize;
+    final screens = (poolSize + screenSize - 1) ~/ screenSize;
+    return questionLimit < screens ? questionLimit : screens;
   }
 
   /// Rebuilds a run by feeding [answers] back through the same question
@@ -67,13 +104,27 @@ class PlacementTestEngine {
   ///
   /// [corpus] is the full catalog used to turn a difficulty estimate into a
   /// place in the real list. It defaults to [pool].
+  ///
+  /// [studied] are the kanji the learner already has in their reviews. They
+  /// lead the Learning Path and the learner is placed no earlier than the
+  /// last of them: a learner who has studied 200 kanji in the app is past
+  /// those 200, whatever the test then asks. [mode] is the learner's
+  /// curriculum order, so the path ahead is the one the app will teach.
   PlacementRun replay(
     List<KanjiCard> pool,
     Iterable<PlacementAnswer> answers, {
     List<KanjiCard>? corpus,
     PlacementSelfAssessment? selfAssessment,
+    Set<String> studied = const {},
+    CurriculumMode mode = CurriculumMode.recommended,
   }) {
-    final run = PlacementRun._(this, pool, corpus ?? pool, selfAssessment);
+    final run = PlacementRun._(
+      this,
+      pool,
+      PlacementCorpus(corpus ?? pool, studied: studied, mode: mode),
+      selfAssessment,
+      studied,
+    );
     for (final answer in answers) {
       run.record(answer);
     }
@@ -86,10 +137,12 @@ class PlacementRun {
   PlacementRun._(
     this._engine,
     List<KanjiCard> pool,
-    List<KanjiCard> corpus,
+    this._corpus,
     PlacementSelfAssessment? selfAssessment,
-  ) : _corpus = PlacementCorpus(corpus) {
+    Set<String> studied,
+  ) {
     for (final card in pool) {
+      if (studied.contains(card.id)) continue;
       _byId[card.id] = card;
       if (_corpus.positions.containsKey(card.id)) {
         _eligible.add(card);
@@ -115,23 +168,44 @@ class PlacementRun {
   late final PlacementPosterior _posterior;
   final List<PlacementStep> _steps = [];
 
-  /// Null when the run uses the uniform prior and the full difficulty scale.
-  PlacementSelfAssessmentBand? _band;
-  int _selectionLow = placementMinDifficulty;
-  int _selectionHigh = placementMaxDifficulty;
   int? _hardestAsked;
   int? _easiestAsked;
-  bool _probingUp = false;
-  bool _probingDown = false;
+
+  /// The screen on display: chosen once, from the answers before it, and
+  /// kept until every kanji on it is answered. Null when none is chosen yet.
+  List<KanjiCard>? _screen;
+  final Set<String> _screenPending = {};
+  bool _screenChosen = false;
+  int _screensAnswered = 0;
 
   int get answeredCount => _responses.length;
 
   int get questionsAsked => _steps.length;
 
-  /// Estimated length of the whole test, for the progress indicator.
+  /// Screens fully answered. Equal to [answeredCount] for one kanji a screen.
+  int get screensAnswered => _screensAnswered;
+
+  /// Estimated length of the whole test in screens, for the progress
+  /// indicator.
   int get estimatedTotal => _engine.estimatedQuestionCount(_eligible.length);
 
-  bool get isFinished => currentQuestion == null;
+  bool get isFinished => currentScreen.isEmpty;
+
+  /// The kanji on the current screen that still need an answer, in path
+  /// order. Empty when the test is over.
+  List<KanjiCard> get currentScreen {
+    if (!_screenChosen) {
+      _screen = _selectScreen();
+      _screenPending
+        ..clear()
+        ..addAll(_screen!.map((card) => card.id));
+      _screenChosen = true;
+    }
+    return [
+      for (final card in _screen!)
+        if (_screenPending.contains(card.id)) card,
+    ];
+  }
 
   double get estimatedDifficulty => _posterior.mean;
 
@@ -146,19 +220,38 @@ class PlacementRun {
       _posterior.probabilityFor(difficulty);
 
   /// The kanji to put on screen, or null when the test is over.
-  KanjiCard? get currentQuestion => _select();
+  /// The first kanji of [currentScreen].
+  KanjiCard? get currentQuestion {
+    final screen = currentScreen;
+    return screen.isEmpty ? null : screen.first;
+  }
 
   /// Applies one answer. Answers for kanji outside the pool are ignored so a
   /// replay survives a pool that has changed since the test began.
+  ///
+  /// A screen's answers are recorded one at a time, and the next screen is
+  /// chosen only once all of them are in.
   void record(PlacementAnswer answer) {
     final card = _byId[answer.cardId];
     if (card == null || _responses.containsKey(answer.cardId)) return;
-    if (answeredCount >= _engine.questionLimit) return;
+    if (answeredCount >= _engine.answerLimit) return;
+    // Fix the screen from the answers before this one, so a replay sees
+    // the same screen the learner did.
+    currentScreen;
     _responses[answer.cardId] = answer.known;
+    if (_screenPending.remove(answer.cardId) && _screenPending.isEmpty) {
+      _screensAnswered++;
+      _screenChosen = false;
+    }
     final position = _position(card);
     if (placementDifficultyIsValid(position)) {
       _posterior.observe(difficulty: position, correct: answer.known);
-      _expandSearch(position, answer.known);
+      if (_hardestAsked == null || position > _hardestAsked!) {
+        _hardestAsked = position;
+      }
+      if (_easiestAsked == null || position < _easiestAsked!) {
+        _easiestAsked = position;
+      }
     }
     final step = PlacementStep(
       cardId: card.id,
@@ -179,29 +272,38 @@ class PlacementRun {
     }());
   }
 
+  /// Whether the test is over. Only meaningful between screens.
   bool shouldStop() {
     if (_eligible.isEmpty) return true;
-    if (answeredCount >= _engine.questionLimit) return true;
+    if (_screensDone >= _engine.questionLimit) return true;
+    if (answeredCount >= _engine.answerLimit) return true;
     if (_unasked.isEmpty) return true;
-    if (answeredCount < _minimumQuestions) return false;
-    // Keep going while the last answer is pushing past the slice we started
-    // in. Stopping there would freeze a confident-but-wrong self-assessment.
-    if (_probingUp || _probingDown) return false;
+    if (_screensDone < _minimumScreens) return false;
     if (standardDeviation > placementEarlyStopDeviation) return false;
-    // A tight average can still be high if every question sat well above or
-    // below it. Check something near the boundary before trusting the stop.
-    if (!_boundaryChecked) return false;
     // All hits or all misses have not found the edge yet.
     return _levelBracketed;
   }
 
-  /// How many answers are required before an early stop is even considered.
-  int get _minimumQuestions {
+  /// Screens behind us. A replayed answer that was not on a chosen screen
+  /// still counts toward the length, at [PlacementTestEngine.screenSize]
+  /// answers a screen.
+  int get _screensDone {
+    final byAnswers = answeredCount ~/ _engine.screenSize;
+    return _screensAnswered > byAnswers ? _screensAnswered : byAnswers;
+  }
+
+  /// How many screens are required before an early stop is even considered.
+  int get _minimumScreens {
     final cap = _engine.questionLimit;
-    final floor = placementMinQuestions < cap ? placementMinQuestions : cap;
-    final pool = _eligible.length;
+    final requested = _engine.minQuestions;
+    final floor = requested < cap ? requested : cap;
+    final pool = _engine.estimatedQuestionCount(_eligible.length);
     return floor < pool ? floor : pool;
   }
+
+  /// The easiest place the learner could be: the start of the path, or the
+  /// last kanji they already study.
+  int get _lowestPosition => _corpus.studiedFloor ?? placementMinDifficulty;
 
   bool get _hasHit => _steps.any((step) => step.correct);
 
@@ -214,47 +316,57 @@ class PlacementRun {
     final easiest = _easiestAsked;
     if (!_hasHit &&
         easiest != null &&
-        easiest <= placementMinDifficulty + placementSelectionWindow) {
+        easiest <= _lowestPosition + placementEdgeMargin) {
       return true;
     }
     final hardest = _hardestAsked;
     if (!_hasMiss &&
         hardest != null &&
-        hardest >= placementMaxDifficulty - placementSelectionWindow) {
+        hardest >= placementMaxDifficulty - placementEdgeMargin) {
       return true;
-    }
-    return false;
-  }
-
-  bool get _boundaryChecked {
-    final estimate = estimatedDifficulty;
-    for (final step in _steps) {
-      final distance = step.difficulty - estimate;
-      final gap = distance < 0 ? -distance : distance;
-      if (gap <= placementBoundarySoftness) return true;
     }
     return false;
   }
 
   /// Learning-path position below which an untested kanji is treated as known.
   ///
-  /// Uses a percentile under the average, and never reaches a position the
-  /// learner said they can't write.
+  /// Uses the median of the estimate, and never passes a kanji the
+  /// learner said they can't write, unless that miss is outvoted by kanji
+  /// later on the path that they could write: one slip on an easy kanji should
+  /// not erase hundreds of kanji the rest of the test showed they know.
   double get _knownCutoff {
     var cutoff = _posterior.quantile(placementKnownQuantile).toDouble();
-    var lowestMiss = placementMaxDifficulty + 1.0;
-    var sawMiss = false;
+    final miss = _lowestTrustedMiss;
+    if (miss == null) return cutoff;
+    // Between the last kanji they could write and the first they couldn't,
+    // nothing was shown, so nothing there is granted.
+    var cap = miss - 1;
+    var highestHitBelow = -1;
     for (final step in _steps) {
-      if (step.correct) continue;
-      sawMiss = true;
-      if (step.difficulty < lowestMiss) {
-        lowestMiss = step.difficulty.toDouble();
+      if (step.correct &&
+          step.difficulty < miss &&
+          step.difficulty > highestHitBelow) {
+        highestHitBelow = step.difficulty;
       }
     }
-    if (sawMiss && lowestMiss - 1 < cutoff) {
-      cutoff = lowestMiss - 1;
-    }
+    if (highestHitBelow >= placementMinDifficulty) cap = highestHitBelow;
+    if (cap < cutoff) cutoff = cap.toDouble();
     return cutoff;
+  }
+
+  /// The easiest missed position that fewer than
+  /// [placementSlipOutvoteCount] later hits contradict, or null.
+  int? get _lowestTrustedMiss {
+    int? lowest;
+    for (final step in _steps) {
+      if (step.correct) continue;
+      final laterHits = _steps
+          .where((other) => other.correct && other.difficulty > step.difficulty)
+          .length;
+      if (laterHits >= placementSlipOutvoteCount) continue;
+      if (lowest == null || step.difficulty < lowest) lowest = step.difficulty;
+    }
+    return lowest;
   }
 
   /// What the test concluded.
@@ -272,17 +384,24 @@ class PlacementRun {
     }
 
     final cutoff = _knownCutoff;
+    // Nothing past the studied kanji is granted unless the test itself showed
+    // the learner beyond them. The kanji sharing that last studied position
+    // were never shown.
+    final floor = _corpus.studiedFloor;
+    final grantUpTo = floor != null && cutoff <= floor ? floor - 1.0 : cutoff;
     final known = <String>[];
     for (final card in _byId.values) {
       final answered = _responses[card.id];
       if (answered == false) continue;
-      if (answered == true || _position(card) <= cutoff) {
+      if (answered == true || _position(card) <= grantUpTo) {
         known.add(card.id);
       }
     }
 
     final interval = credibleInterval;
-    final describedAt = cutoff < placementMinDifficulty
+    final describedAt = floor != null && cutoff < floor
+        ? floor.toDouble()
+        : cutoff < placementMinDifficulty
         ? estimatedDifficulty
         : cutoff;
     final description = _corpus.describe(
@@ -315,219 +434,123 @@ class PlacementRun {
     return result;
   }
 
-  KanjiCard? _select() {
-    if (shouldStop()) return null;
-    final target = _targetDifficulty();
-    final choice = _pickNear(target);
-    return choice;
-  }
-
   void _applyAssessment(PlacementSelfAssessment? assessment) {
-    _band = placementBandFor(_corpus.ranked, assessment);
-    final band = _band;
+    final band = placementBandForRanked(_corpus.ranked, assessment);
     if (band == null) {
       _posterior = PlacementPosterior();
-      return;
-    }
-    _selectionLow = band.low;
-    _selectionHigh = band.high;
-    final spread = placementSelfAssessmentSpreadFor(band);
-    _posterior = PlacementPosterior.centered(
-      placementPriorMode(targetMean: band.center, spread: spread),
-      spread: spread,
-    );
-  }
-
-  /// Grows the search slice by one step when answers push against an edge.
-  /// The posterior itself is not clamped. The next question moves one step
-  /// past what has actually been asked, so the walk out of the slice is gradual.
-  void _expandSearch(int difficulty, bool correct) {
-    if (_band == null) return;
-    final origin = _band!;
-    final edge = _edgeWidth();
-    final mean = estimatedDifficulty;
-    final previousHigh = _hardestAsked ?? origin.high;
-    final previousLow = _easiestAsked ?? origin.low;
-    final rising =
-        correct &&
-        (difficulty >= previousHigh - edge || difficulty >= origin.center) &&
-        _selectionHigh < placementMaxDifficulty;
-    final falling =
-        !correct &&
-        (difficulty <= previousLow + edge || difficulty <= origin.center) &&
-        _selectionLow > placementMinDifficulty;
-
-    if (rising) {
-      final frontier = math.max(_selectionHigh, previousHigh);
-      _selectionHigh = math.min(
-        placementMaxDifficulty,
-        frontier + placementRangeExpansionStep,
+    } else {
+      final spread = placementSelfAssessmentSpreadFor(band);
+      _posterior = PlacementPosterior.centered(
+        placementPriorMode(targetMean: band.center, spread: spread),
+        spread: spread,
       );
-      _probingUp = _selectionHigh > previousHigh;
-      _probingDown = false;
-    } else if (falling) {
-      final frontier = math.min(_selectionLow, previousLow);
-      _selectionLow = math.max(
-        placementMinDifficulty,
-        frontier - placementRangeExpansionStep,
-      );
-      _probingDown = _selectionLow < previousLow;
-      _probingUp = false;
-    } else if (mean > _selectionHigh &&
-        _selectionHigh < placementMaxDifficulty) {
-      _selectionHigh = math.min(
-        placementMaxDifficulty,
-        _selectionHigh + placementRangeExpansionStep,
-      );
-      _probingUp = true;
-      _probingDown = false;
-    } else if (mean < _selectionLow && _selectionLow > placementMinDifficulty) {
-      _selectionLow = math.max(
-        placementMinDifficulty,
-        _selectionLow - placementRangeExpansionStep,
-      );
-      _probingDown = true;
-      _probingUp = false;
-    } else if (correct) {
-      _probingUp = false;
-      _probingDown = false;
-    } else if (!_probingDown) {
-      _probingUp = false;
     }
-
-    if (_hardestAsked == null || difficulty > _hardestAsked!) {
-      _hardestAsked = difficulty;
-    }
-    if (_easiestAsked == null || difficulty < _easiestAsked!) {
-      _easiestAsked = difficulty;
-    }
-    if (_probingUp) {
-      final stepped = _hardestAsked! + placementRangeExpansionStep;
-      final target = stepped > _selectionHigh ? _selectionHigh : stepped;
-      if (target <= _hardestAsked! || target > placementMaxDifficulty) {
-        _probingUp = false;
-      }
-    }
-    if (_probingDown) {
-      final stepped = _easiestAsked! - placementRangeExpansionStep;
-      final target = stepped < _selectionLow ? _selectionLow : stepped;
-      if (target >= _easiestAsked! || target < placementMinDifficulty) {
-        _probingDown = false;
-      }
-    }
+    final floor = _corpus.studiedFloor;
+    if (floor != null) _posterior.floorAt(floor);
   }
 
-  double _edgeWidth() {
-    final span = (_selectionHigh - _selectionLow).toDouble();
-    final quarter = span * 0.25;
-    if (quarter > placementBoundarySoftness) return quarter;
-    return placementBoundarySoftness;
+  /// The unasked kanji at the path position whose answer is expected to
+  /// leave the estimate tightest.
+  ///
+  /// This is a noisy binary search: early questions split the remaining
+  /// probability in half, later ones sit on the learner's boundary, and an
+  /// answer that contradicts the estimate pulls the next question toward it.
+  List<KanjiCard> _selectScreen() {
+    if (shouldStop()) return const [];
+    final size = _engine.screenSize;
+    if (size == 1) {
+      final single = _select();
+      return single == null ? const [] : [single];
+    }
+    final room = _engine.answerLimit - answeredCount;
+    final count = size < room ? size : room;
+    final byPosition = <int, List<KanjiCard>>{};
+    for (final card in _unasked) {
+      (byPosition[_position(card)] ??= []).add(card);
+    }
+    final taken = <String>{};
+    final screen = <KanjiCard>[];
+    for (var slot = 0; slot < count; slot++) {
+      // Spread the screen across the likely range: evenly spaced quantiles
+      // of the estimate, pulled toward its middle by [placementBatchSpread].
+      final fraction =
+          0.5 + placementBatchSpread * ((slot + 0.5) / count - 0.5);
+      final target = _posterior.quantile(fraction);
+      final card = _nearestUnasked(byPosition, target, taken, slot);
+      if (card == null) break;
+      taken.add(card.id);
+      screen.add(card);
+    }
+    // Shown in a mixed order, so the screen does not read as a ramp.
+    screen.sort((a, b) => _mixKey(a.id).compareTo(_mixKey(b.id)));
+    return screen;
   }
 
-  double _targetDifficulty() {
-    if (!_anchorsDone) {
-      if (_band == null) {
-        return placementAnchorDifficulties[answeredCount].toDouble();
-      }
-      return _anchorInBand(answeredCount);
-    }
-    if (_probingUp) {
-      final hardest = _hardestAsked ?? _selectionHigh;
-      final stepped = hardest + placementRangeExpansionStep;
-      final capped = stepped > _selectionHigh ? _selectionHigh : stepped;
-      return capped.toDouble();
-    }
-    if (_probingDown) {
-      final easiest = _easiestAsked ?? _selectionLow;
-      final stepped = easiest - placementRangeExpansionStep;
-      final capped = stepped < _selectionLow ? _selectionLow : stepped;
-      return capped.toDouble();
-    }
-    // Still one-sided after the opening questions: keep walking until a
-    // hit and a miss bracket the level, or the scale runs out.
-    final easiest = _easiestAsked;
-    if (!_hasHit && easiest != null) {
-      final stepped = easiest - placementRangeExpansionStep;
-      if (stepped > placementMinDifficulty) return stepped.toDouble();
-      return placementMinDifficulty.toDouble();
-    }
-    final hardest = _hardestAsked;
-    if (!_hasMiss && hardest != null) {
-      final stepped = hardest + placementRangeExpansionStep;
-      if (stepped < placementMaxDifficulty) return stepped.toDouble();
-      return placementMaxDifficulty.toDouble();
-    }
-    final low = _selectionLow.toDouble();
-    final high = _selectionHigh.toDouble();
-    final estimate = estimatedDifficulty;
-    if (estimate < low) return low;
-    if (estimate > high) return high;
-    return estimate;
-  }
-
-  /// The opening spread is done after its questions, or sooner when two
-  /// answers already push out of the slice in the same direction.
-  bool get _anchorsDone {
-    if (answeredCount >= placementAnchorDifficulties.length) return true;
-    final band = _band;
-    if (band == null || _steps.length < 2) return false;
-    var missesAtOrBelowCenter = 0;
-    var hitsAtOrAboveCenter = 0;
-    for (final step in _steps) {
-      if (!step.correct && step.difficulty <= band.center) {
-        missesAtOrBelowCenter++;
-      }
-      if (step.correct && step.difficulty >= band.center) {
-        hitsAtOrAboveCenter++;
+  /// An unasked kanji at [target], or the closest position that has one.
+  KanjiCard? _nearestUnasked(
+    Map<int, List<KanjiCard>> byPosition,
+    int target,
+    Set<String> taken,
+    int slot,
+  ) {
+    for (var gap = 0; gap <= placementMaxDifficulty; gap++) {
+      for (final position
+          in gap == 0 ? [target] : [target - gap, target + gap]) {
+        final group = [
+          for (final card in byPosition[position] ?? const <KanjiCard>[])
+            if (!taken.contains(card.id)) card,
+        ];
+        if (group.isEmpty) continue;
+        return group[_mixIndex(group.length, position + slot * 101.0)];
       }
     }
-    return missesAtOrBelowCenter >= 2 || hitsAtOrAboveCenter >= 2;
+    return null;
   }
 
-  /// Five interior points of the starting slice, in the same role as
-  /// [placementAnchorDifficulties] on an unconstrained test.
-  double _anchorInBand(int index) {
-    final band = _band!;
-    final count = placementAnchorDifficulties.length;
-    final span = band.high - band.low;
-    if (span <= 0 || count <= 0) return band.center;
-    final t = (index + 1) / (count + 1);
-    return band.low + span * t;
-  }
-
-  KanjiCard? _pickNear(double target) {
-    final waiting = _preferred(_unasked);
-    if (waiting.isEmpty) return null;
-    var window = placementSelectionWindow;
-    while (window <= placementMaxDifficulty) {
-      final near = [
-        for (final card in waiting)
-          if ((_position(card) - target).abs() <= window) card,
-      ];
-      if (near.isNotEmpty) return near[_mixIndex(near.length, target)];
-      window += placementSelectionWindow;
+  int _mixKey(String id) {
+    var hash = 2166136261 ^ (_engine.selectionSeed & 0x7fffffff);
+    for (final unit in id.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 16777619) & 0x7fffffff;
     }
-    return waiting[_mixIndex(waiting.length, target)];
+    return hash;
+  }
+
+  KanjiCard? _select() {
+    final byPosition = <int, List<KanjiCard>>{};
+    for (final card in _unasked) {
+      (byPosition[_position(card)] ??= []).add(card);
+    }
+    if (byPosition.isEmpty) return null;
+
+    final scores = <int, double>{};
+    var bestScore = double.infinity;
+    for (final position in byPosition.keys) {
+      if (!placementDifficultyIsValid(position)) continue;
+      final score = _posterior.expectedVarianceAfter(position);
+      scores[position] = score;
+      if (score < bestScore) bestScore = score;
+    }
+    if (scores.isEmpty) {
+      final waiting = _unasked;
+      return waiting[_mixIndex(waiting.length, 0)];
+    }
+    // Positions that teach almost as much as the best are interchangeable.
+    // Mixing among them keeps a retake from replaying the same path.
+    final tolerance = bestScore * placementSelectionTolerance + 1e-9;
+    final near = [
+      for (final entry in scores.entries)
+        if (entry.value <= bestScore + tolerance) entry.key,
+    ]..sort();
+    final position = near[_mixIndex(near.length, bestScore)];
+    final group = byPosition[position]!;
+    return group[_mixIndex(group.length, position.toDouble())];
   }
 
   List<KanjiCard> get _unasked => [
     for (final card in _eligible)
       if (!_responses.containsKey(card.id)) card,
   ];
-
-  /// Kanji inside the current search slice. Falls back to the full pool
-  /// once that slice has nothing left to ask, so the test cannot get stuck.
-  List<KanjiCard> _preferred(List<KanjiCard> waiting) {
-    if (_band == null) return waiting;
-    final inside = [
-      for (final card in waiting)
-        if (_position(card) >= _selectionLow &&
-            _position(card) <= _selectionHigh)
-          card,
-    ];
-    if (inside.isEmpty) return waiting;
-    return inside;
-  }
 
   int _mixIndex(int length, double target) {
     var state = _engine.selectionSeed & 0x7fffffff;

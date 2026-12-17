@@ -71,9 +71,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const OnboardingHeadline(
-              title: 'How long each day?',
-            ),
+            const OnboardingHeadline(title: 'How long each day?'),
             SizedBox(height: (height * 0.06).clamp(24.0, 40.0)),
             for (final goal in DailyGoal.presets) ...[
               _GoalOption(
@@ -170,7 +168,6 @@ class _GoalOption extends StatelessWidget {
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontSize: 20,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      
                     ),
                   ),
                 ),

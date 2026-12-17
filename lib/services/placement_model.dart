@@ -30,14 +30,32 @@ const int placementMinQuestions = 12;
 /// Stop early once the posterior is at least this concentrated.
 const double placementEarlyStopDeviation = 10;
 
-/// First questions, spread across the difficulty scale.
-const List<int> placementAnchorDifficulties = [10, 30, 50, 70, 90];
+/// How close to either end of the path one-sided answers must reach before
+/// the test accepts that there is no edge to find.
+const int placementEdgeMargin = 4;
 
-/// Half-width of the first window when picking a kanji near a target.
-///
-/// Tight enough that a question lands near the difficulty it was chosen
-/// for. The window still grows when nothing sits that close.
-const int placementSelectionWindow = 4;
+/// A miss stops capping the known set once at least this many kanji later
+/// on the path were answered as known. One slip on an easy kanji is noise;
+/// a miss nothing contradicts is a real gap.
+const int placementSlipOutvoteCount = 2;
+
+/// Positions whose expected leftover variance is within this fraction of the
+/// best are treated as equally good questions, and the seed picks one.
+const double placementSelectionTolerance = 0.001;
+
+/// Kanji on one screen of the batched test. In simulation, 6 screens of 5
+/// placed a learner about a third more consistently than 12 single kanji.
+const int placementBatchSize = 5;
+
+/// Screens in the batched test.
+const int placementBatchScreens = 6;
+
+/// How far a screen's kanji fan out across the estimate. 0 puts them all at
+/// the median; 1 spaces them over the whole distribution. A partial fan
+/// costs nothing in consistency and keeps a screen from leaping over the
+/// learner's edge: with all five on one spot, the estimate can bounce
+/// between two positions and never test the one between.
+const double placementBatchSpread = 0.5;
 
 /// Untested kanji at or above this probability are marked known.
 ///
@@ -74,16 +92,13 @@ const double placementExpertMaxPercent = 1.0;
 /// selected slice. The bell is wider when the slice itself is wide.
 const double placementSelfAssessmentMinSpread = 18;
 
-/// How many difficulty points question selection may step outside the
-/// current slice after an answer pushes against an edge.
-const int placementRangeExpansionStep = 8;
-
 /// Untested kanji are marked known from this percentile of the estimate.
 ///
-/// The average is where a kanji is a coin flip, and it sits high when the
-/// test is still unsure. The 25th percentile stays under that average, so
-/// the kanji we skip are the ones the learner is likely to know.
-const double placementKnownQuantile = 0.25;
+/// The median: the best single guess at where the learner's edge is. A lower
+/// percentile kept errors one-sided but placed a learner who knows 200 kanji
+/// at about 165. Misses still cap the grant (see the run's known cutoff), so
+/// the middle does not reach past a kanji the learner said they can't write.
+const double placementKnownQuantile = 0.5;
 
 /// Confirmation reviews are spread over at least this many days.
 const int placementConfirmMinHorizonDays = 30;
@@ -127,24 +142,38 @@ class PlacementSelfAssessmentBand {
 
 /// Eligible kanji in Learning Path order, earliest first.
 ///
-/// This is the kanji list's default order: recommended priority from
-/// frequency, JLPT, difficulty, and components. [catalog] supplies the
-/// frequency scale when [cards] is only the askable subset. Nothing is
-/// treated as already known, so the order stays the default path.
+/// This is the path as this learner sees it: the kanji they already study
+/// ([studied]) come first, then every other kanji in the order the app would
+/// teach it next, under their [mode] and with [studied] counted as known.
+/// With nothing studied it is the kanji list's default order. [catalog]
+/// supplies the frequency scale when [cards] is only the askable subset.
 List<KanjiCard> placementRanked(
   Iterable<KanjiCard> cards, {
   Iterable<KanjiCard>? catalog,
+  Set<String> studied = const {},
+  CurriculumMode mode = CurriculumMode.recommended,
 }) {
-  final ranked = cards.toList();
-  final curriculum = CurriculumPriorityService(catalog ?? ranked);
-  ranked.sort(
+  final all = cards.toList();
+  final curriculum = CurriculumPriorityService(catalog ?? all);
+  final first = [
+    for (final card in all)
+      if (studied.contains(card.id)) card,
+  ];
+  final rest = [
+    for (final card in all)
+      if (!studied.contains(card.id)) card,
+  ];
+  first.sort(
     curriculum.comparer(
       mode: CurriculumMode.recommended,
       knownCardIds: const {},
       customRanks: null,
     ),
   );
-  return ranked;
+  rest.sort(
+    curriculum.comparer(mode: mode, knownCardIds: studied, customRanks: null),
+  );
+  return [...first, ...rest];
 }
 
 /// Learning-path position from 1 (first to study) to 100 (last).
@@ -172,7 +201,22 @@ PlacementSelfAssessmentBand? placementBandFor(
   Iterable<KanjiCard> cards,
   PlacementSelfAssessment? assessment,
 ) {
-  final (double, double)? percents = switch (assessment) {
+  if (_percentsFor(assessment) == null) return null;
+  return placementBandForRanked(placementRanked(cards), assessment);
+}
+
+/// [placementBandFor] over a list already in Learning Path order.
+PlacementSelfAssessmentBand? placementBandForRanked(
+  List<KanjiCard> ranked,
+  PlacementSelfAssessment? assessment,
+) {
+  final percents = _percentsFor(assessment);
+  if (percents == null) return null;
+  return _bandFromPercents(ranked, percents.$1, percents.$2);
+}
+
+(double, double)? _percentsFor(PlacementSelfAssessment? assessment) {
+  return switch (assessment) {
     PlacementSelfAssessment.beginner => (
       placementBeginnerMinPercent,
       placementBeginnerMaxPercent,
@@ -187,8 +231,6 @@ PlacementSelfAssessmentBand? placementBandFor(
     ),
     PlacementSelfAssessment.newUser || null => null,
   };
-  if (percents == null) return null;
-  return _bandFromPercents(placementRanked(cards), percents.$1, percents.$2);
 }
 
 /// Mode of a bell whose mean, after the scale's edges, is [targetMean].
@@ -296,6 +338,17 @@ class PlacementPosterior {
     });
   }
 
+  /// Rules out every position below [position]: the learner is known to be
+  /// at least that far along.
+  void floorAt(int position) {
+    _weights = null;
+    for (var index = 0; index < _log.length; index++) {
+      if (index + placementMinDifficulty < position) {
+        _log[index] = double.negativeInfinity;
+      }
+    }
+  }
+
   void observe({required int difficulty, required bool correct}) {
     if (!placementDifficultyIsValid(difficulty)) return;
     _weights = null;
@@ -397,6 +450,39 @@ class PlacementPosterior {
     );
   }
 
+  /// Variance of the posterior after one more answer at [difficulty],
+  /// averaged over whether that answer comes back right or wrong.
+  ///
+  /// The question that minimizes this is the one that teaches the most.
+  double expectedVarianceAfter(int difficulty) {
+    if (!placementDifficultyIsValid(difficulty)) return double.infinity;
+    final values = weights;
+    var secondMoment = 0.0;
+    var hit = 0.0;
+    var hitSum = 0.0;
+    var missSum = 0.0;
+    for (var index = 0; index < values.length; index++) {
+      final position = (index + placementMinDifficulty).toDouble();
+      final weight = values[index];
+      final correct =
+          weight *
+          placementProbabilityCorrect(
+            index + placementMinDifficulty,
+            difficulty,
+          );
+      secondMoment += weight * position * position;
+      hit += correct;
+      hitSum += correct * position;
+      missSum += (weight - correct) * position;
+    }
+    final miss = 1 - hit;
+    var explained = 0.0;
+    if (hit > 1e-12) explained += hitSum * hitSum / hit;
+    if (miss > 1e-12) explained += missSum * missSum / miss;
+    final variance = secondMoment - explained;
+    return variance < 0 ? 0 : variance;
+  }
+
   /// P(correct | difficulty), averaged over the whole posterior.
   double probabilityFor(int difficulty) {
     if (!placementDifficultyIsValid(difficulty)) return 0;
@@ -423,17 +509,33 @@ class PlacementCredibleInterval {
 
 /// Where an estimate sits on the Learning Path.
 class PlacementCorpus {
-  PlacementCorpus(List<KanjiCard> cards) : this._(placementRanked(cards));
+  /// [studied] kanji lead the path; see [placementRanked].
+  PlacementCorpus(
+    List<KanjiCard> cards, {
+    Set<String> studied = const {},
+    CurriculumMode mode = CurriculumMode.recommended,
+  }) : this._(placementRanked(cards, studied: studied, mode: mode), studied);
 
-  PlacementCorpus._(List<KanjiCard> ranked)
+  PlacementCorpus._(List<KanjiCard> ranked, Set<String> studied)
     : ranked = ranked,
-      positions = placementPathPositions(ranked);
+      positions = placementPathPositions(ranked),
+      studiedCount = ranked.where((card) => studied.contains(card.id)).length;
 
   /// Kanji in Learning Path order, earliest first.
   final List<KanjiCard> ranked;
 
   /// Learning-path position of each ranked kanji, from 1 to 100.
   final Map<String, int> positions;
+
+  /// How many kanji at the start of [ranked] the learner already studies.
+  final int studiedCount;
+
+  /// Path position of the last kanji the learner already studies, or null
+  /// when they study none. The learner is at least this far along.
+  int? get studiedFloor {
+    if (studiedCount == 0) return null;
+    return positions[ranked[studiedCount - 1].id];
+  }
 
   /// How many ranked kanji sit at or before [estimate] on the path.
   int positionFor(double estimate) {

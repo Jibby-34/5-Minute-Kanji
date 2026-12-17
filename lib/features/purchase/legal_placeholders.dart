@@ -72,7 +72,10 @@ class _LegalPlaceholder extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(body, style: theme.textTheme.bodyLarge?.copyWith(height: 1.4)),
+                  Text(
+                    body,
+                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.4),
+                  ),
                 ],
               ),
             ),

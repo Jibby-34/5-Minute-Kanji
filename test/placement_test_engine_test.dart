@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fiveminutekanji/core/models/kanji_card.dart';
 import 'package:fiveminutekanji/core/models/placement.dart';
@@ -658,6 +660,262 @@ void main() {
       resumed.estimatedDifficulty,
       closeTo(first.estimatedDifficulty, 0.001),
     );
+  });
+
+  test('one slip on an easy kanji does not cap the known set', () {
+    final cards = ladder();
+    PlacementAnswer at(int difficulty, bool known) => PlacementAnswer(
+      cardId: cards.firstWhere((card) => card.difficulty == difficulty).id,
+      known: known,
+    );
+    final run = PlacementTestEngine().replay(cards, [
+      at(8, false),
+      for (final difficulty in [20, 30, 40, 50, 55, 60]) at(difficulty, true),
+      for (final difficulty in [70, 75, 85]) at(difficulty, false),
+    ]);
+    final known = run.outcome().knownCardIds.toSet();
+    final slipped = cards.firstWhere((card) => card.difficulty == 8);
+    expect(known, isNot(contains(slipped.id)));
+    // Untested kanji past the slip are still granted.
+    final untested = cards.firstWhere((card) => card.difficulty == 25);
+    expect(known, contains(untested.id));
+
+    // A miss that no later answer contradicts still caps the set.
+    final gap = PlacementTestEngine().replay(cards, [
+      at(8, false),
+      at(20, true),
+      for (final difficulty in [30, 40, 50]) at(difficulty, false),
+    ]);
+    for (final id in gap.outcome().knownCardIds) {
+      if (id == cards.firstWhere((card) => card.difficulty == 20).id) continue;
+      expect(cards.firstWhere((card) => card.id == id).difficulty, lessThan(8));
+    }
+  });
+
+  test('each question is the one that narrows the estimate most', () {
+    final cards = ladder();
+    final run = PlacementTestEngine().replay(cards, const []);
+    // A uniform prior is split down the middle.
+    expect(run.currentQuestion!.difficulty, inInclusiveRange(45, 56));
+    run.record(PlacementAnswer(cardId: run.currentQuestion!.id, known: true));
+    expect(run.currentQuestion!.difficulty, greaterThan(56));
+  });
+
+  test(
+    'retakes by the same learner land close together on the real catalog',
+    () async {
+      final cards = await const HardcodedKanjiRepository().getAll();
+      final ranked = placementRanked(cards);
+      final rank = {for (var i = 0; i < ranked.length; i++) ranked[i].id: i};
+      // A learner who knows about the first 800 kanji on the path, with a
+      // fuzzy edge and the odd slip or lucky guess either side of it.
+      const truth = 800;
+      var noise = 12345;
+      double nextRandom() {
+        noise = (noise * 1103515245 + 12345) & 0x7fffffff;
+        return noise / 0x7fffffff;
+      }
+
+      final counts = <int>[];
+      for (var seed = 1; seed <= 30; seed++) {
+        final run = PlacementTestEngine(selectionSeed: seed * 7919).replay(
+          cards,
+          const [],
+          selfAssessment: PlacementSelfAssessment.intermediate,
+        );
+        while (run.currentQuestion != null) {
+          final question = run.currentQuestion!;
+          final distance = (rank[question.id]! - truth) / 80;
+          final knows = 0.03 + 0.94 / (1 + math.exp(distance));
+          run.record(
+            PlacementAnswer(cardId: question.id, known: nextRandom() < knows),
+          );
+        }
+        expect(run.answeredCount, lessThanOrEqualTo(placementMinQuestions + 2));
+        counts.add(run.outcome().knownCardIds.length);
+      }
+      counts.sort();
+      final spread = counts[26] - counts[3];
+      expect(spread, lessThan(220));
+      expect(counts[15], inInclusiveRange(truth - 200, truth + 50));
+    },
+  );
+
+  group('kanji already in reviews', () {
+    test('lead the path and set a floor under the estimate', () {
+      final cards = ladder();
+      final studied = {
+        for (final card in cards)
+          if (card.difficulty <= 30) card.id,
+      };
+      final corpus = PlacementCorpus(cards, studied: studied);
+      expect(corpus.ranked.take(30).map((card) => card.id).toSet(), studied);
+      expect(corpus.studiedCount, 30);
+
+      final pool = [
+        for (final card in cards)
+          if (!studied.contains(card.id)) card,
+      ];
+      // Says no to everything the test shows.
+      final run = const PlacementTestEngine.batched().replay(
+        pool,
+        const [],
+        corpus: cards,
+        studied: studied,
+        selfAssessment: PlacementSelfAssessment.beginner,
+      );
+      while (!run.isFinished) {
+        for (final card in run.currentScreen) {
+          run.record(PlacementAnswer(cardId: card.id, known: false));
+        }
+      }
+      expect(run.estimatedDifficulty, greaterThanOrEqualTo(30));
+      expect(run.outcome().knownCardIds, isEmpty);
+      expect(run.outcome().corpusPosition, greaterThanOrEqualTo(30));
+    });
+
+    test('a long-time learner is placed past what they study', () async {
+      final cards = await const HardcodedKanjiRepository().getAll();
+      // Studies the first 200 kanji of the path and can write 60 more.
+      final path = placementRanked(cards);
+      final studied = path.take(200).map((card) => card.id).toSet();
+      final pool = [
+        for (final card in cards)
+          if (!studied.contains(card.id)) card,
+      ];
+      final ahead = PlacementCorpus(cards, studied: studied).ranked;
+      final writes = ahead.take(260).map((card) => card.id).toSet();
+      final found = <int>[];
+      for (var seed = 1; seed <= 6; seed++) {
+        final run = PlacementTestEngine.batched(selectionSeed: seed).replay(
+          pool,
+          const [],
+          corpus: cards,
+          studied: studied,
+          selfAssessment: PlacementSelfAssessment.beginner,
+        );
+        while (!run.isFinished) {
+          for (final card in run.currentScreen) {
+            run.record(
+              PlacementAnswer(cardId: card.id, known: writes.contains(card.id)),
+            );
+          }
+        }
+        final outcome = run.outcome();
+        expect(outcome.corpusPosition, inInclusiveRange(200, 280));
+        found.add(outcome.knownCardIds.length);
+      }
+      for (final count in found) {
+        expect(count, inInclusiveRange(30, 70));
+      }
+    });
+  });
+
+  group('batched screens', () {
+    test('a screen holds several new kanji and replays the same', () {
+      final cards = ladder();
+      const engine = PlacementTestEngine.batched(selectionSeed: 5);
+      final run = engine.replay(cards, const []);
+      final first = run.currentScreen;
+      expect(first, hasLength(placementBatchSize));
+      expect(first.map((card) => card.id).toSet(), hasLength(first.length));
+
+      final answers = [
+        for (final card in first)
+          PlacementAnswer(cardId: card.id, known: card.difficulty < 50),
+      ];
+      // The screen does not change while it is being answered.
+      run.record(answers.first);
+      expect(
+        run.currentScreen.map((card) => card.id),
+        first.skip(1).map((card) => card.id),
+      );
+      for (final answer in answers.skip(1)) {
+        run.record(answer);
+      }
+      expect(run.screensAnswered, 1);
+      final second = run.currentScreen.map((card) => card.id).toList();
+      expect(
+        second.toSet().intersection(first.map((c) => c.id).toSet()),
+        isEmpty,
+      );
+
+      final resumed = engine.replay(cards, answers);
+      expect(resumed.currentScreen.map((card) => card.id).toList(), second);
+    });
+
+    test('the test ends after the set number of screens', () {
+      final cards = ladder();
+      final run = const PlacementTestEngine.batched().replay(cards, const []);
+      var screens = 0;
+      while (!run.isFinished) {
+        for (final card in run.currentScreen) {
+          run.record(
+            PlacementAnswer(cardId: card.id, known: card.difficulty <= 40),
+          );
+        }
+        screens++;
+      }
+      expect(screens, placementBatchScreens);
+      expect(run.answeredCount, placementBatchScreens * placementBatchSize);
+      expect(run.estimatedDifficulty, inInclusiveRange(30, 50));
+      expect(
+        const PlacementTestEngine.batched().estimatedQuestionCount(
+          cards.length,
+        ),
+        placementBatchScreens,
+      );
+    });
+
+    test('a tiny pool fills a short last screen', () {
+      final cards = [
+        for (var i = 1; i <= 7; i++) testCard('k$i', difficulty: i * 10),
+      ];
+      final run = const PlacementTestEngine.batched().replay(cards, const []);
+      final seen = <String>{};
+      while (!run.isFinished) {
+        for (final card in run.currentScreen) {
+          seen.add(card.id);
+          run.record(PlacementAnswer(cardId: card.id, known: false));
+        }
+      }
+      expect(seen, hasLength(7));
+    });
+
+    test('retakes land closer together than with single questions', () async {
+      final cards = await const HardcodedKanjiRepository().getAll();
+      final ranked = placementRanked(cards);
+      final rank = {for (var i = 0; i < ranked.length; i++) ranked[i].id: i};
+      const truth = 800;
+      var noise = 12345;
+      double nextRandom() {
+        noise = (noise * 1103515245 + 12345) & 0x7fffffff;
+        return noise / 0x7fffffff;
+      }
+
+      final counts = <int>[];
+      for (var seed = 1; seed <= 30; seed++) {
+        final run = PlacementTestEngine.batched(selectionSeed: seed * 7919)
+            .replay(
+              cards,
+              const [],
+              selfAssessment: PlacementSelfAssessment.intermediate,
+            );
+        while (!run.isFinished) {
+          for (final card in run.currentScreen) {
+            final distance = (rank[card.id]! - truth) / 80;
+            final knows = 0.03 + 0.94 / (1 + math.exp(distance));
+            run.record(
+              PlacementAnswer(cardId: card.id, known: nextRandom() < knows),
+            );
+          }
+        }
+        counts.add(run.outcome().knownCardIds.length);
+      }
+      counts.sort();
+      expect(counts[26] - counts[3], lessThan(160));
+      expect(counts[15], inInclusiveRange(truth - 120, truth + 50));
+    });
   });
 }
 

@@ -24,9 +24,11 @@ import 'curriculum_products.dart';
 /// Empty verification data is rejected so a tap, by itself, cannot unlock
 /// the curriculum.
 class StoreCurriculumBilling implements CurriculumBilling {
-  StoreCurriculumBilling({InAppPurchase? inAppPurchase, DateTime Function()? clock})
-    : _inAppPurchase = inAppPurchase ?? InAppPurchase.instance,
-      _clock = clock ?? DateTime.now;
+  StoreCurriculumBilling({
+    InAppPurchase? inAppPurchase,
+    DateTime Function()? clock,
+  }) : _inAppPurchase = inAppPurchase ?? InAppPurchase.instance,
+       _clock = clock ?? DateTime.now;
 
   final InAppPurchase _inAppPurchase;
   final DateTime Function() _clock;
@@ -322,12 +324,15 @@ class StoreCurriculumBilling implements CurriculumBilling {
       final offer = _offer(details);
       if (offer == null || offer.offerId != null) continue;
       final period = _recurringPeriod(offer);
-      final isMonthly = offer.basePlanId == monthlyBasePlanId || period == 'P1M';
+      final isMonthly =
+          offer.basePlanId == monthlyBasePlanId || period == 'P1M';
       if (!isMonthly) continue;
       monthlyPlan = details;
       if (offer.basePlanId == monthlyBasePlanId) break;
     }
-    final chosen = monthlyPlan ?? matches.whereType<GooglePlayProductDetails>().firstOrNull;
+    final chosen =
+        monthlyPlan ??
+        matches.whereType<GooglePlayProductDetails>().firstOrNull;
     if (chosen == null) return null;
     final offer = _offer(chosen);
     final period = offer == null ? 'P1M' : _recurringPeriod(offer);

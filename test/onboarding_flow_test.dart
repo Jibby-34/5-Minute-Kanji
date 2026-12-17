@@ -238,7 +238,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    /// Answers the placement test with "Not yet" all the way through.
+    /// Answers the placement test with nothing selected all the way through.
     Future<void> answerPlacement(WidgetTester tester) async {
       await tester.tap(find.text('Beginner'));
       await tester.pumpAndSettle();
@@ -246,8 +246,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Find My Level'));
       await tester.pumpAndSettle();
-      while (find.text("Not yet").evaluate().isNotEmpty) {
-        await tester.tap(find.text("Not yet"));
+      while (find.text("I can't write any of these").evaluate().isNotEmpty) {
+        await tester.tap(find.text("I can't write any of these"));
         await tester.pumpAndSettle();
       }
     }

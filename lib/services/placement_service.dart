@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../core/models/card_schedule.dart';
+import '../core/models/curriculum_mode.dart';
 import '../core/models/kanji_card.dart';
 import '../core/models/placement.dart';
 import '../core/utils/clock.dart';
@@ -83,6 +84,22 @@ class PlacementService {
     ]..sort(compareKanjiLearnOrder);
   }
 
+  /// Kanji the learner already has in their reviews: every card with SRS
+  /// progress. They lead the Learning Path the test places against.
+  Future<Set<String>> studiedIds() async {
+    final cards = await kanjiRepository.getAll();
+    final schedules = await progressRepository.getSchedules();
+    return {
+      for (final card in cards)
+        if (!selector.isNew(schedules[card.id])) card.id,
+    };
+  }
+
+  /// The order the app teaches new kanji in, so the test walks the same path.
+  Future<CurriculumMode> curriculumMode() async {
+    return (await progressRepository.getSettings()).curriculumMode;
+  }
+
   /// Persists an unfinished run so closing the app does not lose it.
   Future<void> saveAnswers(List<PlacementAnswer> answers) async {
     final placement = await progressRepository.getPlacement();
@@ -101,6 +118,7 @@ class PlacementService {
   /// placements for kanji that are still new; it does not reset the library.
   Future<PlacementSummary> complete(PlacementOutcome outcome) async {
     final now = clock();
+    final studied = (await studiedIds()).length;
     final estimate = _finishedProficiencyEstimate(outcome);
     final marked = await markAsKnown.markKanjiAsKnownAll(
       outcome.knownCardIds,
@@ -124,6 +142,7 @@ class PlacementService {
     }
     return PlacementSummary(
       knownCount: marked.length,
+      studiedCount: studied,
       confirmCount: confirmed,
       headline: outcome.headline,
       detail: outcome.detail,

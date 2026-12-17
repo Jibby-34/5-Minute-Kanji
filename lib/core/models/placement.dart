@@ -195,6 +195,7 @@ class PlacementOutcome {
 class PlacementSummary {
   const PlacementSummary({
     required this.knownCount,
+    this.studiedCount = 0,
     this.confirmCount = 0,
     this.headline = '',
     this.detail,
@@ -203,6 +204,13 @@ class PlacementSummary {
 
   /// How many kanji this test moved into the known state.
   final int knownCount;
+
+  /// Kanji already in the learner's reviews before this test.
+  final int studiedCount;
+
+  /// Everything the learner is estimated to know: what they already study
+  /// plus what this test added.
+  int get totalKnownCount => studiedCount + knownCount;
 
   /// How many untested kanji were queued for confirmation.
   final int confirmCount;

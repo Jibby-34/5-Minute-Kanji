@@ -185,9 +185,7 @@ class _SelfAssessmentState extends State<_SelfAssessment> {
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const OnboardingHeadline(
-              title: 'Where should we start?',
-            ),
+            const OnboardingHeadline(title: 'Where should we start?'),
             SizedBox(height: (height * 0.05).clamp(20.0, 32.0)),
             for (final option in _assessmentOptions) ...[
               _AssessmentCard(
@@ -391,6 +389,14 @@ class _PlacementQuestion extends StatelessWidget {
         body: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       );
     }
+    final screen = controller.screen;
+    if (screen.length > 1) {
+      return _PlacementGrid(
+        key: ValueKey(screen.map((card) => card.id).join(',')),
+        controller: controller,
+        cards: screen,
+      );
+    }
 
     return OnboardingScaffold(
       header: _PlacementProgress(controller: controller),
@@ -441,6 +447,159 @@ class _PlacementQuestion extends StatelessWidget {
   }
 }
 
+/// Several kanji at once. The learner taps the ones they can write and
+/// moves on; the rest count as "not yet". One screen gathers about as much
+/// as five single questions in a fraction of the taps.
+class _PlacementGrid extends StatefulWidget {
+  const _PlacementGrid({
+    super.key,
+    required this.controller,
+    required this.cards,
+  });
+
+  final PlacementController controller;
+  final List<KanjiCard> cards;
+
+  @override
+  State<_PlacementGrid> createState() => _PlacementGridState();
+}
+
+class _PlacementGridState extends State<_PlacementGrid> {
+  final Set<String> _known = {};
+  bool _submitting = false;
+
+  void _toggle(KanjiCard card) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (!_known.remove(card.id)) _known.add(card.id);
+    });
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    HapticFeedback.lightImpact();
+    setState(() => _submitting = true);
+    await widget.controller.answerScreen(Set.of(_known));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return OnboardingScaffold(
+      header: _PlacementProgress(controller: widget.controller),
+      action: PrimaryButton(
+        label: _known.isEmpty ? "I can't write any of these" : 'Next',
+        onPressed: _submitting ? null : _submit,
+      ),
+      content: (context, height) {
+        // Three to a row, so five read as one glance: three over two.
+        const gap = 12.0;
+        final width = MediaQuery.sizeOf(context).width - 56;
+        final tile = [
+          (width - 2 * gap) / 3 - 0.5,
+          height * 0.2,
+          112.0,
+        ].reduce((a, b) => a < b ? a : b).clamp(64.0, 112.0);
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Tap the kanji you can write from memory',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 22,
+                fontWeight: FontWeight.w500,
+                letterSpacing: -0.3,
+                height: 1.25,
+              ),
+            ),
+            SizedBox(height: height * 0.05),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final card in widget.cards)
+                  _PlacementTile(
+                    card: card,
+                    size: tile,
+                    selected: _known.contains(card.id),
+                    onTap: _submitting ? null : () => _toggle(card),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _PlacementTile extends StatelessWidget {
+  const _PlacementTile({
+    required this.card,
+    required this.size,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final KanjiCard card;
+  final double size;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: card.character,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: selected ? theme.accentWash.withValues(alpha: 0.55) : null,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? primary : theme.hairline,
+                width: selected ? 1.8 : 1.2,
+              ),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                KanjiMark(
+                  character: card.character,
+                  size: size * 0.56,
+                  halo: false,
+                ),
+                if (selected)
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: Transform.scale(
+                      scale: 0.75,
+                      child: _Tick(color: primary),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PlacementKanji extends StatelessWidget {
   const _PlacementKanji({super.key, required this.card, required this.size});
 
@@ -477,7 +636,7 @@ class _PlacementProgress extends StatelessWidget {
           child: Row(
             children: [
               Text(
-                '${controller.answeredCount + 1} / ~${controller.estimatedTotal}',
+                '${controller.screenNumber} / ~${controller.estimatedTotal}',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.mutedText,
                   fontSize: 15,
@@ -526,12 +685,19 @@ class _PlacementResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final known = summary?.knownCount ?? 0;
+    final added = summary?.knownCount ?? 0;
+    final studied = summary?.studiedCount ?? 0;
+    final known = added + studied;
     final confirming = summary?.confirmCount ?? 0;
     final nothing = summary?.nothingToPlace ?? false;
     final start = known == 0
         ? "We'll start you at the beginning of the curriculum."
-        : "We'll start you after those in the curriculum.";
+        : studied == 0
+        ? "We'll start you after those in the curriculum."
+        : added == 0
+        ? 'Those are all in your reviews already, so you carry on from there.'
+        : '$added of them ${added == 1 ? 'is' : 'are'} new to your reviews. '
+              "You'll carry on after them in the curriculum.";
 
     return OnboardingScaffold(
       step: 2,
@@ -540,9 +706,7 @@ class _PlacementResults extends StatelessWidget {
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const OnboardingHeadline(
-              title: "You're all set!",
-            ),
+            const OnboardingHeadline(title: "You're all set!"),
             SizedBox(height: height * 0.06),
             SoftCard(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
