@@ -71,9 +71,9 @@ class StudyPlanCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           _PlanBar(allocation: plan),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           _PlanCategory(
             color: AppColors.indigo,
             label: 'Reviews',
@@ -83,7 +83,7 @@ class StudyPlanCard extends StatelessWidget {
               known: plan.reviewTimeKnown,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 20),
           _PlanCategory(
             color: _newKanji,
             label: 'New kanji',
@@ -91,7 +91,7 @@ class StudyPlanCard extends StatelessWidget {
             time: _categoryTime(plan.newSeconds, known: plan.newTimeKnown),
           ),
           if (plan.returningCards > 0) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
             _PlanCategory(
               color: _returningKanji,
               label: 'Returning',
@@ -103,9 +103,9 @@ class StudyPlanCard extends StatelessWidget {
             ),
           ],
           if (trial != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             const Divider(height: 1, thickness: 1, color: _line),
-            const SizedBox(height: 10),
+            const SizedBox(height: 18),
             _TrialProgress(label: trial!),
           ],
         ],
@@ -123,7 +123,7 @@ class _PlanShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+      padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
       decoration: BoxDecoration(
         color: _planFill,
         borderRadius: BorderRadius.circular(28),
@@ -254,7 +254,7 @@ class _PlanCategory extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(count, style: countStyle),
-                const SizedBox(height: 1),
+                const SizedBox(height: 3),
                 Text(time, style: timeStyle),
               ],
             ),

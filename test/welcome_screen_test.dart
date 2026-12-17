@@ -16,7 +16,7 @@ void main() {
     // Tests do not download Google Fonts. Roboto is a similar width, so the
     // wrap and the scroll check reflect a real phone rather than the missing
     // font's one-em-per-letter fallback.
-    await _loadRobotoAsSourceSans();
+    await _loadRobotoAsNunito();
   });
 
   Future<SemanticsHandle> pumpWelcome(
@@ -237,7 +237,7 @@ void main() {
   });
 }
 
-Future<void> _loadRobotoAsSourceSans() async {
+Future<void> _loadRobotoAsNunito() async {
   final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
   final fonts = Directory(
     '${artifacts.path}${Platform.pathSeparator}material_fonts',
@@ -251,9 +251,10 @@ Future<void> _loadRobotoAsSourceSans() async {
     await loader.load();
   }
 
-  await load('roboto-regular.ttf', 'SourceSans3_regular');
-  await load('roboto-medium.ttf', 'SourceSans3_500');
-  await load('roboto-medium.ttf', 'SourceSans3_600');
-  await load('roboto-bold.ttf', 'SourceSans3_700');
-  await load('roboto-regular.ttf', 'SourceSans3');
+  await load('roboto-regular.ttf', 'Nunito_regular');
+  await load('roboto-medium.ttf', 'Nunito_500');
+  await load('roboto-medium.ttf', 'Nunito_600');
+  await load('roboto-bold.ttf', 'Nunito_700');
+  await load('roboto-bold.ttf', 'Nunito_800');
+  await load('roboto-regular.ttf', 'Nunito');
 }

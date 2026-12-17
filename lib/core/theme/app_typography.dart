@@ -4,35 +4,50 @@ import 'package:google_fonts/google_fonts.dart';
 class AppTypography {
   AppTypography._();
 
-  /// Source Sans for reading, Shippori Mincho for headings and numerals.
-  /// The Mincho has the calm, brush-cut look of a printed notebook cover.
+  /// Nunito throughout: soft rounded terminals, even strokes and simple
+  /// single-storey letter shapes. Weights are nudged up a step so text reads
+  /// a little fuller than the default.
   static TextTheme uiTextTheme(TextTheme base, Color color) {
-    final sans = GoogleFonts.sourceSans3TextTheme(base);
-    TextStyle? mincho(TextStyle? s) => s == null
+    TextStyle? soft(TextStyle? s, {FontWeight? weight}) => s == null
         ? null
-        : GoogleFonts.shipporiMincho(
+        : GoogleFonts.nunito(
             textStyle: s,
-            fontWeight: FontWeight.w600,
+            fontWeight: weight ?? _bump(s.fontWeight),
             letterSpacing: 0,
           );
-    return sans
+    const head = FontWeight.w700;
+    return base
         .copyWith(
-          displayLarge: mincho(sans.displayLarge),
-          displayMedium: mincho(sans.displayMedium),
-          displaySmall: mincho(sans.displaySmall),
-          headlineLarge: mincho(sans.headlineLarge),
-          headlineMedium: mincho(sans.headlineMedium),
-          headlineSmall: mincho(sans.headlineSmall),
+          displayLarge: soft(base.displayLarge, weight: head),
+          displayMedium: soft(base.displayMedium, weight: head),
+          displaySmall: soft(base.displaySmall, weight: head),
+          headlineLarge: soft(base.headlineLarge, weight: head),
+          headlineMedium: soft(base.headlineMedium, weight: head),
+          headlineSmall: soft(base.headlineSmall, weight: head),
+          titleLarge: soft(base.titleLarge),
+          titleMedium: soft(base.titleMedium),
+          titleSmall: soft(base.titleSmall),
+          bodyLarge: soft(base.bodyLarge),
+          bodyMedium: soft(base.bodyMedium),
+          bodySmall: soft(base.bodySmall),
+          labelLarge: soft(base.labelLarge),
+          labelMedium: soft(base.labelMedium),
+          labelSmall: soft(base.labelSmall),
         )
         .apply(bodyColor: color, displayColor: color);
+  }
+
+  static FontWeight _bump(FontWeight? w) {
+    final v = ((w ?? FontWeight.w400).value ~/ 100 + 1).clamp(1, 9);
+    return FontWeight.values[v - 1];
   }
 
   static TextStyle display({
     required Color color,
     double size = 28,
-    FontWeight weight = FontWeight.w600,
+    FontWeight weight = FontWeight.w700,
   }) {
-    return GoogleFonts.shipporiMincho(
+    return GoogleFonts.nunito(
       fontSize: size,
       fontWeight: weight,
       height: 1.2,
@@ -50,9 +65,9 @@ class AppTypography {
   }
 
   static TextStyle keyword({required Color color}) {
-    return GoogleFonts.sourceSans3(
+    return GoogleFonts.nunito(
       fontSize: 22,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       letterSpacing: 1.6,
       color: color,
     );
