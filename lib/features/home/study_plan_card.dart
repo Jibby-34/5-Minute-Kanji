@@ -53,25 +53,30 @@ class StudyPlanCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(Icons.calendar_today_outlined, size: 24, color: _ink),
               const SizedBox(width: 12),
-              Expanded(child: _DayTypeHeader(dayType: dayType)),
+              Flexible(child: _DayTypeHeader(dayType: dayType)),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(Icons.schedule, size: 24, color: AppColors.indigo),
               const SizedBox(width: 12),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width * 0.45,
-                ),
+              Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
+                  alignment: Alignment.centerLeft,
                   child: Text(total, style: _totalStyle(theme)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           _PlanBar(allocation: plan),
           const SizedBox(height: 24),
           _PlanCategory(
