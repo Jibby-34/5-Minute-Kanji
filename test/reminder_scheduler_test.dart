@@ -56,7 +56,7 @@ void main() {
 
     await scheduler(progress, gateway).reschedule();
 
-    expect(gateway.scheduled, hasLength(1));
+    expect(gateway.scheduled, isNotEmpty);
     expect(gateway.pending?.when, DateTime(2026, 9, 21, 19));
     expect(gateway.pending?.title, '5-Minute Kanji');
     expect(
@@ -65,7 +65,7 @@ void main() {
     );
   });
 
-  test('rescheduling never leaves more than one reminder', () async {
+  test('rescheduling replaces the series instead of adding to it', () async {
     final progress = MemoryProgressRepository();
     await progress.seedIfNeeded(const ['a', 'b'], now: now);
     final gateway = FakeNotificationGateway();
@@ -75,7 +75,11 @@ void main() {
     await reminders.reschedule();
     await Future.wait([reminders.reschedule(), reminders.reschedule()]);
 
-    expect(gateway.scheduled, hasLength(1));
+    expect(gateway.scheduled, hasLength(maxReminderSlots));
+    expect(
+      gateway.scheduled.map((reminder) => reminder.slot).toSet(),
+      hasLength(maxReminderSlots),
+    );
     expect(gateway.cancelCount, 4);
   });
 
@@ -114,7 +118,7 @@ void main() {
     );
     await reminders.reschedule();
 
-    expect(gateway.scheduled, hasLength(1));
+    expect(gateway.scheduled, isNotEmpty);
     expect(gateway.pending?.when, DateTime(2026, 9, 21, 21, 30));
   });
 
@@ -145,7 +149,7 @@ void main() {
     expect(gateway.pending?.body, upcomingDayReminderBody);
   });
 
-  test('a day with nothing left and nothing ahead schedules nothing', () async {
+  test('a quiet week is only reminded once reviews are due', () async {
     final progress = MemoryProgressRepository(
       settings: const AppSettings(newKanjiPerDay: 0),
       schedules: {
@@ -167,7 +171,10 @@ void main() {
 
     await scheduler(progress, gateway).reschedule();
 
-    expect(gateway.scheduled, isEmpty);
+    expect(gateway.scheduled.map((reminder) => reminder.when), [
+      DateTime(2026, 9, 28, 19),
+      DateTime(2026, 10, 5, 19),
+    ]);
     expect(gateway.cancelCount, 1);
   });
 
@@ -271,7 +278,7 @@ void main() {
         expect(gateway.requestCount, 1);
         expect(controller.dailyReminderEnabled, isTrue);
         expect(controller.remindersBlockedBySystem, isFalse);
-        expect(gateway.scheduled, hasLength(1));
+        expect(gateway.scheduled, isNotEmpty);
         expect(gateway.pending?.when, DateTime(2026, 9, 21, 19));
         expect(
           (await progress.getSettings()).notifications.dailyReminderEnabled,
@@ -355,7 +362,7 @@ void main() {
         (await progress.getSettings()).notifications.reminderTime,
         const ReminderTime(hour: 6, minute: 45),
       );
-      expect(gateway.scheduled, hasLength(1));
+      expect(gateway.scheduled, isNotEmpty);
       // 6:45 AM has passed inside today's study day, so the next one is used.
       expect(gateway.pending?.when, DateTime(2026, 9, 22, 6, 45));
     });
@@ -384,7 +391,7 @@ void main() {
       // still ahead of 9:00 AM on the 21st.
       await controller.setStartOfDay(const StartOfDay(hour: 7));
 
-      expect(gateway.scheduled, hasLength(1));
+      expect(gateway.scheduled, isNotEmpty);
       expect(gateway.pending?.when, DateTime(2026, 9, 22, 6));
       expect(
         gateway.pending?.body,

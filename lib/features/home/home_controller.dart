@@ -63,6 +63,13 @@ class HomeController extends ChangeNotifier {
   StudyDayType studyDayType = StudyDayType.normal;
   bool recommendedComplete = false;
   bool studyAnywayAvailable = false;
+
+  /// Optional new kanji on offer now that today's work is finished.
+  int extraNewCount = 0;
+
+  /// What will be ready on the next study day, once today is finished.
+  int tomorrowReviews = 0;
+  int tomorrowNew = 0;
   DateTime? nextReviewAt;
   StartOfDay startOfDay = StartOfDay.defaults;
 
@@ -94,6 +101,9 @@ class HomeController extends ChangeNotifier {
       studyDayType = workload.dayType;
       recommendedComplete = workload.recommendedComplete;
       studyAnywayAvailable = workload.studyAnywayAvailable;
+      extraNewCount = workload.extraNewCards.length;
+      tomorrowReviews = workload.tomorrowReviews;
+      tomorrowNew = workload.tomorrowNew;
       streak = streakInfo.current;
       startOfDay = workload.startOfDay;
       nextReviewAt = workload.nextReviewAt;
@@ -114,6 +124,9 @@ class HomeController extends ChangeNotifier {
       studyDayType = StudyDayType.normal;
       recommendedComplete = false;
       studyAnywayAvailable = false;
+      extraNewCount = 0;
+      tomorrowReviews = 0;
+      tomorrowNew = 0;
       streak = 0;
       startOfDay = StartOfDay.defaults;
       nextReviewAt = null;
@@ -133,5 +146,10 @@ class HomeController extends ChangeNotifier {
     final workload = await workloadService.read(now: clock());
     if (studyAnyway) return workload.overflowCards;
     return workload.sessionCards;
+  }
+
+  /// The cards behind [extraNewCount], read fresh.
+  Future<List<KanjiCard>> extraNewCards() async {
+    return (await workloadService.read(now: clock())).extraNewCards;
   }
 }

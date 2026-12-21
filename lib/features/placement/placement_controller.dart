@@ -4,6 +4,7 @@ import '../../core/models/curriculum_mode.dart';
 import '../../core/models/kanji_card.dart';
 import '../../core/models/placement.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../../services/analytics/onboarding_completion.dart';
 import '../../services/placement_service.dart';
 import '../../services/placement_test_engine.dart';
 
@@ -14,11 +15,16 @@ class PlacementController extends ChangeNotifier {
     required this.service,
     this.engine = const PlacementTestEngine.batched(),
     AnalyticsService? analytics,
+    this.onNewLearner,
   }) : analytics = analytics ?? AnalyticsService();
 
   final PlacementService service;
   final PlacementTestEngine engine;
   final AnalyticsService analytics;
+
+  /// Called instead of showing results when the learner said they are new.
+  /// There is no estimate to show them. Null keeps the results screen.
+  final VoidCallback? onNewLearner;
   bool _reportedStart = false;
   bool _reportedCompletion = false;
 
@@ -109,6 +115,12 @@ class PlacementController extends ChangeNotifier {
   /// kanji questions and leaves every card new.
   Future<void> choose(PlacementSelfAssessment assessment) async {
     if (phase != PlacementPhase.selfAssessment) return;
+    // The results of a retake from Settings are not onboarding.
+    if (onNewLearner != null) {
+      analytics.onboardingLevelSelected(
+        level: OnboardingCompletion.levelName(assessment),
+      );
+    }
     try {
       await service.saveSelfAssessment(assessment);
     } catch (_) {
@@ -156,6 +168,11 @@ class PlacementController extends ChangeNotifier {
         knownCount: 0,
         headline: 'Your starting point is ready.',
       );
+    }
+    if (onNewLearner case final done?) {
+      // Stays on the saving spinner for the frame before the next step.
+      done();
+      return;
     }
     phase = PlacementPhase.results;
     notifyListeners();

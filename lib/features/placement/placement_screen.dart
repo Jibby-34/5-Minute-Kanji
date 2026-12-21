@@ -21,7 +21,12 @@ import 'placement_controller.dart';
 /// it, not merely recognize it. Nothing is drawn. A tap moves straight to
 /// the next kanji, and nothing marks the answer right or wrong.
 class PlacementScreen extends StatelessWidget {
-  const PlacementScreen({super.key, required this.onFinished, this.onImported});
+  const PlacementScreen({
+    super.key,
+    required this.onFinished,
+    this.onImported,
+    this.skipResultsForNewLearner = false,
+  });
 
   /// Called when the user leaves the results screen.
   final VoidCallback onFinished;
@@ -30,12 +35,16 @@ class PlacementScreen extends StatelessWidget {
   /// A settings retake leaves it null and [onFinished] pops the test.
   final Future<void> Function()? onImported;
 
+  /// Goes straight to [onFinished] for someone who answers "I'm new".
+  final bool skipResultsForNewLearner;
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) => PlacementController(
         service: context.read<PlacementService>(),
         analytics: readAnalytics(context),
+        onNewLearner: skipResultsForNewLearner ? onFinished : null,
       )..load(),
       child: _PlacementView(onFinished: onFinished, onImported: onImported),
     );
@@ -691,7 +700,7 @@ class _PlacementResults extends StatelessWidget {
     final confirming = summary?.confirmCount ?? 0;
     final nothing = summary?.nothingToPlace ?? false;
     final start = known == 0
-        ? "We'll start you at the beginning of the curriculum."
+        ? 'You begin at the start of the curriculum.'
         : studied == 0
         ? "We'll start you after those in the curriculum."
         : added == 0
@@ -715,6 +724,8 @@ class _PlacementResults extends StatelessWidget {
                   Text(
                     nothing
                         ? 'Every kanji in the app is already in your reviews.'
+                        : known == 0
+                        ? "We'll start with the essentials."
                         : 'We estimate you can write $known kanji.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleLarge?.copyWith(

@@ -1,3 +1,6 @@
+/// How many reminders can be pending at once.
+const int maxReminderSlots = 7;
+
 /// What the operating system currently allows.
 enum NotificationPermission {
   /// The app may post notifications.
@@ -22,10 +25,13 @@ abstract class NotificationGateway {
   /// turning reminders on.
   Future<NotificationPermission> requestPermission();
 
-  Future<void> cancelDailyReminder();
+  /// Cancels every pending reminder in the series.
+  Future<void> cancelReminders();
 
-  /// Replaces any pending daily reminder with one scheduled for [when].
-  Future<void> scheduleDailyReminder({
+  /// Schedules one reminder of the series for [when]. Each [slot], from 0 up
+  /// to [maxReminderSlots], holds at most one.
+  Future<void> scheduleReminder({
+    required int slot,
     required DateTime when,
     required String title,
     required String body,

@@ -318,7 +318,8 @@ void main() {
 
       // 3. Results.
       expect(find.text("You're all set!"), findsOneWidget);
-      expect(find.textContaining('We estimate you can write'), findsOneWidget);
+      expect(find.text("We'll start with the essentials."), findsOneWidget);
+      expect(find.textContaining('0 kanji'), findsNothing);
       expect(find.textContaining('curriculum'), findsOneWidget);
       expect(find.textContaining('N5'), findsNothing);
       expect(find.text('Start Learning'), findsOneWidget);

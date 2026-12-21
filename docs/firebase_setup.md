@@ -24,7 +24,7 @@ Open the [Firebase console](https://console.firebase.google.com/) and select `fi
 2. **Project settings → General**: confirm both apps above are listed. You do not need to download the config files again unless you change something.
 3. **Crashlytics**: open the page once for each app. It shows a waiting state until the first report arrives.
 4. **Analytics → Custom definitions**: register the event parameters you want to see in reports. Unregistered parameters show in DebugView but not in standard reports, and registration is not retroactive, so do this before release.
-   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`
+   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`, `second_ask`, `accepted`, `permission_granted`
    - Metrics: `duration_seconds`, `cards_reviewed`, `new_cards_learned`, `available_cards`, `questions_answered`, `estimated_level`, `daily_goal_minutes`
 5. **Analytics → Events**: mark `purchase_completed` and `onboarding_completed` as key events.
 6. **Analytics → Data retention**: change event data retention from 2 months to 14 months.
@@ -108,6 +108,14 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 | Event | Parameters |
 | --- | --- |
 | `onboarding_started` | none |
+| `onboarding_level_selected` | `starting_level` (`new_user`, `beginner`, `intermediate`, `expert`) |
+| `onboarding_import_completed` | none |
+| `onboarding_goal_selected` | `daily_goal_minutes` (not sent after an import, which uses the recommended goal) |
+| `first_lesson_started` | `available_cards` |
+| `first_lesson_completed` | none |
+| `reminder_prompt_shown` | `second_ask` |
+| `reminder_prompt_answered` | `second_ask`, `accepted`, `permission_granted` (only when accepted) |
+| `extra_kanji_started` | `available_cards` |
 | `onboarding_completed` | `daily_goal_minutes`, `starting_level`, `starting_method` (`placement_test` or `manual_selection`) |
 | `placement_test_started` | none |
 | `placement_test_completed` | `questions_answered`, `estimated_level` (rounded difficulty 1–100) |
@@ -132,6 +140,8 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 
 ## 7. Behavior that is easy to misread
 
+- `first_lesson_started` is sent each time the first lesson opens by itself, so closing the app and returning counts again. Count users, not events, in a funnel. A first lesson finished from Home's own button sends neither `first_lesson_completed` nor a second start.
+- `reminder_prompt_shown` is missing for people whose phone already allows notifications, such as Android 12 and older. Leaving the prompt with the back gesture sends no answer.
 - `kanji_reviewed` is sent when the answer can no longer be undone (the sitting ends, the continue prompt opens, or the user leaves). Undo removes that pending event, so the reversed answer is not counted. A later answer is a new event. One card can produce several events if it is answered more than once (Again, then Good).
 - `cards_reviewed` on the session events is the unique-card count from the session summary. It can be lower than the number of `kanji_reviewed` events.
 - `new_cards_learned` increments when the learn step introduces a new card (`newCard` → `learning`). Mark as Known and the placement test do not increment it.

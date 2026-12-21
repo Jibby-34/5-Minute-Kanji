@@ -74,6 +74,48 @@ class AnalyticsService {
     _emit('onboarding_started', const {});
   }
 
+  void onboardingLevelSelected({required String level}) {
+    _emit('onboarding_level_selected', {'starting_level': level});
+  }
+
+  void onboardingImportCompleted() {
+    _emit('onboarding_import_completed', const {});
+  }
+
+  void onboardingGoalSelected({required int dailyGoalMinutes}) {
+    _emit('onboarding_goal_selected', {'daily_goal_minutes': dailyGoalMinutes});
+  }
+
+  /// Sent each time the first lesson opens, so closing it and coming back
+  /// counts twice.
+  void firstLessonStarted({required int availableCards}) {
+    _emit('first_lesson_started', {'available_cards': availableCards});
+  }
+
+  void firstLessonCompleted() {
+    _emit('first_lesson_completed', const {});
+  }
+
+  void reminderPromptShown({required bool secondAsk}) {
+    _emit('reminder_prompt_shown', {'second_ask': secondAsk});
+  }
+
+  void reminderPromptAnswered({
+    required bool secondAsk,
+    required bool accepted,
+    bool? permissionGranted,
+  }) {
+    _emit('reminder_prompt_answered', {
+      'second_ask': secondAsk,
+      'accepted': accepted,
+      'permission_granted': permissionGranted,
+    });
+  }
+
+  void extraKanjiStarted({required int newCards}) {
+    _emit('extra_kanji_started', {'available_cards': newCards});
+  }
+
   void onboardingCompleted({
     int? dailyGoalMinutes,
     Object? startingLevel,

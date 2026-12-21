@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/notification_settings.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_scope.dart';
@@ -11,14 +12,78 @@ import '../../widgets/primary_button.dart';
 import '../settings/settings_controller.dart';
 import 'widgets/onboarding_scaffold.dart';
 
-/// Offered once, after the first session, never at launch.
+/// Shows the reminder question and waits for it to close.
+///
+/// The first ask arranges the second before the screen opens, so leaving with
+/// the back gesture counts as "Maybe Later" too. The second arranges nothing.
+Future<void> showReminderPrompt(
+  BuildContext context, {
+  bool isSecondAsk = false,
+}) async {
+  final progress = context.read<ProgressRepository>();
+  final navigator = Navigator.of(context);
+  final route = AppRoutes.session<void>(
+    context,
+    ReminderPromptScreen(
+      isSecondAsk: isSecondAsk,
+      onDone: () => navigator.maybePop(),
+    ),
+  );
+  final settings = await progress.getSettings();
+  final daysStudied = (await progress.getStreak()).current;
+  await progress.saveSettings(
+    settings.copyWith(
+      notifications: settings.notifications.copyWith(
+        askAgainFromDay: isSecondAsk ? 0 : daysStudied + 1,
+      ),
+    ),
+  );
+  if (!navigator.mounted) return;
+  await navigator.push(route);
+}
+
+/// Asks a second and last time, after a session on a later study day, if the
+/// first question was put off.
+Future<void> maybeAskAboutRemindersAgain(
+  BuildContext context, {
+  required int daysStudied,
+}) async {
+  if (context.read<ReminderScheduler?>() == null) return;
+  try {
+    final settings = await context.read<ProgressRepository>().getSettings();
+    final fromDay = settings.notifications.askAgainFromDay;
+    if (fromDay <= 0 || daysStudied < fromDay || !context.mounted) return;
+    await showReminderPrompt(context, isSecondAsk: true);
+  } catch (_) {
+    // A question that cannot be asked is not worth an error.
+  }
+}
+
+/// Offered after the first session, never at launch, and once more on a later
+/// study day if it was put off.
 ///
 /// Both answers lead to the same place: the app. Declining only turns the
 /// app's own reminder off, which Settings can turn back on later.
-class ReminderPromptScreen extends StatelessWidget {
-  const ReminderPromptScreen({super.key, required this.onDone});
+class ReminderPromptScreen extends StatefulWidget {
+  const ReminderPromptScreen({
+    super.key,
+    required this.onDone,
+    this.isSecondAsk = false,
+  });
 
   final VoidCallback onDone;
+  final bool isSecondAsk;
+
+  @override
+  State<ReminderPromptScreen> createState() => _ReminderPromptScreenState();
+}
+
+class _ReminderPromptScreenState extends State<ReminderPromptScreen> {
+  @override
+  void initState() {
+    super.initState();
+    readAnalytics(context).reminderPromptShown(secondAsk: widget.isSecondAsk);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,30 +93,37 @@ class ReminderPromptScreen extends StatelessWidget {
         reminderScheduler: context.read<ReminderScheduler?>(),
         analytics: readAnalytics(context),
       )..load(),
-      child: _ReminderPromptView(onDone: onDone),
+      child: _ReminderPromptView(
+        onDone: widget.onDone,
+        isSecondAsk: widget.isSecondAsk,
+      ),
     );
   }
 }
 
 class _ReminderPromptView extends StatelessWidget {
-  const _ReminderPromptView({required this.onDone});
+  const _ReminderPromptView({required this.onDone, required this.isSecondAsk});
 
   final VoidCallback onDone;
+  final bool isSecondAsk;
 
   Future<void> _accept(BuildContext context) async {
     final controller = context.read<SettingsController>();
-    // Reminders are on by default, so the OS prompt is the only thing missing.
-    if (!controller.dailyReminderEnabled) {
-      await controller.setDailyReminderEnabled(true);
-    } else if (controller.notificationPermission !=
-        NotificationPermission.granted) {
-      await controller.requestPermission();
-    }
+    final analytics = readAnalytics(context);
+    await controller.acceptReminderPrompt();
+    analytics.reminderPromptAnswered(
+      secondAsk: isSecondAsk,
+      accepted: true,
+      permissionGranted:
+          controller.notificationPermission == NotificationPermission.granted,
+    );
     onDone();
   }
 
   Future<void> _decline(BuildContext context) async {
-    await context.read<SettingsController>().setDailyReminderEnabled(false);
+    final analytics = readAnalytics(context);
+    await context.read<SettingsController>().declineReminderPrompt();
+    analytics.reminderPromptAnswered(secondAsk: isSecondAsk, accepted: false);
     onDone();
   }
 
@@ -79,8 +151,10 @@ class _ReminderPromptView extends StatelessWidget {
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const OnboardingHeadline(
-              title: 'Want a reminder tomorrow?',
+            OnboardingHeadline(
+              title: isSecondAsk
+                  ? 'Want a daily reminder?'
+                  : 'Want a reminder tomorrow?',
               subtitle:
                   "We'll remind you when it's time\n"
                   'for your 5-minute kanji session.',

@@ -1,6 +1,7 @@
 import 'package:fiveminutekanji/core/models/notification_settings.dart';
 import 'package:fiveminutekanji/core/models/start_of_day.dart';
 import 'package:fiveminutekanji/services/daily_workload.dart';
+import 'package:fiveminutekanji/services/notification_gateway.dart';
 import 'package:fiveminutekanji/services/reminder_schedule.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +55,44 @@ void main() {
       );
 
       expect(instant, DateTime(2026, 9, 21, 4));
+    });
+  });
+
+  group('series', () {
+    List<DailyReminder> series(DailyWorkload workload, {DateTime? now}) {
+      return planReminderSeries(
+        now: now ?? DateTime(2026, 9, 21, 9),
+        notifications: NotificationSettings.defaults,
+        startOfDay: StartOfDay.defaults,
+        workload: workload,
+      );
+    }
+
+    test('a user who stops opening the app is reminded for two weeks', () {
+      final plan = series(
+        workload(newRemaining: 3, nextReviewAt: DateTime(2026, 9, 21, 9)),
+      );
+
+      expect(plan.map((reminder) => reminder.scheduledFor), [
+        for (final days in [0, 1, 2, 3, 5, 7, 14])
+          DateTime(2026, 9, 21 + days, 19),
+      ]);
+      expect(plan.map((reminder) => reminder.body).toSet(), hasLength(7));
+    });
+
+    test('a finished day starts with tomorrow, without repeating it', () {
+      final plan = series(workload(nextReviewAt: DateTime(2026, 9, 22)));
+
+      expect(plan, hasLength(6));
+      expect(plan.first.scheduledFor, DateTime(2026, 9, 22, 19));
+    });
+
+    test('never needs more slots than the gateway cancels', () {
+      expect(followUpReminderBodies.length + 1, maxReminderSlots);
+    });
+
+    test('an empty deck plans nothing', () {
+      expect(series(DailyWorkload.empty), isEmpty);
     });
   });
 

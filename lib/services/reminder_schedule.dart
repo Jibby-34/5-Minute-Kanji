@@ -2,11 +2,12 @@ import '../core/models/notification_settings.dart';
 import '../core/models/start_of_day.dart';
 import 'daily_workload.dart';
 
-/// Stable identity of the one daily reminder. Scheduling always cancels this
-/// id first, so reminders can never accumulate.
+/// Payload carried by every study reminder.
 const String dailyReminderKey = '5-minute-kanji-daily-reminder';
 
-/// Numeric form of [dailyReminderKey] required by the OS notification APIs.
+/// OS id of the first reminder. The rest of the series uses the ids after it,
+/// and all of them are cancelled before a new series is scheduled, so
+/// reminders can never accumulate.
 const int dailyReminderId = 1001;
 
 const String reminderTitle = '5-Minute Kanji';
@@ -15,7 +16,23 @@ const String reminderTitle = '5-Minute Kanji';
 /// cannot be known yet. Deliberately countless rather than wrong.
 const String upcomingDayReminderBody = "Time for today's kanji.";
 
-/// The single reminder that should be pending, with the text it will show.
+/// Reminders held for study days the user may not open the app, keyed by days
+/// since it was last opened.
+///
+/// Opening the app replaces the whole series, so someone who studies daily
+/// only ever sees the first. The gaps widen and the series ends after two
+/// weeks: a user who has left is not reminded forever. None of them states a
+/// count, because the workload that far ahead is unknown.
+const Map<int, String> followUpReminderBodies = {
+  1: upcomingDayReminderBody,
+  2: 'Your kanji are ready. A few minutes is enough.',
+  3: 'A short session today helps your kanji stick.',
+  5: 'Pick up where you left off. Your progress is saved.',
+  7: "It's been a week. Ease back in with a short session.",
+  14: "Your kanji are still here whenever you're ready.",
+};
+
+/// One pending reminder, with the text it will show.
 class DailyReminder {
   const DailyReminder({required this.scheduledFor, required this.body});
 
@@ -62,8 +79,8 @@ DateTime reminderInstantForStudyDay({
   );
 }
 
-/// Decides which single reminder should be pending at [now], or `null` when
-/// none should be.
+/// Decides the next reminder after [now], or `null` when today and tomorrow
+/// need none.
 ///
 /// A local notification's text is fixed when it is scheduled and the app
 /// cannot recompute it in the background, so only a reminder inside the
@@ -105,6 +122,42 @@ DailyReminder? planDailyReminder({
     scheduledFor: instantNextDay,
     body: upcomingDayReminderBody,
   );
+}
+
+/// Every reminder that should be pending at [now], earliest first.
+///
+/// Today's comes from [planDailyReminder] when work is left. After it come
+/// [followUpReminderBodies], each held only if something is expected to be
+/// ready to study by then.
+List<DailyReminder> planReminderSeries({
+  required DateTime now,
+  required NotificationSettings notifications,
+  required StartOfDay startOfDay,
+  required DailyWorkload workload,
+}) {
+  if (!notifications.dailyReminderEnabled) return const [];
+
+  final first = planDailyReminder(
+    now: now,
+    notifications: notifications,
+    startOfDay: startOfDay,
+    workload: workload,
+  );
+  final nextReviewAt = workload.nextReviewAt;
+  final today = startOfDay.studyDate(now);
+  final series = [?first];
+  for (final MapEntry(key: days, value: body)
+      in followUpReminderBodies.entries) {
+    final instant = reminderInstantForStudyDay(
+      studyDate: addCalendarDays(today, days),
+      reminderTime: notifications.reminderTime,
+      startOfDay: startOfDay,
+    );
+    if (instant == first?.scheduledFor) continue;
+    if (nextReviewAt == null || nextReviewAt.isAfter(instant)) continue;
+    series.add(DailyReminder(scheduledFor: instant, body: body));
+  }
+  return series;
 }
 
 /// Reminder text for [workload], worded like the Home screen.

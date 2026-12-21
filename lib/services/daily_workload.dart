@@ -35,7 +35,10 @@ class DailyWorkload {
     this.nextReviewAt,
     this.sessionCards = const [],
     this.overflowCards = const [],
+    this.extraNewCards = const [],
     this.recommendedComplete = false,
+    this.tomorrowReviews = 0,
+    this.tomorrowNew = 0,
     this.plannedRemaining,
     this.studyItemCount = 0,
     this.allocation = StudyAllocation.empty,
@@ -69,8 +72,20 @@ class DailyWorkload {
   /// Empty until the recommended sitting is finished.
   final List<KanjiCard> overflowCards;
 
+  /// New kanji past today's allowance, offered once nothing else is left.
+  ///
+  /// Empty while any work remains, on a Reinforcement Day, while overdue
+  /// reviews are holding the target down, and after
+  /// [DailyWorkloadService.maxExtraNewPerDay] have been taken.
+  final List<KanjiCard> extraNewCards;
+
   /// The user finished today's recommended sitting.
   final bool recommendedComplete;
+
+  /// Reviews and new kanji that will be ready on the next study day. Set only
+  /// once [recommendedComplete].
+  final int tomorrowReviews;
+  final int tomorrowNew;
 
   /// When set, Home and reminders count the planned sitting rather than
   /// every due or new card. Null keeps the older count for callers that
@@ -128,6 +143,13 @@ class DailyWorkloadService {
     this.curriculumAccess,
     this.analytics,
   });
+
+  /// New kanji in one optional extra sitting.
+  static const extraNewPerSitting = 2;
+
+  /// Most optional new kanji in one study day. Every extra kanji comes back
+  /// as reviews, so an eager first evening must not bury the following days.
+  static const maxExtraNewPerDay = 4;
 
   final KanjiRepository kanjiRepository;
   final ProgressRepository progressRepository;
@@ -294,7 +316,46 @@ class DailyWorkloadService {
       estimated = planned.estimated;
     }
 
+    final freeLeft = curriculumAccess?.newKanjiLeft ?? unencountered;
+    final extraNew = <KanjiCard>[];
+    if (complete &&
+        overflow.isEmpty &&
+        remainingNew == 0 &&
+        day.dayType == StudyDayType.normal &&
+        allowNew &&
+        settings.newKanjiPerDay > 0 &&
+        newCardTarget >= settings.newKanjiPerDay) {
+      final extraLeft = newCardTarget + maxExtraNewPerDay - daily.count;
+      final take = [extraNewPerSitting, extraLeft, freeLeft].reduce(math.min);
+      if (take > 0) {
+        final news = [
+          for (final card in cards)
+            if (selector.isNew(schedules[card.id]) &&
+                !selector.isPaused(schedules[card.id]) &&
+                !(schedules[card.id]?.returningFromTricky ?? false))
+              card,
+        ]..sort(compareNewCards);
+        extraNew.addAll(news.take(take));
+      }
+    }
+
     return DailyWorkload(
+      extraNewCards: extraNew,
+      tomorrowReviews: complete
+          ? selector.countDue(
+              cards: cards,
+              schedules: schedules,
+              now: dayBoundary.startOfNextStudyDay(now),
+              startOfDay: dayBoundary,
+            )
+          : 0,
+      tomorrowNew: complete && allowNew
+          ? [
+              settings.newKanjiPerDay,
+              unencountered - returning,
+              freeLeft,
+            ].reduce(math.min)
+          : 0,
       dueCount: due,
       newRemainingToday: remainingNew,
       estimatedMinutes: estimatedMinutesFor(estimated),

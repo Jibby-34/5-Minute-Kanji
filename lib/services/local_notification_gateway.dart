@@ -17,7 +17,10 @@ class LocalNotificationGateway implements NotificationGateway {
     this.onReminderTapped,
   }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
-  static const _channelId = 'study_reminders';
+  /// Android fixes a channel's importance when it is first created, so the
+  /// change from low importance needed a new id.
+  static const _channelId = 'daily_study_reminders';
+  static const _retiredChannelId = 'study_reminders';
   static const _channelName = 'Study Reminders';
   static const _channelDescription =
       'A quiet daily reminder about the kanji left today.';
@@ -52,6 +55,15 @@ class LocalNotificationGateway implements NotificationGateway {
         ),
         onDidReceiveNotificationResponse: _handleResponse,
       );
+      try {
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.deleteNotificationChannel(channelId: _retiredChannelId);
+      } catch (_) {
+        // A leftover channel is only an extra row in system settings.
+      }
       return true;
     } catch (_) {
       return false;
@@ -132,17 +144,20 @@ class LocalNotificationGateway implements NotificationGateway {
   }
 
   @override
-  Future<void> cancelDailyReminder() async {
+  Future<void> cancelReminders() async {
     if (!await _ensureInitialized()) return;
-    try {
-      await _plugin.cancel(id: dailyReminderId);
-    } catch (_) {
-      // A reminder that cannot be cancelled must not break the app.
+    for (var slot = 0; slot < maxReminderSlots; slot++) {
+      try {
+        await _plugin.cancel(id: dailyReminderId + slot);
+      } catch (_) {
+        // A reminder that cannot be cancelled must not break the app.
+      }
     }
   }
 
   @override
-  Future<void> scheduleDailyReminder({
+  Future<void> scheduleReminder({
+    required int slot,
     required DateTime when,
     required String title,
     required String body,
@@ -151,7 +166,7 @@ class LocalNotificationGateway implements NotificationGateway {
 
     try {
       await _plugin.zonedSchedule(
-        id: dailyReminderId,
+        id: dailyReminderId + slot,
         title: title,
         body: body,
         payload: dailyReminderKey,
@@ -163,8 +178,12 @@ class LocalNotificationGateway implements NotificationGateway {
             _channelId,
             _channelName,
             channelDescription: _channelDescription,
-            importance: Importance.low,
-            priority: Priority.low,
+            // Default importance keeps the reminder out of Android's
+            // collapsed "silent" group. It still makes no noise.
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+            playSound: false,
+            enableVibration: false,
           ),
           iOS: DarwinNotificationDetails(
             presentBadge: false,

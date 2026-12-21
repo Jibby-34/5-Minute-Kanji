@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -105,6 +106,10 @@ class CurriculumAccess extends ChangeNotifier {
 
   bool get canLearnNewKanji =>
       _loaded && (unlocked || studiedCount < freeKanjiLimit);
+
+  /// New kanji that can still be learned, or null when there is no limit.
+  int? get newKanjiLeft =>
+      unlocked ? null : math.max(0, freeKanjiLimit - studiedCount);
 
   bool get trialLimitReached =>
       _loaded && !unlocked && studiedCount >= freeKanjiLimit;

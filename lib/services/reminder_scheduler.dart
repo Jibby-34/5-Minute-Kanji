@@ -4,7 +4,8 @@ import 'daily_workload.dart';
 import 'notification_gateway.dart';
 import 'reminder_schedule.dart';
 
-/// Owns the app's single daily reminder.
+/// Owns the app's study reminders: the next one, and the follow-ups that fire
+/// only while the app stays closed.
 ///
 /// Call [reschedule] whenever something that can change today's workload
 /// settles: app start or resume, a finished sitting, or a settings change.
@@ -24,7 +25,7 @@ class ReminderScheduler {
 
   Future<void> _queue = Future<void>.value();
 
-  /// Cancels the pending reminder and schedules at most one replacement.
+  /// Cancels every pending reminder and schedules a fresh series.
   ///
   /// Never throws: a failing notification stack must not stop the user from
   /// studying.
@@ -39,26 +40,27 @@ class ReminderScheduler {
       final settings = await progressRepository.getSettings();
       final notifications = settings.notifications;
 
-      await gateway.cancelDailyReminder();
+      await gateway.cancelReminders();
       if (!notifications.dailyReminderEnabled) return;
       if (await gateway.permission() != NotificationPermission.granted) return;
 
       final now = clock();
-      final reminder = planDailyReminder(
+      final reminders = planReminderSeries(
         now: now,
         notifications: notifications,
         startOfDay: settings.startOfDay,
         workload: await workloadService.read(now: now),
       );
-      if (reminder == null) return;
-
-      await gateway.scheduleDailyReminder(
-        when: reminder.scheduledFor,
-        title: reminderTitle,
-        body: reminder.body,
-      );
+      for (final (slot, reminder) in reminders.indexed) {
+        await gateway.scheduleReminder(
+          slot: slot,
+          when: reminder.scheduledFor,
+          title: reminderTitle,
+          body: reminder.body,
+        );
+      }
     } catch (_) {
-      // Leave the reminder cancelled rather than propagate the failure.
+      // Leave the rest unscheduled rather than propagate the failure.
     }
   }
 

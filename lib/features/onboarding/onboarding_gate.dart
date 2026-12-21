@@ -95,6 +95,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
   /// daily goal so today's lesson can be planned, then open that lesson.
   /// The goal can be changed later in Settings.
   Future<void> _enterFirstLessonAfterImport() async {
+    readAnalytics(context).onboardingImportCompleted();
     try {
       await context.read<OnboardingService>().selectDailyGoal(
         DailyGoal.recommended,
@@ -113,6 +114,9 @@ class _OnboardingGateState extends State<OnboardingGate> {
   Future<void> _selectGoal(DailyGoal goal) async {
     await context.read<OnboardingService>().selectDailyGoal(goal);
     if (!mounted) return;
+    readAnalytics(
+      context,
+    ).onboardingGoalSelected(dailyGoalMinutes: goal.minutes);
     _refreshHome();
     _apply(OnboardingStage.dailyGoalSelected);
   }
@@ -186,6 +190,8 @@ class _OnboardingGateState extends State<OnboardingGate> {
       ),
     );
 
+    final analytics = readAnalytics(context);
+    analytics.firstLessonStarted(availableCards: cards.length);
     final pushed = Navigator.of(context).push(route);
     // Home can come back now: the session covers it.
     setState(() => _holdHome = false);
@@ -195,6 +201,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
 
   /// Leaves the completion screen, then asks about reminders.
   Future<void> _afterFirstSession() async {
+    readAnalytics(context).firstLessonCompleted();
     Navigator.of(context).popUntil((route) => route.isFirst);
     _refreshHome();
     _apply(await _advance(OnboardingStage.firstSessionCompleted));
@@ -246,13 +253,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
     }
     if (!mounted) return;
 
-    final navigator = Navigator.of(context);
-    await navigator.push(
-      AppRoutes.session<void>(
-        context,
-        ReminderPromptScreen(onDone: () => navigator.maybePop()),
-      ),
-    );
+    await showReminderPrompt(context);
   }
 
   @override
@@ -268,6 +269,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
       OnboardingStage.notStarted => WelcomeScreen(onGetStarted: _getStarted),
       OnboardingStage.placementInProgress => PlacementScreen(
         onFinished: _finishPlacement,
+        skipResultsForNewLearner: true,
         onImported: _enterFirstLessonAfterImport,
       ),
       OnboardingStage.placementCompleted => DailyGoalScreen(

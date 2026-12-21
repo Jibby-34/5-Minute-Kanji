@@ -6,7 +6,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/time_format.dart';
 import '../../widgets/hanko_seal.dart';
 import '../../widgets/streak_mark.dart';
+import '../../services/analytics/analytics_scope.dart';
 import '../kanji_list/kanji_list_screen.dart';
+import '../onboarding/reminder_prompt_screen.dart';
 import '../review/review_screen.dart';
 import '../settings/settings_screen.dart';
 import 'home_controller.dart';
@@ -25,6 +27,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  /// A sitting has ended since the reminder question was last considered.
+  bool _reminderCheckDue = false;
+
   @override
   void initState() {
     super.initState();
@@ -44,27 +49,62 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _startReview({required bool studyAnyway}) async {
+  Future<void> _startReview({
+    required bool studyAnyway,
+    bool learnMore = false,
+  }) async {
     final home = context.read<HomeController>();
-    final cards = await home.cardsForSession(studyAnyway: studyAnyway);
+    final cards = learnMore
+        ? await home.extraNewCards()
+        : await home.cardsForSession(studyAnyway: studyAnyway);
     if (!mounted) return;
     if (cards.isEmpty) {
       await home.load(showLoading: false);
       return;
     }
 
+    if (learnMore) {
+      readAnalytics(context).extraKanjiStarted(newCards: cards.length);
+    }
     await Navigator.of(context).push(
       AppRoutes.session(
         context,
         ReviewScreen(
           cards: cards,
-          isStudyAnyway: studyAnyway,
+          isStudyAnyway: studyAnyway || learnMore,
           config: home.config,
         ),
       ),
     );
-    if (mounted) {
-      await context.read<HomeController>().load(showLoading: false);
+    if (!mounted) return;
+    await home.load(showLoading: false);
+    _reminderCheckDue = true;
+    _checkReminderQuestion();
+  }
+
+  /// Runs once Home is the screen in front.
+  ///
+  /// A finished sitting swaps itself for its summary, which ends the wait in
+  /// [_startReview] while that summary is still showing.
+  void _checkReminderQuestion() {
+    if (!_reminderCheckDue || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _reminderCheckDue = false;
+    maybeAskAboutRemindersAgain(
+      context,
+      daysStudied: context.read<HomeController>().streak,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Subscribes to this route coming back to the front.
+    ModalRoute.isCurrentOf(context);
+    if (_reminderCheckDue) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _checkReminderQuestion(),
+      );
     }
   }
 
@@ -107,6 +147,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onOpenKanjiList: _openKanjiList,
                   onStart: () =>
                       _startReview(studyAnyway: home.studyAnywayAvailable),
+                  onLearnMore: () =>
+                      _startReview(studyAnyway: false, learnMore: true),
                 ),
               ),
       ),
@@ -121,6 +163,7 @@ class _HomeBody extends StatelessWidget {
     required this.onOpenSettings,
     required this.onOpenKanjiList,
     required this.onStart,
+    required this.onLearnMore,
   });
 
   final HomeController home;
@@ -128,6 +171,7 @@ class _HomeBody extends StatelessWidget {
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenKanjiList;
   final VoidCallback onStart;
+  final VoidCallback onLearnMore;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +191,13 @@ class _HomeBody extends StatelessWidget {
         Expanded(
           child: _HomeMiddle(home: home, now: now),
         ),
-        if (action != null) _StartButton(label: action, onPressed: onStart),
+        if (action != null)
+          _StartButton(label: action, onPressed: onStart)
+        else if (home.extraNewCount > 0)
+          _StartButton(
+            label: 'Learn ${home.extraNewCount} More',
+            onPressed: onLearnMore,
+          ),
       ],
     );
   }
@@ -340,7 +390,13 @@ class _HomeMiddle extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (done)
-                      _CompletedStatus(trial: home.trialProgressLabel)
+                      _CompletedStatus(
+                        trial: home.trialProgressLabel,
+                        tomorrow: tomorrowLabel(
+                          reviews: home.tomorrowReviews,
+                          newKanji: home.tomorrowNew,
+                        ),
+                      )
                     else ...[
                       Text(
                         greetingFor(now),
@@ -371,11 +427,21 @@ class _HomeMiddle extends StatelessWidget {
   }
 }
 
+/// What will be waiting on the next study day, or null when nothing is.
+String? tomorrowLabel({required int reviews, required int newKanji}) {
+  final parts = [
+    if (reviews > 0) '$reviews ${reviews == 1 ? 'review' : 'reviews'}',
+    if (newKanji > 0) '$newKanji new kanji',
+  ];
+  return parts.isEmpty ? null : 'Ready tomorrow: ${parts.join(' and ')}';
+}
+
 /// Quiet close to the day. No card: the message sits on the page itself.
 class _CompletedStatus extends StatelessWidget {
-  const _CompletedStatus({this.trial});
+  const _CompletedStatus({this.trial, this.tomorrow});
 
   final String? trial;
+  final String? tomorrow;
 
   @override
   Widget build(BuildContext context) {
@@ -406,6 +472,19 @@ class _CompletedStatus extends StatelessWidget {
             height: 1.3,
           ),
         ),
+        if (tomorrow case final tomorrow?) ...[
+          const SizedBox(height: 10),
+          Text(
+            tomorrow,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: _ink,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              height: 1.3,
+            ),
+          ),
+        ],
         if (trial != null) ...[
           const SizedBox(height: 10),
           Text(trial!, textAlign: TextAlign.center, style: _trialStyle(theme)),

@@ -44,6 +44,7 @@ class NotificationSettings {
   const NotificationSettings({
     this.dailyReminderEnabled = true,
     this.reminderTime = ReminderTime.defaults,
+    this.askAgainFromDay = 0,
   });
 
   static const defaults = NotificationSettings();
@@ -51,13 +52,20 @@ class NotificationSettings {
   final bool dailyReminderEnabled;
   final ReminderTime reminderTime;
 
+  /// The first reminder question was put off, so it may be asked once more
+  /// when this many days have been studied. Zero means do not ask.
+  /// Any direct answer, including the Settings switch, clears it.
+  final int askAgainFromDay;
+
   NotificationSettings copyWith({
     bool? dailyReminderEnabled,
     ReminderTime? reminderTime,
+    int? askAgainFromDay,
   }) {
     return NotificationSettings(
       dailyReminderEnabled: dailyReminderEnabled ?? this.dailyReminderEnabled,
       reminderTime: reminderTime ?? this.reminderTime,
+      askAgainFromDay: askAgainFromDay ?? this.askAgainFromDay,
     );
   }
 
@@ -66,6 +74,7 @@ class NotificationSettings {
       'dailyReminderEnabled': dailyReminderEnabled,
       'reminderHour': reminderTime.hour,
       'reminderMinute': reminderTime.minute,
+      'askAgainFromDay': askAgainFromDay,
     };
   }
 
@@ -80,6 +89,7 @@ class NotificationSettings {
             (json['reminderMinute'] as num?)?.toInt() ??
             ReminderTime.defaultMinute,
       ),
+      askAgainFromDay: (json['askAgainFromDay'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -87,9 +97,11 @@ class NotificationSettings {
   bool operator ==(Object other) {
     return other is NotificationSettings &&
         dailyReminderEnabled == other.dailyReminderEnabled &&
-        reminderTime == other.reminderTime;
+        reminderTime == other.reminderTime &&
+        askAgainFromDay == other.askAgainFromDay;
   }
 
   @override
-  int get hashCode => Object.hash(dailyReminderEnabled, reminderTime);
+  int get hashCode =>
+      Object.hash(dailyReminderEnabled, reminderTime, askAgainFromDay);
 }

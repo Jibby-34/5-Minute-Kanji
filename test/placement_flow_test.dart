@@ -147,12 +147,10 @@ void main() {
     await chooseAssessment(tester, "I'm new");
 
     expect(find.text(_prompt), findsNothing);
-    expect(find.text("You're all set!"), findsOneWidget);
-    expect(find.text('We estimate you can write 0 kanji.'), findsOneWidget);
-    expect(
-      find.text("We'll start you at the beginning of the curriculum."),
-      findsOneWidget,
-    );
+    // No estimate to show, so the next question comes straight away.
+    expect(find.text("You're all set!"), findsNothing);
+    expect(find.textContaining('0 kanji'), findsNothing);
+    expect(find.text('How long each day?'), findsOneWidget);
 
     final placement = await progress.getPlacement();
     expect(placement.completed, isTrue);
@@ -166,10 +164,6 @@ void main() {
       ),
       isEmpty,
     );
-
-    await tester.tap(find.text('Start Learning'));
-    await tester.pumpAndSettle();
-    expect(find.text('How long each day?'), findsOneWidget);
   });
 
   testWidgets('a screen shows a few kanji alone, with quiet progress', (

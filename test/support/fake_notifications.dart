@@ -21,9 +21,9 @@ class FakeNotificationGateway implements NotificationGateway {
   int requestCount = 0;
   int openSettingsCount = 0;
 
-  /// The reminder the OS is currently holding, if any.
+  /// The next reminder the OS is currently holding, if any.
   ScheduledNotification? get pending =>
-      scheduled.isEmpty ? null : scheduled.last;
+      scheduled.isEmpty ? null : scheduled.first;
 
   bool get hasPending => pending != null;
 
@@ -38,13 +38,14 @@ class FakeNotificationGateway implements NotificationGateway {
   }
 
   @override
-  Future<void> cancelDailyReminder() async {
+  Future<void> cancelReminders() async {
     cancelCount++;
     scheduled.clear();
   }
 
   @override
-  Future<void> scheduleDailyReminder({
+  Future<void> scheduleReminder({
+    required int slot,
     required DateTime when,
     required String title,
     required String body,
@@ -52,7 +53,10 @@ class FakeNotificationGateway implements NotificationGateway {
     if (failOnSchedule) {
       throw StateError('notification plugin unavailable');
     }
-    scheduled.add(ScheduledNotification(when: when, title: title, body: body));
+    scheduled.removeWhere((reminder) => reminder.slot == slot);
+    scheduled.add(
+      ScheduledNotification(slot: slot, when: when, title: title, body: body),
+    );
   }
 
   @override
@@ -64,11 +68,13 @@ class FakeNotificationGateway implements NotificationGateway {
 
 class ScheduledNotification {
   const ScheduledNotification({
+    required this.slot,
     required this.when,
     required this.title,
     required this.body,
   });
 
+  final int slot;
   final DateTime when;
   final String title;
   final String body;

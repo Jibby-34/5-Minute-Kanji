@@ -134,11 +134,36 @@ class SettingsController extends ChangeNotifier {
     await reminderScheduler?.reschedule();
   }
 
+  /// Answers the reminder question with "Remind Me".
+  Future<void> acceptReminderPrompt() async {
+    if (!dailyReminderEnabled) {
+      await setDailyReminderEnabled(true);
+      return;
+    }
+    // Not a settings change, so it is stored without reporting one.
+    settings = settings.copyWith(
+      notifications: notifications.copyWith(askAgainFromDay: 0),
+    );
+    await progressRepository.saveSettings(settings);
+    // Reminders are on by default, so the OS prompt is the only thing missing.
+    if (notificationPermission != NotificationPermission.granted) {
+      await requestPermission();
+    }
+  }
+
+  /// Answers the reminder question with "Maybe Later". Leaves
+  /// [NotificationSettings.askAgainFromDay] as whoever asked set it.
+  Future<void> declineReminderPrompt() {
+    return _saveNotifications(
+      notifications.copyWith(dailyReminderEnabled: false),
+    );
+  }
+
   Future<void> setDailyReminderEnabled(bool value) async {
     if (value == dailyReminderEnabled && !loading) return;
 
     await _saveNotifications(
-      notifications.copyWith(dailyReminderEnabled: value),
+      notifications.copyWith(dailyReminderEnabled: value, askAgainFromDay: 0),
     );
 
     // The permission prompt belongs here: the user has just asked for

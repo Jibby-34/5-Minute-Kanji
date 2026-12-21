@@ -18,6 +18,15 @@ class OnboardingCompletion {
   final Object? startingLevel;
   final String? startingMethod;
 
+  static String levelName(PlacementSelfAssessment assessment) {
+    return switch (assessment) {
+      PlacementSelfAssessment.newUser => 'new_user',
+      PlacementSelfAssessment.beginner => 'beginner',
+      PlacementSelfAssessment.intermediate => 'intermediate',
+      PlacementSelfAssessment.expert => 'expert',
+    };
+  }
+
   static OnboardingCompletion assemble({
     required int dailyGoalMinutes,
     required PlacementSelfAssessment? selfAssessment,
@@ -32,13 +41,7 @@ class OnboardingCompletion {
     };
     final Object? level =
         estimatedLevel ??
-        switch (selfAssessment) {
-          PlacementSelfAssessment.newUser => 'new_user',
-          PlacementSelfAssessment.beginner => 'beginner',
-          PlacementSelfAssessment.intermediate => 'intermediate',
-          PlacementSelfAssessment.expert => 'expert',
-          null => null,
-        };
+        (selfAssessment == null ? null : levelName(selfAssessment));
     return OnboardingCompletion(
       dailyGoalMinutes: dailyGoalMinutes,
       startingLevel: level,
