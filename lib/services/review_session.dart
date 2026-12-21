@@ -90,7 +90,7 @@ class ReviewSession {
   /// Remove or swap steps already applied in this sitting.
   int get trimsMade => _trimsMade;
 
-  /// Leftover due reviews appended because this sitting was short.
+  /// Due reviews appended because this sitting was short.
   int get additionsMade => _additionsMade;
 
   /// Remove, swap, or add steps already applied in this sitting.
@@ -178,19 +178,20 @@ class ReviewSession {
 
   /// Drops, replaces, or appends future cards. The card on screen stays.
   ///
+  /// An appended card that was dropped earlier in this sitting is taken back.
+  ///
   /// A dropped card remains in the pool, so a later sitting can still draw
-  /// it, and leaves SRS, due dates, and history untouched. An added card is
-  /// a due review that was not in this sitting. [steps] come from the
+  /// it, and leaves SRS, due dates, and history untouched. Any other added
+  /// card is a due review that was not in this sitting. [steps] come from the
   /// adaptive queue adjuster.
   void applyAdaptiveSteps(List<AdaptiveQueueStep> steps) {
     for (final step in steps) {
       if (step.isAddition) {
         final added = step.replacement;
         if (added == null) continue;
-        if (_droppedIds.contains(added.id) || _seenIds.contains(added.id)) {
-          continue;
-        }
+        if (_seenIds.contains(added.id)) continue;
         if (_queue.any((card) => card.id == added.id)) continue;
+        _droppedIds.remove(added.id);
         if (!_pool.any((card) => card.id == added.id)) {
           _pool.add(added);
         }

@@ -994,8 +994,9 @@ class ReviewController extends ChangeNotifier {
 
   /// Shortens or fills the remaining assigned queue so this sitting stays
   /// near its goal. Practice and Study Anyway sittings are left as opened.
-  /// Fills are due reviews that were not in today's sitting — never new
-  /// kanji, and never cards that are not due.
+  /// Fills are due reviews that were not in today's sitting, or that were
+  /// trimmed from it earlier — never new kanji, and never cards that are not
+  /// due.
   Future<void> _adaptAssignedQueue(DateTime now) async {
     if (isPractice || isStudyAnyway || _practisingExtra || _disposed) return;
     try {
@@ -1134,11 +1135,14 @@ class ReviewController extends ChangeNotifier {
       final latest = await progressRepository.getSchedules();
       _schedules.addAll(latest);
     } else {
-      return const [];
+      source = const [];
     }
+    // Reviews this sitting trimmed are still due. They can return when it
+    // turns out to have time for them.
+    final trimmed = session.pool.where((card) => session.isDropped(card.id));
     final snapshots = <AdaptiveQueueCard>[];
     final seen = <String>{};
-    for (final card in source) {
+    for (final card in [...source, ...trimmed]) {
       if (!seen.add(card.id)) continue;
       if (!_canReplaceWith(card, now)) continue;
       final schedule = _schedules[card.id];
@@ -1166,12 +1170,13 @@ class ReviewController extends ChangeNotifier {
   }
 
   bool _canReplaceWith(KanjiCard card, DateTime now) {
-    if (session.isDropped(card.id) || session.isRelearningProtected(card.id)) {
-      return false;
-    }
+    if (session.isRelearningProtected(card.id)) return false;
     if (session.hasReviewed(card.id)) return false;
     if (session.queued.any((queued) => queued.id == card.id)) return false;
-    if (session.pool.any((pooled) => pooled.id == card.id)) return false;
+    if (!session.isDropped(card.id) &&
+        session.pool.any((pooled) => pooled.id == card.id)) {
+      return false;
+    }
     final schedule = _schedules[card.id];
     if (selector.isNew(schedule)) return false;
     if (schedule?.state == CardLearningState.learning) return false;

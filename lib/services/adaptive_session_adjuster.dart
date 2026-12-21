@@ -52,7 +52,8 @@ class AdaptiveQueueConfig {
   /// of stalling at the cap while the sitting is still over the goal.
   final int maximumAdjustmentsPerSession;
 
-  /// Leftover due reviews that may be appended when the sitting is short.
+  /// Due reviews that may be appended when the sitting is short, whether
+  /// they were left out of the plan or trimmed earlier in the sitting.
   ///
   /// Separate from removals so a short sitting can fill toward the goal
   /// without sharing the trim cap.
@@ -88,6 +89,12 @@ class AdaptiveQueueConfig {
 /// so a fast card cannot shrink the projection and a completed card is not
 /// added again on top of the clock.
 class SessionPaceTracker {
+  /// Finished cards before the sitting's own pace is trusted on its own.
+  ///
+  /// Fewer than this and one or two slow openers would multiply every later
+  /// estimate and empty most of the queue.
+  static const fullTrustSamples = 6;
+
   Duration _estimated = Duration.zero;
   Duration _actual = Duration.zero;
   int _samples = 0;
@@ -119,11 +126,11 @@ class SessionPaceTracker {
   }
 
   /// 1 until a finished card has a usable time. Later samples pull upward
-  /// only, and two samples are enough to trust the sitting's own pace.
+  /// only, and count in full once there are [fullTrustSamples] of them.
   double get factor {
     if (_samples == 0 || _estimated.inMilliseconds <= 0) return 1;
     final ratio = _actual.inMilliseconds / _estimated.inMilliseconds;
-    final trust = math.min(1.0, _samples / 2);
+    final trust = math.min(1.0, _samples / fullTrustSamples);
     final blended = 1 + trust * (ratio - 1);
     if (blended < 1) return 1;
     if (blended > 3) return 3;
@@ -260,7 +267,8 @@ class AdaptiveQueueDecision {
 /// The caller supplies estimates from [CardTimeEstimator] and scores from
 /// the existing priority scorer. This class does not schedule, save, or
 /// choose the original sitting. Additions are due reviews that were not
-/// in that sitting — never new kanji.
+/// in that sitting, or that an earlier pass trimmed from it — never new
+/// kanji.
 class AdaptiveSessionAdjuster {
   const AdaptiveSessionAdjuster({this.config = const AdaptiveQueueConfig()});
 
@@ -337,7 +345,6 @@ class AdaptiveSessionAdjuster {
         goal: goal,
         queue: queue,
         additions: replacements,
-        droppedIds: droppedIds,
         additionsUsed: additionsUsed,
         remainingBefore: remainingBefore,
         projectedBefore: fillProjected,
@@ -505,12 +512,15 @@ class AdaptiveSessionAdjuster {
     );
   }
 
+  /// Fills a sitting that is running short.
+  ///
+  /// Cards trimmed by an earlier pass may return: the time they were dropped
+  /// to save turned out to be there after all.
   AdaptiveQueueDecision _fill({
     required Duration elapsed,
     required Duration goal,
     required List<AdaptiveQueueCard> queue,
     required List<AdaptiveQueueCard> additions,
-    required Set<String> droppedIds,
     required int additionsUsed,
     required Duration remainingBefore,
     required Duration projectedBefore,
@@ -528,14 +538,13 @@ class AdaptiveSessionAdjuster {
       );
     }
     final working = List<AdaptiveQueueCard>.from(queue);
-    final dropped = Set<String>.from(droppedIds);
     final inQueue = working.map((card) => card.id).toSet();
     final steps = <AdaptiveQueueStep>[];
     final used = _fillInto(
       working: working,
       additions: additions,
       inQueue: inQueue,
-      dropped: dropped,
+      dropped: const {},
       steps: steps,
       elapsed: elapsed,
       ceiling: goal,
@@ -558,7 +567,10 @@ class AdaptiveSessionAdjuster {
     );
   }
 
-  /// Append leftover due reviews that still fit under [ceiling].
+  /// Append due reviews that still fit under [ceiling].
+  ///
+  /// [dropped] cards are skipped. A trim passes them so it cannot put back
+  /// what it is taking out.
   ///
   /// [underrunThreshold] decides whether to start filling. Once filling,
   /// cards are added until the next one would pass the goal.

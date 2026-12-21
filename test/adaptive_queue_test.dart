@@ -69,6 +69,23 @@ void main() {
       );
     });
 
+    test('one or two slow openers only nudge later estimates', () {
+      final pace = SessionPaceTracker()
+        ..record(const Duration(seconds: 18), const Duration(seconds: 60));
+      expect(pace.factor, lessThan(1.5));
+
+      pace.record(const Duration(seconds: 18), const Duration(seconds: 60));
+      expect(pace.factor, lessThan(2));
+    });
+
+    test('a sitting that stays slow is trusted in full', () {
+      final pace = SessionPaceTracker();
+      for (var i = 0; i < SessionPaceTracker.fullTrustSamples; i++) {
+        pace.record(const Duration(seconds: 18), const Duration(seconds: 36));
+      }
+      expect(pace.factor, closeTo(2, 0.001));
+    });
+
     test('a slow sitting raises later estimates and a fast one does not', () {
       final slow = SessionPaceTracker()
         ..record(const Duration(seconds: 18), const Duration(seconds: 40))
@@ -327,7 +344,7 @@ void main() {
       expect(decision.eligibleCount, 0);
     });
 
-    test('a dropped card is not brought back in a later pass', () {
+    test('a dropped card is not brought back while still trimming', () {
       final first = decide(
         elapsed: const Duration(seconds: 60),
         queue: [
@@ -511,7 +528,7 @@ void main() {
       );
     });
 
-    test('a short sitting does not add new kanji or dropped cards', () {
+    test('a short sitting takes back dropped cards but not new kanji', () {
       final decision = decide(
         elapsed: const Duration(seconds: 20),
         queue: [card('now', priority: 3, seconds: 10, current: true)],
@@ -523,7 +540,10 @@ void main() {
         droppedIds: {'dropped'},
       );
 
-      expect(decision.steps.map((step) => step.replacementId), ['due']);
+      expect(decision.steps.map((step) => step.replacementId), [
+        'dropped',
+        'due',
+      ]);
       expect(
         decision.steps.map((step) => step.replacementId),
         isNot(contains('fresh')),
@@ -682,6 +702,26 @@ void main() {
       session.restore(saved);
       expect(session.queued.map((card) => card.id), ['now', 'next']);
       expect(session.additionsMade, 0);
+    });
+
+    test('a dropped review can be added back and undone', () {
+      final session = ReviewSession(
+        config: ReviewSessionConfig.fiveMinute,
+        cards: [testCard('now'), testCard('low')],
+      );
+      session.applyAdaptiveSteps(const [AdaptiveQueueStep(removedId: 'low')]);
+      final saved = session.checkpoint();
+
+      session.applyAdaptiveSteps([
+        AdaptiveQueueStep(replacement: testCard('low')),
+      ]);
+      expect(session.queued.map((card) => card.id), ['now', 'low']);
+      expect(session.isDropped('low'), isFalse);
+      expect(session.pool.map((card) => card.id), ['now', 'low']);
+
+      session.restore(saved);
+      expect(session.queued.map((card) => card.id), ['now']);
+      expect(session.isDropped('low'), isTrue);
     });
 
     test('undo restores a queue from before a drop', () {
@@ -980,21 +1020,13 @@ void main() {
         );
         expect(controller.session.queued.map((card) => card.id), [
           'c01',
-          'c11',
-        ]);
-        expect(controller.remainingToDraw, 2);
-        expect(controller.current?.id, 'c01');
-        for (final id in [
-          'c02',
-          'c03',
-          'c04',
-          'c05',
-          'c06',
-          'c07',
-          'c08',
           'c09',
           'c10',
-        ]) {
+          'c11',
+        ]);
+        expect(controller.remainingToDraw, 4);
+        expect(controller.current?.id, 'c01');
+        for (final id in ['c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08']) {
           expect(controller.session.isDropped(id), isTrue);
           expect(progress.schedules[id]!.toJson(), before[id]);
         }
@@ -1021,9 +1053,73 @@ void main() {
           controller.lastQueueAdjustment!.projectedAfter,
           lessThanOrEqualTo(const Duration(minutes: 3)),
         );
-        expect(controller.session.queued.map((card) => card.id), ['c11']);
+        // The next card took no time, so one trimmed review fits again.
+        expect(controller.session.queued.map((card) => card.id), [
+          'c09',
+          'c10',
+          'c11',
+          'c02',
+        ]);
       },
     );
+
+    for (final (label, slowSeconds) in [
+      ('two 60s cards', [60, 60]),
+      ('one 100s card', [100]),
+    ]) {
+      for (final withWorkload in [true, false]) {
+        test('reviews trimmed after $label return once the pace recovers '
+            '(${withWorkload ? 'with' : 'without'} a workload)', () async {
+          // Every due review is in the plan, so only trimmed cards can fill.
+          final names = ids(16);
+          final cards = names.map(testCard).toList();
+          final schedules = {for (final id in names) id: dueReview(id)};
+          final progress = MemoryProgressRepository(
+            settings: const AppSettings(
+              dailyStudyMinutes: 5,
+              newKanjiPerDay: 0,
+            ),
+            schedules: schedules,
+          );
+          final workload = DailyWorkloadService(
+            kanjiRepository: FakeKanjiRepository(cards),
+            progressRepository: progress,
+          );
+          final plan = await workload.read(now: now);
+          expect(plan.sessionCards, hasLength(16));
+          var current = now;
+          final controller = await open(
+            progress: progress,
+            cards: plan.sessionCards,
+            schedules: schedules,
+            clock: () => current,
+            workloadService: withWorkload ? workload : null,
+          );
+
+          var trimmed = false;
+          for (var i = 0; !controller.session.isComplete && i < 50; i++) {
+            final seconds = i < slowSeconds.length ? slowSeconds[i] : 10;
+            current = current.add(Duration(seconds: seconds));
+            controller.submit();
+            await controller.rate(ReviewResult.good);
+            trimmed = trimmed || controller.session.droppedIds.isNotEmpty;
+          }
+
+          expect(trimmed, isTrue);
+          expect(controller.session.isComplete, isTrue);
+          expect(controller.session.reviewedCount, 16);
+          expect(
+            current.difference(now),
+            lessThanOrEqualTo(const Duration(minutes: 5)),
+          );
+          expect(
+            progress.history.map((entry) => entry.cardId).toSet(),
+            names.toSet(),
+          );
+          expect(progress.history, hasLength(16));
+        });
+      }
+    }
 
     test('undo puts a dropped review back into the sitting', () async {
       final names = ids(12);
