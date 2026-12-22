@@ -14,12 +14,16 @@ import 'package:fiveminutekanji/core/models/notification_settings.dart';
 import 'package:fiveminutekanji/core/models/onboarding.dart';
 import 'package:fiveminutekanji/core/models/placement.dart';
 import 'package:fiveminutekanji/core/models/progress.dart';
+import 'package:fiveminutekanji/data/hardcoded_kanji_repository.dart';
 import 'package:fiveminutekanji/data/shared_prefs_progress_repository.dart';
+import 'package:fiveminutekanji/repositories/kanji_repository.dart';
 import 'package:fiveminutekanji/repositories/progress_repository.dart';
 import 'package:fiveminutekanji/services/daily_workload.dart';
+import 'package:fiveminutekanji/services/mark_as_known.dart';
 import 'package:fiveminutekanji/services/notification_gateway.dart';
 import 'package:fiveminutekanji/services/onboarding_service.dart';
 import 'package:fiveminutekanji/services/reminder_scheduler.dart';
+import 'package:fiveminutekanji/services/srs_engine.dart';
 
 import 'support/fake_notifications.dart';
 import 'support/fakes.dart';
@@ -224,10 +228,11 @@ void main() {
       WidgetTester tester,
       ProgressRepository progress, {
       ReminderScheduler? reminders,
+      KanjiRepository? kanji,
     }) async {
       await tester.pumpWidget(
         FiveMinuteKanjiApp(
-          kanjiRepository: FakeKanjiRepository(cards),
+          kanjiRepository: kanji ?? FakeKanjiRepository(cards),
           progressRepository: progress,
           reminderScheduler: reminders,
         ),
@@ -420,6 +425,42 @@ void main() {
       expect(homeScreen(), findsOneWidget);
       expect(find.text('Day 1 complete!'), findsNothing);
       expect((await progress.getOnboarding()).stage, OnboardingStage.completed);
+    });
+
+    testWidgets('a large placement still leads into a first session', (
+      tester,
+    ) async {
+      usePhoneViewport(tester);
+      SharedPreferences.setMockInitialValues({});
+      final progress = SharedPrefsProgressRepository(
+        await SharedPreferences.getInstance(),
+      );
+      const kanji = HardcodedKanjiRepository();
+      final all = [...await kanji.getAll()]
+        ..sort((a, b) => a.difficulty.compareTo(b.difficulty));
+      await progress.seedIfNeeded([for (final card in all) card.id]);
+      final known = all.take(327).toList();
+      await MarkAsKnownService(
+        progressRepository: progress,
+        srsEngine: const SrsEngine(),
+        kanjiRepository: kanji,
+      ).markKanjiAsKnownAll([
+        for (final card in known) card.id,
+      ], proficiencyEstimate: known.last.difficulty.toDouble());
+      await progress.savePlacement(const PlacementProgress(completed: true));
+      await OnboardingService(
+        progressRepository: progress,
+      ).advanceTo(OnboardingStage.placementCompleted);
+
+      await pumpApp(tester, progress, kanji: kanji);
+      await tester.tap(find.text('Begin'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Practice Writing'), findsOneWidget);
+      expect(
+        (await progress.getOnboarding()).stage,
+        OnboardingStage.dailyGoalSelected,
+      );
     });
 
     testWidgets('a returning user goes straight to Home', (tester) async {

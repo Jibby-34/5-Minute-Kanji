@@ -113,6 +113,15 @@ void main() {
     });
   });
 
+  test('tomorrow bubbles name only what is coming', () {
+    expect(tomorrowItems(reviews: 0, newKanji: 0), isEmpty);
+    expect(tomorrowItems(reviews: 1, newKanji: 0), [(1, 'review')]);
+    expect(tomorrowItems(reviews: 3, newKanji: 2), [
+      (3, 'reviews'),
+      (2, 'new kanji'),
+    ]);
+  });
+
   group('reminder question', () {
     test(
       'a put-off question survives storage, and Settings clears it',
@@ -201,7 +210,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.textContaining('Ready tomorrow:'), findsOneWidget);
+    expect(find.text('Tomorrow'), findsOneWidget);
+    expect(find.text('Nice work!'), findsNothing);
+    expect(find.textContaining('free kanji learned'), findsNothing);
+    expect(find.text('Free kanji'), findsOneWidget);
     expect(progress.settings.notifications.askAgainFromDay, 2);
 
     await tester.tap(find.text('Learn 2 More'));

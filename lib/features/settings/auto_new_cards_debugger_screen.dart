@@ -295,6 +295,9 @@ class _ResultCard extends StatelessWidget {
             'Fits in today\'s goal: ${plan.shareLimit.toStringAsFixed(2)}',
           ),
           DebuggerMetric(
+            'Minimum with room today: ${plan.minimum.toStringAsFixed(2)}',
+          ),
+          DebuggerMetric(
             'Overdue adjustment: × ${plan.backlogFactor.toStringAsFixed(2)}',
           ),
           Text(

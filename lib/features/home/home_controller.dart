@@ -76,6 +76,9 @@ class HomeController extends ChangeNotifier {
   /// Set while the full version is locked, for example `37 / 40 free kanji learned`.
   String? trialProgressLabel;
 
+  /// Free kanji learned so far, or null when the full version is unlocked.
+  int? freeKanjiLearned;
+
   /// New kanji still left in today's allowance. Decreases when a card is
   /// learned, not when it is retrieved for the first time.
   int get remainingToday => newRemainingToday;
@@ -111,8 +114,10 @@ class HomeController extends ChangeNotifier {
       if (access != null) {
         await access.ensureLoaded();
         trialProgressLabel = access.unlocked ? null : access.trialProgressLabel;
+        freeKanjiLearned = access.unlocked ? null : access.studiedCount;
       } else {
         trialProgressLabel = null;
+        freeKanjiLearned = null;
       }
     } catch (_) {
       dueCount = 0;
@@ -131,6 +136,7 @@ class HomeController extends ChangeNotifier {
       startOfDay = StartOfDay.defaults;
       nextReviewAt = null;
       trialProgressLabel = null;
+      freeKanjiLearned = null;
     }
 
     loading = false;

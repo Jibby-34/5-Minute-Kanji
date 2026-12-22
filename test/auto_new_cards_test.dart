@@ -200,7 +200,42 @@ void main() {
 
       expect(placed.dueTodayCount, 0);
       expect(placed.overdueCount, 0);
-      expect(placed.target, lessThan(planFor(const []).target));
+      expect(placed.sustainable, lessThan(planFor(const []).sustainable));
+    });
+
+    test('future reviews alone never leave a day empty', () {
+      final schedules = AutoNewCardScenario.placed.schedules(now);
+      var last = 0;
+      for (final minutes in [3, 5, 10, 15, 20, 30]) {
+        final plan = planFor(schedules, minutes: minutes);
+        expect(plan.target, greaterThan(last), reason: '$minutes minutes');
+        last = plan.target;
+      }
+      final five = planFor(schedules);
+      expect(five.sustainable, lessThan(five.minimum));
+      expect(five.target, 2);
+      expect(five.limit, AutoNewCardLimit.minimum);
+    });
+
+    test('the minimum gives way when today is already full', () {
+      CardSchedule due(int i) => CardSchedule(
+        cardId: 'today$i',
+        state: CardLearningState.review,
+        reviewCount: 3,
+        correctCount: 3,
+        incorrectCount: 0,
+        dueAt: now,
+        interval: const Duration(days: 35),
+        ease: 2.5,
+        lastReviewedAt: now.subtract(const Duration(days: 35)),
+      );
+
+      final placed = AutoNewCardScenario.placed.schedules(now);
+      final full = planFor([...placed, for (var i = 0; i < 40; i++) due(i)]);
+      expect(full.overdueCount, 0);
+      expect(full.minimum, 0);
+      expect(full.target, full.sustainable.round());
+      expect(full.target, lessThan(planFor(placed).target));
     });
 
     test('slower or weaker learners get fewer', () {

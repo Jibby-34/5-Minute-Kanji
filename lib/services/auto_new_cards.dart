@@ -17,6 +17,7 @@ class AutoNewCardConfig {
     this.toleratedBacklogRatio = 0.5,
     this.pauseBacklogRatio = 2.0,
     this.maxNewShare = 0.6,
+    this.minNewShare = 0.35,
     this.priorReviews = 40,
   });
 
@@ -40,6 +41,10 @@ class AutoNewCardConfig {
   /// Most of the daily goal that new kanji may take today.
   final double maxNewShare;
 
+  /// Part of the daily goal kept for new kanji when today has room for them,
+  /// even if the forecast would rather add none. About 2 kanji in 5 minutes.
+  final double minNewShare;
+
   /// Imaginary average reviews mixed into the learner's measured pass rate.
   final double priorReviews;
 
@@ -49,6 +54,7 @@ class AutoNewCardConfig {
     double? toleratedBacklogRatio,
     double? pauseBacklogRatio,
     double? maxNewShare,
+    double? minNewShare,
     double? priorReviews,
   }) {
     return AutoNewCardConfig(
@@ -58,6 +64,7 @@ class AutoNewCardConfig {
           toleratedBacklogRatio ?? this.toleratedBacklogRatio,
       pauseBacklogRatio: pauseBacklogRatio ?? this.pauseBacklogRatio,
       maxNewShare: maxNewShare ?? this.maxNewShare,
+      minNewShare: minNewShare ?? this.minNewShare,
       priorReviews: priorReviews ?? this.priorReviews,
     );
   }
@@ -70,6 +77,7 @@ class AutoNewCardConfig {
       toleratedBacklogRatio == other.toleratedBacklogRatio &&
       pauseBacklogRatio == other.pauseBacklogRatio &&
       maxNewShare == other.maxNewShare &&
+      minNewShare == other.minNewShare &&
       priorReviews == other.priorReviews;
 
   @override
@@ -79,6 +87,7 @@ class AutoNewCardConfig {
     toleratedBacklogRatio,
     pauseBacklogRatio,
     maxNewShare,
+    minNewShare,
     priorReviews,
   );
 }
@@ -108,12 +117,15 @@ class AutoNewCardInputs {
 enum AutoNewCardLimit {
   forecast,
   newShare,
+  minimum,
   backlog,
   paused;
 
   String get label => switch (this) {
     AutoNewCardLimit.forecast => 'Forecast: more would build a backlog.',
     AutoNewCardLimit.newShare => 'New-kanji share of today\'s goal.',
+    AutoNewCardLimit.minimum =>
+      'Raised to the minimum: today has room for new kanji.',
     AutoNewCardLimit.backlog => 'Lowered while overdue reviews clear.',
     AutoNewCardLimit.paused => 'Paused until overdue reviews clear.',
   };
@@ -125,6 +137,7 @@ class AutoNewCardPlan {
     required this.target,
     required this.sustainable,
     required this.shareLimit,
+    required this.minimum,
     required this.backlogFactor,
     required this.limit,
     required this.goalSeconds,
@@ -146,6 +159,10 @@ class AutoNewCardPlan {
 
   /// Most new kanji that fit in the new-kanji share of today's goal.
   final double shareLimit;
+
+  /// Fewest new kanji for today, before overdue work lowers it. Zero when
+  /// reviews already fill the goal.
+  final double minimum;
 
   /// 1 with a tolerable backlog, falling to 0 where new kanji pause.
   final double backlogFactor;
@@ -217,7 +234,11 @@ class AutoNewCardPlan {
 /// 2. The count is the most new kanji a day that keeps the average projected
 ///    backlog within [AutoNewCardConfig.toleratedBacklogRatio].
 /// 3. New kanji may take only part of today's goal.
-/// 4. Overdue work past the tolerated backlog lowers the count in a straight
+/// 4. When today's reviews leave room, at least
+///    [AutoNewCardConfig.minNewShare] of the goal goes to new kanji. Reviews
+///    that are weeks away, such as after a large placement, may lower the
+///    count but must not leave today with nothing to study.
+/// 5. Overdue work past the tolerated backlog lowers the count in a straight
 ///    line, to zero at [AutoNewCardConfig.pauseBacklogRatio].
 ///
 /// It runs again every study day, so missed days, a slower pace or more
@@ -247,6 +268,12 @@ class AutoNewCardPolicy {
     final overdue = deck.overdue.seconds.first;
     final shareLimit = goal * config.maxNewShare / newCard.seconds.first;
     final factor = _backlogFactor(goal <= 0 ? 0 : overdue / goal);
+    final minimum = _minimum(
+      goal: goal,
+      room: goal - overdue - deck.load.seconds.first,
+      secondsEach: newCard.seconds.first,
+      shareLimit: shareLimit,
+    );
 
     AutoNewCardPlan build({
       int target = 0,
@@ -257,6 +284,7 @@ class AutoNewCardPolicy {
         target: target,
         sustainable: sustainable,
         shareLimit: shareLimit,
+        minimum: minimum,
         backlogFactor: factor,
         limit: limit,
         goalSeconds: goal,
@@ -272,7 +300,8 @@ class AutoNewCardPolicy {
     }
 
     final sustainable = _sustainable(build());
-    final count = math.min(sustainable, shareLimit) * factor;
+    final allowed = math.min(sustainable, shareLimit);
+    final count = math.max(allowed, minimum) * factor;
     return build(
       target: count.round().clamp(0, AppSettings.maxNewKanjiPerDay),
       sustainable: sustainable,
@@ -280,10 +309,26 @@ class AutoNewCardPolicy {
           ? AutoNewCardLimit.paused
           : factor < 1
           ? AutoNewCardLimit.backlog
+          : minimum > allowed
+          ? AutoNewCardLimit.minimum
           : shareLimit < sustainable
           ? AutoNewCardLimit.newShare
           : AutoNewCardLimit.forecast,
     );
+  }
+
+  /// New kanji that [room], the seconds today's reviews leave free, should
+  /// hold whatever the forecast says. At least one whenever one fits.
+  double _minimum({
+    required double goal,
+    required double room,
+    required double secondsEach,
+    required double shareLimit,
+  }) {
+    final fits = room / secondsEach;
+    if (fits < 1) return 0;
+    final share = math.max(1.0, goal * config.minNewShare / secondsEach);
+    return math.min(math.min(share, fits), shareLimit);
   }
 
   /// Largest daily count whose average backlog stays tolerable. The backlog

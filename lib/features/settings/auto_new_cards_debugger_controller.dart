@@ -17,6 +17,7 @@ enum AutoNewCardKnob {
   toleratedBacklogRatio('Tolerated backlog (× daily goal)', 0, 10),
   pauseBacklogRatio('Pause new kanji at (× daily goal)', 0.1, 20),
   maxNewShare('Most of today\'s goal for new kanji', 0.05, 1),
+  minNewShare('Least of today\'s goal for new kanji', 0, 1),
   priorReviews('Average reviews mixed into recall', 1, 1000);
 
   const AutoNewCardKnob(this.label, this.min, this.max, {this.whole = false});
@@ -36,6 +37,7 @@ enum AutoNewCardKnob {
     toleratedBacklogRatio => config.toleratedBacklogRatio,
     pauseBacklogRatio => config.pauseBacklogRatio,
     maxNewShare => config.maxNewShare,
+    minNewShare => config.minNewShare,
     priorReviews => config.priorReviews,
   };
 
@@ -48,6 +50,7 @@ enum AutoNewCardKnob {
         toleratedBacklogRatio => config.copyWith(toleratedBacklogRatio: value),
         pauseBacklogRatio => config.copyWith(pauseBacklogRatio: value),
         maxNewShare => config.copyWith(maxNewShare: value),
+        minNewShare => config.copyWith(minNewShare: value),
         priorReviews => config.copyWith(priorReviews: value),
       };
 

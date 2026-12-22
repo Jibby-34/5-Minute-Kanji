@@ -320,7 +320,7 @@ void main() {
     await pumpController(tester, controller);
 
     expect(find.text("You're done for today!"), findsOneWidget);
-    expect(find.text('Nice work!'), findsOneWidget);
+    expect(find.text('Nice work!'), findsNothing);
     expect(find.text('完'), findsOneWidget);
     expect(greeting(), findsNothing);
     expect(find.text('Reviews'), findsNothing);
@@ -346,7 +346,7 @@ void main() {
     await pumpController(tester, controller);
 
     expect(find.text("You're done for today!"), findsOneWidget);
-    expect(find.text('Nice work!'), findsOneWidget);
+    expect(find.text('Nice work!'), findsNothing);
     expect(find.text('Optional Practice'), findsOneWidget);
     expect(find.text('完'), findsOneWidget);
     expect(greeting(), findsNothing);
@@ -359,13 +359,10 @@ void main() {
 
     final check = tester.getCenter(find.text('完'));
     final title = tester.getCenter(find.text("You're done for today!"));
-    final note = tester.getCenter(find.text('Nice work!'));
     final practice = tester.getCenter(find.text('Optional Practice'));
     expect(check.dy, lessThan(title.dy));
-    expect(title.dy, lessThan(note.dy));
-    expect(note.dy, lessThan(practice.dy));
+    expect(title.dy, lessThan(practice.dy));
     expect(check.dx, closeTo(title.dx, 1));
-    expect(title.dx, closeTo(note.dx, 1));
     expect(title.dx, closeTo(195, 8));
     expect(tester.takeException(), isNull);
   });
@@ -396,7 +393,7 @@ void main() {
         reason: 'overflow on ${size.width}x${size.height}',
       );
       expect(find.text("You're done for today!"), findsOneWidget);
-      expect(find.text('Nice work!'), findsOneWidget);
+      expect(find.text('Nice work!'), findsNothing);
       expect(find.text('Optional Practice'), findsOneWidget);
       expect(planCards(tester), isEmpty);
     }

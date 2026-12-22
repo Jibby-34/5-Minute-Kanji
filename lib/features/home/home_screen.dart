@@ -7,6 +7,7 @@ import '../../core/utils/time_format.dart';
 import '../../widgets/hanko_seal.dart';
 import '../../widgets/streak_mark.dart';
 import '../../services/analytics/analytics_scope.dart';
+import '../../services/curriculum/curriculum_products.dart';
 import '../kanji_list/kanji_list_screen.dart';
 import '../onboarding/reminder_prompt_screen.dart';
 import '../review/review_screen.dart';
@@ -180,6 +181,8 @@ class _HomeBody extends StatelessWidget {
         : home.recommendedCount > 0
         ? 'Start Review'
         : null;
+    final done = home.studyAnywayAvailable || home.recommendedCount <= 0;
+    final freeLearned = home.freeKanjiLearned;
 
     return Column(
       children: [
@@ -191,6 +194,8 @@ class _HomeBody extends StatelessWidget {
         Expanded(
           child: _HomeMiddle(home: home, now: now),
         ),
+        if (done && freeLearned != null)
+          _FreeKanjiBar(learned: freeLearned, limit: freeKanjiLimit),
         if (action != null)
           _StartButton(label: action, onPressed: onStart)
         else if (home.extraNewCount > 0)
@@ -391,8 +396,7 @@ class _HomeMiddle extends StatelessWidget {
                   children: [
                     if (done)
                       _CompletedStatus(
-                        trial: home.trialProgressLabel,
-                        tomorrow: tomorrowLabel(
+                        tomorrow: tomorrowItems(
                           reviews: home.tomorrowReviews,
                           newKanji: home.tomorrowNew,
                         ),
@@ -427,21 +431,23 @@ class _HomeMiddle extends StatelessWidget {
   }
 }
 
-/// What will be waiting on the next study day, or null when nothing is.
-String? tomorrowLabel({required int reviews, required int newKanji}) {
-  final parts = [
-    if (reviews > 0) '$reviews ${reviews == 1 ? 'review' : 'reviews'}',
-    if (newKanji > 0) '$newKanji new kanji',
+/// What will be waiting on the next study day, as (count, noun) pairs.
+/// Empty when nothing is.
+List<(int, String)> tomorrowItems({
+  required int reviews,
+  required int newKanji,
+}) {
+  return [
+    if (reviews > 0) (reviews, reviews == 1 ? 'review' : 'reviews'),
+    if (newKanji > 0) (newKanji, 'new kanji'),
   ];
-  return parts.isEmpty ? null : 'Ready tomorrow: ${parts.join(' and ')}';
 }
 
 /// Quiet close to the day. No card: the message sits on the page itself.
 class _CompletedStatus extends StatelessWidget {
-  const _CompletedStatus({this.trial, this.tomorrow});
+  const _CompletedStatus({this.tomorrow = const []});
 
-  final String? trial;
-  final String? tomorrow;
+  final List<(int, String)> tomorrow;
 
   @override
   Widget build(BuildContext context) {
@@ -461,35 +467,99 @@ class _CompletedStatus extends StatelessWidget {
             height: 1.25,
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          'Nice work!',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: _muted,
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-            height: 1.3,
-          ),
-        ),
-        if (tomorrow case final tomorrow?) ...[
-          const SizedBox(height: 10),
+        if (tomorrow.isNotEmpty) ...[
+          const SizedBox(height: 22),
           Text(
-            tomorrow,
+            'Tomorrow',
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: _ink,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              height: 1.3,
-            ),
+            style: _trialStyle(theme).copyWith(fontSize: 13),
           ),
-        ],
-        if (trial != null) ...[
-          const SizedBox(height: 10),
-          Text(trial!, textAlign: TextAlign.center, style: _trialStyle(theme)),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (count, noun) in tomorrow)
+                _CountBubble(count: count, noun: noun),
+            ],
+          ),
         ],
       ],
+    );
+  }
+}
+
+/// A small read-only pill such as "2 reviews". Not a button.
+class _CountBubble extends StatelessWidget {
+  const _CountBubble({required this.count, required this.noun});
+
+  final int count;
+  final String noun;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: _ink, fontSize: 14, height: 1.2);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.slip,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: _line),
+      ),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '$count',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            TextSpan(text: ' $noun'),
+          ],
+        ),
+        style: style,
+      ),
+    );
+  }
+}
+
+/// How much of the free trial is used, sitting with the button that spends it.
+class _FreeKanjiBar extends StatelessWidget {
+  const _FreeKanjiBar({required this.learned, required this.limit});
+
+  final int learned;
+  final int limit;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _trialStyle(Theme.of(context)).copyWith(fontSize: 13);
+    final shown = learned.clamp(0, limit);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: limit == 0 ? 0 : shown / limit,
+              minHeight: 5,
+              backgroundColor: _line,
+              color: AppColors.shu,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(child: Text('Free kanji', style: style)),
+              Text('$shown / $limit', style: style),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
