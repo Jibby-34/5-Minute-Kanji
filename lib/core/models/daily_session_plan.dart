@@ -29,6 +29,9 @@ class DailySessionPlan {
 
   final DateTime? studyDate;
   final int budgetMinutes;
+
+  /// The fixed count this queue was built with, or
+  /// [AppSettings.autoNewKanjiPlanKey] when the app chose it.
   final int newKanjiPerDay;
   final StartOfDay startOfDay;
 
@@ -46,9 +49,9 @@ class DailySessionPlan {
   /// on a Normal Day.
   final StudyDayType dayType;
 
-  /// Today's new-kanji target after the overdue adjustment, fixed with the
-  /// queue so it does not move as reviews are cleared. [newKanjiPerDay] stays
-  /// the base it was worked out from. Older saves omit it.
+  /// Today's new-kanji target, chosen automatically or from a fixed count
+  /// after the overdue adjustment. Fixed with the queue so it does not move
+  /// as reviews are cleared. Older saves omit it.
   final int? newCardTarget;
 
   final List<String> cardIds;

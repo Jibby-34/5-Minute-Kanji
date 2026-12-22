@@ -258,12 +258,24 @@ class AppSettings {
 
   final int averageSecondsPerCard;
 
-  /// The new-kanji count the learner chose in Settings. Null follows the
-  /// recommendation for [dailyStudyMinutes].
+  /// The fixed new-kanji count the learner chose in Settings. Null lets the
+  /// app choose each day from the review forecast.
   final int? customNewKanjiPerDay;
 
-  /// Base new kanji a day. A backlog of overdue reviews can lower the number
-  /// actually planned, without changing this.
+  /// The app chooses how many new kanji each study day brings.
+  bool get autoNewKanji => customNewKanjiPerDay == null;
+
+  /// Stored with a day's plan in place of a count while [autoNewKanji] is on.
+  static const int autoNewKanjiPlanKey = -1;
+
+  /// Identifies the new-kanji setting a plan was built with, so switching
+  /// between automatic and a fixed count rebuilds an unfinished sitting.
+  int get newKanjiPlanKey => customNewKanjiPerDay ?? autoNewKanjiPlanKey;
+
+  /// Fixed new kanji a day, or the usual count for [dailyStudyMinutes] when
+  /// none was chosen. A backlog of overdue reviews can lower the number
+  /// actually planned, without changing this. Not used to plan a day while
+  /// [autoNewKanji] is on.
   int get newKanjiPerDay =>
       customNewKanjiPerDay ?? DailyGoal.newKanjiFor(dailyStudyMinutes);
 
@@ -287,14 +299,14 @@ class AppSettings {
     NotificationSettings? notifications,
     CurriculumMode? curriculumMode,
     bool? offerExtraPractice,
-    bool useRecommendedNewKanji = false,
+    bool useAutoNewKanji = false,
   }) {
     return AppSettings(
       averageSecondsPerCard:
           averageSecondsPerCard ?? this.averageSecondsPerCard,
       newKanjiPerDay: newKanjiPerDay != null
           ? clampNewKanjiPerDay(newKanjiPerDay)
-          : (useRecommendedNewKanji ? null : customNewKanjiPerDay),
+          : (useAutoNewKanji ? null : customNewKanjiPerDay),
       dailyStudyMinutes: dailyStudyMinutes == null
           ? this.dailyStudyMinutes
           : clampDailyStudyMinutes(dailyStudyMinutes),

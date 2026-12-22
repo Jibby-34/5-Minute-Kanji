@@ -798,7 +798,7 @@ class ReviewController extends ChangeNotifier {
     if (!plan.matches(
       studyDate: today,
       budgetMinutes: settings.dailyStudyMinutes,
-      newKanjiPerDay: settings.newKanjiPerDay,
+      newKanjiPerDay: settings.newKanjiPlanKey,
       startOfDay: settings.startOfDay,
       curriculumMode: settings.curriculumMode,
       allowsNewKanji: await _allowsNewKanji(),

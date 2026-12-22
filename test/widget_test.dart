@@ -420,9 +420,8 @@ void main() {
     expect(find.text('Daily study time'), findsOneWidget);
     expect(find.textContaining('due kanji'), findsNothing);
     expect(find.text('5 minutes'), findsOneWidget);
-    expect(find.text('New kanji per day'), findsOneWidget);
-    expect(find.text('3'), findsWidgets);
-    expect(find.textContaining('Estimated daily study time:'), findsOneWidget);
+    expect(find.text('Automatic new kanji'), findsOneWidget);
+    expect(find.text('New kanji per day'), findsNothing);
     expect(find.text('Start of day'), findsOneWidget);
     expect(find.text('4:00 AM'), findsOneWidget);
 

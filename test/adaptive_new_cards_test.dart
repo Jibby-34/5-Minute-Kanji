@@ -48,13 +48,17 @@ void main() {
 
   final fresh = [for (var i = 0; i < 30; i++) testCard('new$i')];
 
-  /// Thirty unlearned kanji plus [schedules].
+  /// Thirty unlearned kanji plus [schedules], with the suggested count for
+  /// [minutes] fixed in Settings.
   (DailyWorkloadService, MemoryProgressRepository) build({
     required int minutes,
     Map<String, CardSchedule> schedules = const {},
   }) {
     final progress = MemoryProgressRepository(
-      settings: AppSettings(dailyStudyMinutes: minutes),
+      settings: AppSettings(
+        dailyStudyMinutes: minutes,
+        newKanjiPerDay: DailyGoal.newKanjiFor(minutes),
+      ),
       schedules: Map.of(schedules),
     );
     final service = DailyWorkloadService(
@@ -97,8 +101,8 @@ void main() {
         expect(progress.settings.newKanjiPerDay, 12);
 
         await settings.setDailyStudyMinutes(10);
-        expect(progress.settings.newKanjiPerDay, 5);
-        expect(progress.settings.customNewKanjiPerDay, isNull);
+        expect(progress.settings.customNewKanjiPerDay, 5);
+        expect(progress.settings.autoNewKanji, isFalse);
       },
     );
 

@@ -1,7 +1,7 @@
 /// How many minutes a day the user wants the normal session planned around.
 ///
-/// Stored as [AppSettings.dailyStudyMinutes]. Onboarding also derives a
-/// new-kanji allowance from it; that allowance stays a separate cap.
+/// Stored as [AppSettings.dailyStudyMinutes]. The automatic new-kanji count
+/// is chosen to keep reviews within it.
 class DailyGoal {
   const DailyGoal(this.minutes);
 
@@ -21,11 +21,11 @@ class DailyGoal {
 
   final int minutes;
 
-  /// Recommended new kanji a day for each study time, before any reduction
-  /// for overdue reviews.
+  /// Suggested fixed new kanji a day for each study time, before any
+  /// reduction for overdue reviews. The automatic count does not use it.
   static const Map<int, int> _newKanjiByMinutes = {5: 3, 10: 5, 15: 7, 20: 10};
 
-  /// The recommended new kanji a day for [minutes].
+  /// The suggested fixed new kanji a day for [minutes].
   ///
   /// Times between the listed goals are interpolated. Shorter ones scale down
   /// from the 5-minute figure and longer ones continue the 15-to-20 slope.

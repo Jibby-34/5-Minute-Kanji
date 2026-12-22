@@ -209,7 +209,7 @@ void main() {
     expect(find.text('2 remaining'), findsNothing);
     await answerUntilDone(tester);
 
-    expect(progress.dailyNewKanji.count, 5);
+    expect(progress.dailyNewKanji.count, 4);
     expect(
       client.names.where((name) => !name.startsWith('kanji_')),
       containsAllInOrder([

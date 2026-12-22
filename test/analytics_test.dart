@@ -793,7 +793,7 @@ DailySessionPlan _matchingPlan(
   return DailySessionPlan(
     studyDate: settings.startOfDay.studyDate(now),
     budgetMinutes: settings.dailyStudyMinutes,
-    newKanjiPerDay: settings.newKanjiPerDay,
+    newKanjiPerDay: settings.newKanjiPlanKey,
     startOfDay: settings.startOfDay,
     curriculumMode: settings.curriculumMode,
     allowsNewKanji: true,

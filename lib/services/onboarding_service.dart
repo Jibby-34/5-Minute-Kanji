@@ -1,6 +1,7 @@
 import '../core/models/daily_goal.dart';
 import '../core/models/onboarding.dart';
 import '../repositories/progress_repository.dart';
+import 'auto_new_cards.dart';
 
 /// Owns where the user is in the first-launch flow.
 ///
@@ -54,20 +55,18 @@ class OnboardingService {
     return _save(onboarding.atLeast(stage));
   }
 
-  /// Records the time budget and the daily new-kanji allowance it implies.
+  /// Records the time budget. New kanji are then chosen to fit it.
   Future<void> selectDailyGoal(DailyGoal goal) async {
     final settings = await progressRepository.getSettings();
     await progressRepository.saveSettings(
-      settings.copyWith(
-        dailyStudyMinutes: goal.minutes,
-        useRecommendedNewKanji: true,
-      ),
+      settings.copyWith(dailyStudyMinutes: goal.minutes, useAutoNewKanji: true),
     );
     await advanceTo(OnboardingStage.dailyGoalSelected);
   }
 
-  /// The recommended daily allowance for [goal].
-  int newKanjiPerDayFor(DailyGoal goal) => DailyGoal.newKanjiFor(goal.minutes);
+  /// New kanji a day someone starting out with [goal] would be given.
+  int newKanjiPerDayFor(DailyGoal goal) =>
+      const AutoNewCardPolicy().startingTarget(goal.minutes);
 
   Future<bool> hasSeenHint(OnboardingHint hint) async {
     try {

@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/models/daily_goal.dart';
 import '../../core/models/daily_session_plan.dart';
 import '../../core/models/notification_settings.dart';
 import '../../core/models/progress.dart';
 import '../../core/models/start_of_day.dart';
+import '../../core/models/study_day_type.dart';
+import '../../core/utils/clock.dart';
 import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/daily_workload_estimator.dart';
@@ -16,7 +19,9 @@ class SettingsController extends ChangeNotifier {
     this.reminderScheduler,
     this.estimator = const DailyWorkloadEstimator(),
     AnalyticsService? analytics,
-  }) : analytics = analytics ?? AnalyticsService();
+    Clock? clock,
+  }) : analytics = analytics ?? AnalyticsService(),
+       clock = clock ?? DateTime.now;
 
   final ProgressRepository progressRepository;
 
@@ -24,6 +29,7 @@ class SettingsController extends ChangeNotifier {
   final ReminderScheduler? reminderScheduler;
   final DailyWorkloadEstimator estimator;
   final AnalyticsService analytics;
+  final Clock clock;
 
   bool loading = true;
   bool replanning = false;
@@ -43,6 +49,12 @@ class SettingsController extends ChangeNotifier {
   bool permissionRequested = false;
 
   int get newKanjiPerDay => settings.newKanjiPerDay;
+
+  /// The app chooses how many new kanji each day brings.
+  bool get autoNewKanji => settings.autoNewKanji;
+
+  /// New kanji the app chose for today. Null until today has been planned.
+  int? autoNewKanjiToday;
 
   int get dailyStudyMinutes => settings.dailyStudyMinutes;
   bool get offerExtraPractice => settings.offerExtraPractice;
@@ -73,6 +85,7 @@ class SettingsController extends ChangeNotifier {
     try {
       settings = await progressRepository.getSettings();
       _refreshEstimate();
+      await _refreshAutoNewKanjiToday();
     } catch (_) {
       settings = const AppSettings();
       _refreshEstimate();
@@ -86,7 +99,7 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setNewKanjiPerDay(int value) async {
     final clamped = AppSettings.clampNewKanjiPerDay(value);
-    if (clamped == settings.newKanjiPerDay && !loading) {
+    if (clamped == settings.customNewKanjiPerDay && !loading) {
       _refreshEstimate();
       notifyListeners();
       return;
@@ -99,20 +112,40 @@ class SettingsController extends ChangeNotifier {
     await reminderScheduler?.reschedule();
   }
 
+  /// Turning automatic off fixes the count where it stands today, so the
+  /// switch by itself changes as little as possible.
+  Future<void> setAutoNewKanji(bool value) async {
+    if (value == autoNewKanji && !loading) return;
+    if (!value) {
+      final today = autoNewKanjiToday ?? 0;
+      await setNewKanjiPerDay(
+        today > 0 ? today : DailyGoal.newKanjiFor(settings.dailyStudyMinutes),
+      );
+      return;
+    }
+    settings = settings.copyWith(useAutoNewKanji: true);
+    autoNewKanjiToday = null;
+    _refreshEstimate();
+    notifyListeners();
+    await progressRepository.saveSettings(settings);
+    await _replanned();
+  }
+
   Future<void> setDailyStudyMinutes(int value) async {
     final clamped = AppSettings.clampDailyStudyMinutes(value);
     if (clamped == settings.dailyStudyMinutes && !loading) return;
 
-    // A new study time brings its own recommended new-kanji count.
+    // A new study time brings its own suggested count to a fixed setting.
     settings = settings.copyWith(
       dailyStudyMinutes: clamped,
-      useRecommendedNewKanji: true,
+      newKanjiPerDay: autoNewKanji ? null : DailyGoal.newKanjiFor(clamped),
     );
+    autoNewKanjiToday = null;
     _refreshEstimate();
     notifyListeners();
     await progressRepository.saveSettings(settings);
     analytics.dailyGoalChanged(dailyGoalMinutes: clamped);
-    await reminderScheduler?.reschedule();
+    await _replanned();
   }
 
   Future<void> setOfferExtraPractice(bool value) async {
@@ -241,6 +274,31 @@ class SettingsController extends ChangeNotifier {
     } catch (_) {
       notificationPermission = NotificationPermission.granted;
     }
+  }
+
+  /// Rescheduling reads the workload, which can rebuild today's plan with the
+  /// new settings.
+  Future<void> _replanned() async {
+    await reminderScheduler?.reschedule();
+    await _refreshAutoNewKanjiToday();
+    notifyListeners();
+  }
+
+  Future<void> _refreshAutoNewKanjiToday() async {
+    final plan = await progressRepository.getDailySessionPlan();
+    final current = plan.matches(
+      studyDate: startOfDay.studyDate(clock()),
+      budgetMinutes: settings.dailyStudyMinutes,
+      newKanjiPerDay: AppSettings.autoNewKanjiPlanKey,
+      startOfDay: startOfDay,
+      curriculumMode: settings.curriculumMode,
+      allowsNewKanji: plan.allowsNewKanji,
+    );
+    autoNewKanjiToday = !current
+        ? null
+        : plan.dayType == StudyDayType.reinforcement
+        ? 0
+        : plan.newCardTarget;
   }
 
   void _refreshEstimate() {

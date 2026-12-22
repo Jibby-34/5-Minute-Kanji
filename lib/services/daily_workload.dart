@@ -10,6 +10,7 @@ import '../core/models/study_day_type.dart';
 import '../repositories/kanji_repository.dart';
 import '../repositories/progress_repository.dart';
 import 'analytics/analytics_service.dart';
+import 'auto_new_cards.dart';
 import 'card_priority_scorer.dart';
 import 'card_time_estimator.dart';
 import 'curriculum/curriculum_access.dart';
@@ -139,6 +140,7 @@ class DailyWorkloadService {
     this.planner = const SessionPlanner(),
     this.dayPolicy = const ReinforcementDayPolicy(),
     this.newCardPolicy = const NewCardTargetPolicy(),
+    this.autoNewCards = const AutoNewCardPolicy(),
     this.srsEngine = const SrsEngine(),
     this.curriculumAccess,
     this.analytics,
@@ -162,8 +164,11 @@ class DailyWorkloadService {
   /// Recall thresholds for a Reinforcement Day. The estimator is [scorer]'s.
   final ReinforcementDayPolicy dayPolicy;
 
-  /// Lowers the new-kanji target while reviews are overdue.
+  /// Lowers a fixed new-kanji count while reviews are overdue.
   final NewCardTargetPolicy newCardPolicy;
+
+  /// Chooses the new-kanji count when the learner has not fixed one.
+  final AutoNewCardPolicy autoNewCards;
 
   /// When set, new kanji stop at the number the free trial has left.
   final CurriculumAccess? curriculumAccess;
@@ -187,6 +192,22 @@ class DailyWorkloadService {
       startOfDay: settings.startOfDay,
       recall: scorer.recall,
       dueCards: selector,
+    );
+  }
+
+  /// What the automatic new-kanji count would be worked out from right now.
+  ///
+  /// Reads only. The debugger tunes its own copy of the policy with this.
+  Future<AutoNewCardInputs> autoNewCardInputs({required DateTime now}) async {
+    final settings = await progressRepository.getSettings();
+    final schedules = await progressRepository.getSchedules();
+    return AutoNewCardInputs(
+      schedules: schedules.values.toList(),
+      now: _onOpenSessionDay(now, settings.startOfDay),
+      startOfDay: settings.startOfDay,
+      dailyGoal: Duration(minutes: settings.dailyStudyMinutes),
+      estimator: await _estimator(),
+      history: await progressRepository.getHistory(),
     );
   }
 
@@ -215,7 +236,7 @@ class DailyWorkloadService {
     final estimator = await _estimator();
     final studyDate = dayBoundary.studyDate(now);
     final stored = await progressRepository.getDailySessionPlan();
-    final newCardTarget = _newCardTarget(
+    final newCardTarget = await _newCardTarget(
       stored: stored,
       studyDate: studyDate,
       settings: settings,
@@ -300,7 +321,7 @@ class DailyWorkloadService {
       final next = DailySessionPlan(
         studyDate: studyDate,
         budgetMinutes: settings.dailyStudyMinutes,
-        newKanjiPerDay: settings.newKanjiPerDay,
+        newKanjiPerDay: settings.newKanjiPlanKey,
         startOfDay: dayBoundary,
         curriculumMode: settings.curriculumMode,
         allowsNewKanji: allowNew,
@@ -324,8 +345,8 @@ class DailyWorkloadService {
         remainingNew == 0 &&
         day.dayType == StudyDayType.normal &&
         allowNew &&
-        settings.newKanjiPerDay > 0 &&
-        newCardTarget >= settings.newKanjiPerDay) {
+        newCardTarget > 0 &&
+        (settings.autoNewKanji || newCardTarget >= settings.newKanjiPerDay)) {
       final extraLeft = newCardTarget + maxExtraNewPerDay - daily.count;
       final take = [extraNewPerSitting, extraLeft, freeLeft].reduce(math.min);
       if (take > 0) {
@@ -340,6 +361,22 @@ class DailyWorkloadService {
       }
     }
 
+    var tomorrowNew = 0;
+    if (complete && allowNew) {
+      tomorrowNew = [
+        settings.autoNewKanji
+            ? await _autoTarget(
+                schedules: schedules,
+                settings: settings,
+                now: dayBoundary.startOfNextStudyDay(now),
+                estimator: estimator,
+              )
+            : settings.newKanjiPerDay,
+        unencountered - returning,
+        freeLeft,
+      ].reduce(math.min);
+    }
+
     return DailyWorkload(
       extraNewCards: extraNew,
       tomorrowReviews: complete
@@ -350,13 +387,7 @@ class DailyWorkloadService {
               startOfDay: dayBoundary,
             )
           : 0,
-      tomorrowNew: complete && allowNew
-          ? [
-              settings.newKanjiPerDay,
-              unencountered - returning,
-              freeLeft,
-            ].reduce(math.min)
-          : 0,
+      tomorrowNew: tomorrowNew,
       dueCount: due,
       newRemainingToday: remainingNew,
       estimatedMinutes: estimatedMinutesFor(estimated),
@@ -402,7 +433,7 @@ class DailyWorkloadService {
     final allowNew = await _allowsNewKanji();
     final estimator = await _estimator();
     final stored = await progressRepository.getDailySessionPlan();
-    final newCardTarget = _newCardTarget(
+    final newCardTarget = await _newCardTarget(
       stored: stored,
       studyDate: dayBoundary.studyDate(now),
       settings: settings,
@@ -503,7 +534,7 @@ class DailyWorkloadService {
     final identity = stored.matches(
       studyDate: studyDate,
       budgetMinutes: settings.dailyStudyMinutes,
-      newKanjiPerDay: settings.newKanjiPerDay,
+      newKanjiPerDay: settings.newKanjiPlanKey,
       startOfDay: startOfDay,
       curriculumMode: settings.curriculumMode,
       allowsNewKanji: allowNew,
@@ -517,7 +548,7 @@ class DailyWorkloadService {
         : stored.matches(
             studyDate: studyDate,
             budgetMinutes: settings.dailyStudyMinutes,
-            newKanjiPerDay: settings.newKanjiPerDay,
+            newKanjiPerDay: settings.newKanjiPlanKey,
             startOfDay: startOfDay,
             curriculumMode: settings.curriculumMode,
             allowsNewKanji: allowNew,
@@ -556,7 +587,7 @@ class DailyWorkloadService {
 
   /// The target saved with today's plan, or a fresh one when that plan is
   /// about to be rebuilt.
-  int _newCardTarget({
+  Future<int> _newCardTarget({
     required DailySessionPlan stored,
     required DateTime studyDate,
     required AppSettings settings,
@@ -565,18 +596,26 @@ class DailyWorkloadService {
     required Map<String, CardSchedule> schedules,
     required DateTime now,
     required CardTimeEstimator estimator,
-  }) {
+  }) async {
     final saved = stored.newCardTarget;
     if (saved != null &&
         stored.matches(
           studyDate: studyDate,
           budgetMinutes: settings.dailyStudyMinutes,
-          newKanjiPerDay: settings.newKanjiPerDay,
+          newKanjiPerDay: settings.newKanjiPlanKey,
           startOfDay: settings.startOfDay,
           curriculumMode: settings.curriculumMode,
           allowsNewKanji: allowNew,
         )) {
       return saved;
+    }
+    if (settings.autoNewKanji) {
+      return _autoTarget(
+        schedules: schedules,
+        settings: settings,
+        now: now,
+        estimator: estimator,
+      );
     }
     return newCardPolicy.target(
       base: settings.newKanjiPerDay,
@@ -590,6 +629,26 @@ class DailyWorkloadService {
       ),
       dailyGoal: Duration(minutes: settings.dailyStudyMinutes),
     );
+  }
+
+  Future<int> _autoTarget({
+    required Map<String, CardSchedule> schedules,
+    required AppSettings settings,
+    required DateTime now,
+    required CardTimeEstimator estimator,
+  }) async {
+    return autoNewCards
+        .plan(
+          AutoNewCardInputs(
+            schedules: schedules.values.toList(),
+            now: now,
+            startOfDay: settings.startOfDay,
+            dailyGoal: Duration(minutes: settings.dailyStudyMinutes),
+            estimator: estimator,
+            history: await progressRepository.getHistory(),
+          ),
+        )
+        .target;
   }
 
   Future<bool> _allowsNewKanji() async {
@@ -847,7 +906,9 @@ class DailyWorkloadService {
       startOfDay: settings.startOfDay,
     );
 
-    if (allowNewKanji && unencountered > 0 && settings.newKanjiPerDay > 0) {
+    if (allowNewKanji &&
+        unencountered > 0 &&
+        (settings.autoNewKanji || settings.newKanjiPerDay > 0)) {
       final tomorrow = settings.startOfDay.startOfNextStudyDay(now);
       if (nextDue == null || tomorrow.isBefore(nextDue)) return tomorrow;
     }

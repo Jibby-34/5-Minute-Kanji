@@ -11,6 +11,7 @@ import '../../widgets/section_label.dart';
 import '../../widgets/soft_card.dart';
 import '../home/home_controller.dart';
 import '../home/study_plan_card.dart';
+import 'debugger_widgets.dart';
 import 'reinforcement_day_debugger_controller.dart';
 
 /// Controls for Reinforcement Day thresholds and previews.
@@ -150,7 +151,7 @@ class _DebuggerViewState extends State<_DebuggerView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _Header(),
+            const DebuggerHeader('Reinforcement Day Debugger'),
             Expanded(
               child: ListView(
                 physics: const BouncingScrollPhysics(),
@@ -224,7 +225,7 @@ class _DebuggerViewState extends State<_DebuggerView> {
                     ),
                   ],
                   const SizedBox(height: 12),
-                  _NumberField(
+                  DebuggerNumberField(
                     fieldKey: const Key('debug-minimum'),
                     controller: _minimum,
                     label: 'Minimum due cards',
@@ -239,7 +240,7 @@ class _DebuggerViewState extends State<_DebuggerView> {
                       });
                     },
                   ),
-                  _NumberField(
+                  DebuggerNumberField(
                     fieldKey: const Key('debug-average'),
                     controller: _average,
                     label: 'Average recall threshold',
@@ -253,7 +254,7 @@ class _DebuggerViewState extends State<_DebuggerView> {
                       });
                     },
                   ),
-                  _NumberField(
+                  DebuggerNumberField(
                     fieldKey: const Key('debug-low'),
                     controller: _low,
                     label: 'Low recall threshold',
@@ -265,7 +266,7 @@ class _DebuggerViewState extends State<_DebuggerView> {
                       });
                     },
                   ),
-                  _NumberField(
+                  DebuggerNumberField(
                     fieldKey: const Key('debug-fraction'),
                     controller: _fraction,
                     label: 'Low-recall fraction',
@@ -294,21 +295,23 @@ class _DebuggerViewState extends State<_DebuggerView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Metric(
+                        DebuggerMetric(
                           'Eligible due cards: ${diagnosis.eligibleCount}',
                         ),
                         if (diagnosis.excludedCount > 0)
-                          _Metric(
+                          DebuggerMetric(
                             'Estimates left out: ${diagnosis.excludedCount}',
                           ),
-                        _Metric('Average recall: ${diagnosis.averageLabel}'),
-                        _Metric(
+                        DebuggerMetric(
+                          'Average recall: ${diagnosis.averageLabel}',
+                        ),
+                        DebuggerMetric(
                           'Below the low threshold: ${diagnosis.lowShareLabel}',
                         ),
-                        _Metric(
+                        DebuggerMetric(
                           'Minimum queue: ${diagnosis.minimumLabel(config.minimumDueCards)}',
                         ),
-                        _Metric('Predicted: ${diagnosis.dayType.label}'),
+                        DebuggerMetric('Predicted: ${diagnosis.dayType.label}'),
                         const SizedBox(height: 8),
                         Text(diagnosis.triggerLabel(config), style: quiet),
                       ],
@@ -385,79 +388,4 @@ class _DebuggerViewState extends State<_DebuggerView> {
 
 String _cardsInQueue(int count) {
   return count == 1 ? '1 card' : '$count cards';
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'Back',
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back),
-          ),
-          Expanded(
-            child: Text(
-              'Reinforcement Day Debugger',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NumberField extends StatelessWidget {
-  const _NumberField({
-    required this.fieldKey,
-    required this.controller,
-    required this.label,
-    required this.onChanged,
-    this.error,
-    this.decimal = true,
-  });
-
-  final Key fieldKey;
-  final TextEditingController controller;
-  final String label;
-  final String? error;
-  final bool decimal;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: TextField(
-        key: fieldKey,
-        controller: controller,
-        keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-        decoration: InputDecoration(labelText: label, errorText: error),
-        onChanged: onChanged,
-      ),
-    );
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text),
-    );
-  }
 }

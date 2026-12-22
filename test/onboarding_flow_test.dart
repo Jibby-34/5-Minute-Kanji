@@ -103,15 +103,13 @@ void main() {
       expect(progress.onboarding.stage, OnboardingStage.firstSessionCompleted);
     });
 
-    test('a goal brings its recommended new kanji a day', () async {
-      const expected = {5: 3, 10: 5, 15: 7, 20: 10, 30: 16};
-
+    test('a goal leaves the new-kanji count to the app', () async {
       for (final goal in DailyGoal.presets) {
         final progress = MemoryProgressRepository();
         await serviceFor(progress).selectDailyGoal(goal);
 
-        expect(progress.settings.newKanjiPerDay, expected[goal.minutes]);
-        expect(progress.settings.customNewKanjiPerDay, isNull);
+        expect(progress.settings.dailyStudyMinutes, goal.minutes);
+        expect(progress.settings.autoNewKanji, isTrue);
       }
     });
 
@@ -339,7 +337,7 @@ void main() {
 
       // The goal lands in the setting the user can change later.
       final settings = await progress.getSettings();
-      expect(settings.newKanjiPerDay, 3);
+      expect(settings.autoNewKanji, isTrue);
       expect(settings.dailyStudyMinutes, 5);
 
       // 5. The real learning screen, with its first-time pointers.
@@ -409,7 +407,7 @@ void main() {
 
       // 6. Day one, with the numbers the session actually produced.
       expect(find.text('Day 1 complete!'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
       expect(find.text('kanji learned'), findsOneWidget);
       expect(find.byType(HankoSeal), findsOneWidget);
       expect(find.text('day studied'), findsOneWidget);

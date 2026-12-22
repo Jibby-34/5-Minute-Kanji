@@ -21,6 +21,7 @@ import '../../widgets/section_label.dart';
 import '../../widgets/soft_card.dart';
 import '../placement/placement_screen.dart';
 import '../purchase/review_limit_prompt.dart';
+import 'auto_new_cards_debugger_screen.dart';
 import 'open_source_licenses_screen.dart';
 import 'reinforcement_day_debugger_screen.dart';
 import 'settings_controller.dart';
@@ -327,20 +328,71 @@ class _StudySection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _ControlHeading(
-                  label: 'New kanji per day',
-                  value: '${controller.newKanjiPerDay}',
-                ),
-                const SizedBox(height: 4),
-                _NewKanjiSlider(controller: controller),
-                const SizedBox(height: 4),
-                Text(
-                  '${controller.estimate.label}\n'
-                  'Fewer are added while reviews are overdue.',
-                  style: _quietText(theme),
-                ),
+                _AutoNewKanjiSwitch(controller: controller),
+                if (!controller.autoNewKanji) ...[
+                  const SizedBox(height: 16),
+                  _ControlHeading(
+                    label: 'New kanji per day',
+                    value: '${controller.newKanjiPerDay}',
+                  ),
+                  const SizedBox(height: 4),
+                  _NewKanjiSlider(controller: controller),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${controller.estimate.label}\n'
+                    'Fewer are added while reviews are overdue.',
+                    style: _quietText(theme),
+                  ),
+                ],
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Turns the automatic new-kanji count on or off, and says what that means.
+class _AutoNewKanjiSwitch extends StatelessWidget {
+  const _AutoNewKanjiSwitch({required this.controller});
+
+  final SettingsController controller;
+
+  String get _note {
+    if (!controller.autoNewKanji) {
+      return 'Off. A fixed number can lead to less optimal sessions, with '
+          'too many reviews on some days and too few on others.';
+    }
+    const base =
+        'Chosen each day from your upcoming reviews, study time and overdue '
+        'reviews.';
+    final today = controller.autoNewKanjiToday;
+    return today == null ? base : '$base Today: $today.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return MergeSemantics(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Automatic new kanji', style: _settingTitle(theme)),
+                const SizedBox(height: 4),
+                Text(_note, style: _quietText(theme)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Switch.adaptive(
+            key: const Key('auto-new-kanji'),
+            value: controller.autoNewKanji,
+            onChanged: controller.setAutoNewKanji,
           ),
         ],
       ),
@@ -687,6 +739,20 @@ class _DeveloperSection extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const ReinforcementDayDebuggerScreen(),
+                ),
+              );
+            },
+          ),
+          const _CardDivider(),
+          _SettingsRow(
+            icon: Icons.insights,
+            label: 'Auto New Kanji Debugger',
+            subtitle: 'See the review forecast and tune the daily count.',
+            showChevron: true,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AutoNewCardsDebuggerScreen(),
                 ),
               );
             },

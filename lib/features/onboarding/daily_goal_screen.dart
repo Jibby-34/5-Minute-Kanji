@@ -106,7 +106,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
             SizedBox(height: _custom ? 12 : 24),
             Text(
               'About ${newPerDay == 1 ? '1 new kanji' : '$newPerDay new kanji'} '
-              'a day.\nYou can change this anytime in Settings.',
+              'a day to start.\nYou can change this anytime in Settings.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.mutedText,
