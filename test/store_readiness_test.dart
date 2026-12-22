@@ -60,8 +60,9 @@ void main() {
     expect(packages, containsAll(fontLicenseAssets.keys));
   });
 
-  test('support opens the app site over https', () {
-    expect(Uri.parse(supportUrl).scheme, 'https');
-    expect(Uri.parse(supportUrl).host, 'fiveminutekanji.com');
+  test('support and legal pages open on the app site', () {
+    for (final url in [supportUrl, termsOfUseUrl, privacyPolicyUrl]) {
+      expect(url, startsWith('https://fiveminutekanji.com/'));
+    }
   });
 }

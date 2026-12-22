@@ -6,16 +6,16 @@ Everything outside the code that has to happen before 5-Minute Kanji is submitte
 
 The app links to these URLs (set in `lib/core/legal/legal_links.dart`):
 
-- Terms of Use: `https://jibby-34.github.io/5-Minute-Kanji/legal/terms.html`
-- Privacy Policy: `https://jibby-34.github.io/5-Minute-Kanji/legal/privacy.html`
+- Terms of Use: `https://fiveminutekanji.com/legal/terms.html`
+- Privacy Policy: `https://fiveminutekanji.com/legal/privacy.html`
 
 - [x] Name, contact email and governing law (Michigan) are filled in.
 - [ ] Have someone qualified read both pages if you can. They are a plain-language draft, not legal advice.
-- [ ] Push to `main`, then on GitHub open **Settings → Pages**, set Source to **Deploy from a branch**, branch `main`, folder `/docs`, and save.
-- [ ] Open both URLs in a browser and confirm they load (the first deploy takes a minute or two).
-- [ ] If you later move to your own domain, change `legalPagesBaseUrl` and both store listings together.
+- [x] Both pages are live on the website (source: the `5-Minute-Kanji-Site` repo).
+- [ ] Push the updated privacy policy in `5-Minute-Kanji-Site` (it now says the app bundles its fonts) and confirm the live page is dated December 22, 2026.
+- [ ] If you later move the pages, change `legalPagesBaseUrl` and both store listings together.
 
-GitHub Pages also publishes the other files in `docs/` (they are already public in the repo). If you would rather not, move the legal pages to a separate public repo and update the URL.
+The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds link to them.
 
 ## 2. App Store Connect
 

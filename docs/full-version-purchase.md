@@ -24,7 +24,7 @@ The product is not created by this repository. App Store Connect and Play Consol
 8. Sandbox testing uses a Sandbox Apple ID. Restore Purchases asks StoreKit for both products.
 9. Create a subscription group, for example `full_curriculum`, with one auto-renewable subscription.
 10. Set that product id to exactly `full_curriculum_monthly`, duration 1 month, price the **$6.99** tier. Do not add a free trial or introductory offer.
-11. Add the subscription disclosure links. The paywall and Settings open the public pages in `lib/core/legal/legal_links.dart` (`https://jibby-34.github.io/5-Minute-Kanji/legal/terms.html` and `.../privacy.html`). Put the privacy URL in App Information → Privacy Policy URL, and the terms URL in the App Description or the EULA field. See `docs/store-review-checklist.md`.
+11. Add the subscription disclosure links. The paywall and Settings open the public pages in `lib/core/legal/legal_links.dart` (`https://fiveminutekanji.com/legal/terms.html` and `.../privacy.html`). Put the privacy URL in App Information → Privacy Policy URL, and the terms URL in the App Description or the EULA field. See `docs/store-review-checklist.md`.
 
 The app does not call restore on every launch. On iOS 15 and later it reads StoreKit 2 transactions quietly on launch and when the app returns to the foreground. Restore Purchases is what asks StoreKit to replay current entitlements, including the subscription. After a reinstall, the user taps **Restore Purchases**.
 

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Public legal pages, served by GitHub Pages from `docs/legal/` on `main`.
+/// Public legal pages on the app's website.
 ///
 /// App Store Connect and Play Console need these same URLs. If the pages
-/// move (for example to a custom domain), change them here and in both
-/// store listings.
-const String legalPagesBaseUrl = 'https://jibby-34.github.io/5-Minute-Kanji';
+/// move, change them here and in both store listings.
+const String legalPagesBaseUrl = 'https://fiveminutekanji.com';
 const String termsOfUseUrl = '$legalPagesBaseUrl/legal/terms.html';
 const String privacyPolicyUrl = '$legalPagesBaseUrl/legal/privacy.html';
 
