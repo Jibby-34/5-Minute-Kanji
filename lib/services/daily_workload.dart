@@ -165,7 +165,7 @@ class DailyWorkloadService {
   /// Lowers the new-kanji target while reviews are overdue.
   final NewCardTargetPolicy newCardPolicy;
 
-  /// When set, new kanji are left out once the free trial is used up.
+  /// When set, new kanji stop at the number the free trial has left.
   final CurriculumAccess? curriculumAccess;
 
   /// Reports a Reinforcement Day when a new plan is saved as one.
@@ -225,11 +225,13 @@ class DailyWorkloadService {
       now: now,
       estimator: estimator,
     );
+    final freeLeft = curriculumAccess?.newKanjiLeft ?? unencountered;
     final remainingNew = allowNew
-        ? math.min(
+        ? [
             unencountered - returning,
             daily.remainingAllowance(newCardTarget),
-          )
+            freeLeft,
+          ].reduce(math.min)
         : 0;
     final curriculum = CurriculumPriorityService(cards);
     final knownCardIds = {
@@ -316,7 +318,6 @@ class DailyWorkloadService {
       estimated = planned.estimated;
     }
 
-    final freeLeft = curriculumAccess?.newKanjiLeft ?? unencountered;
     final extraNew = <KanjiCard>[];
     if (complete &&
         overflow.isEmpty &&
@@ -411,12 +412,13 @@ class DailyWorkloadService {
       now: now,
       estimator: estimator,
     );
+    final unencountered = selector.countNew(cards: cards, schedules: schedules);
     final remainingNew = allowNew
-        ? math.min(
-            selector.countNew(cards: cards, schedules: schedules) -
-                _countReturning(cards, schedules),
+        ? [
+            unencountered - _countReturning(cards, schedules),
             daily.remainingAllowance(newCardTarget),
-          )
+            curriculumAccess?.newKanjiLeft ?? unencountered,
+          ].reduce(math.min)
         : 0;
     final curriculum = CurriculumPriorityService(cards);
     final knownCardIds = {

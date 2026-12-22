@@ -11,6 +11,7 @@ import 'package:fiveminutekanji/core/models/kanji_card.dart';
 import 'package:fiveminutekanji/core/models/placement.dart';
 import 'package:fiveminutekanji/core/models/progress.dart';
 import 'package:fiveminutekanji/core/models/review.dart';
+import 'package:fiveminutekanji/core/models/study_phase.dart';
 import 'package:fiveminutekanji/core/theme/app_theme.dart';
 import 'package:fiveminutekanji/data/shared_prefs_curriculum_repository.dart';
 import 'package:fiveminutekanji/features/review/review_screen.dart';
@@ -108,6 +109,78 @@ void main() {
 
     expect(access.studiedCount, 40);
     expect(access.canLearnNewKanji, isFalse);
+  });
+
+  for (final (left, planned) in [(2, 2), (5, 5), (12, 5)]) {
+    test('with $left free kanji left the plan holds $planned new', () async {
+      final progress = MemoryProgressRepository(
+        settings: const AppSettings(dailyStudyMinutes: 5, newKanjiPerDay: 5),
+      );
+      final access = accessFor(
+        progress: progress,
+        record: CurriculumRecord(
+          studiedIds: {for (var i = 0; i < freeKanjiLimit - left; i++) 's$i'},
+          backfillCompleted: true,
+        ),
+      );
+      await access.ensureLoaded();
+      final workload = DailyWorkloadService(
+        kanjiRepository: FakeKanjiRepository([
+          for (var i = 0; i < 20; i++) testCard('n$i'),
+        ]),
+        progressRepository: progress,
+        curriculumAccess: access,
+      );
+
+      final plan = await workload.read(now: now);
+      expect(plan.newRemainingToday, planned);
+      expect(plan.allocation.newCards, planned);
+      expect(await workload.eligibleByPriority(now: now), hasLength(planned));
+
+      // Every kanji Home promised is really taught, and none beyond it.
+      final controller = await learner(
+        progress: progress,
+        access: access,
+        ids: [for (final card in plan.sessionCards) card.id],
+        workload: workload,
+      );
+      var taught = 0;
+      for (var i = 0; !controller.session.isComplete && i < 40; i++) {
+        if (controller.phase == StudyPhase.learn) {
+          taught++;
+          await learnCurrent(controller);
+        } else {
+          controller.submit();
+          await controller.rate(ReviewResult.good);
+        }
+      }
+      expect(controller.session.isComplete, isTrue);
+      expect(taught, planned);
+      expect(access.studiedCount, freeKanjiLimit - left + planned);
+    });
+  }
+
+  test('the full version plans the whole allowance', () async {
+    final progress = MemoryProgressRepository(
+      settings: const AppSettings(dailyStudyMinutes: 5, newKanjiPerDay: 5),
+    );
+    final access = accessFor(
+      progress: progress,
+      record: CurriculumRecord(
+        unlocked: true,
+        studiedIds: {for (var i = 0; i < freeKanjiLimit; i++) 's$i'},
+        backfillCompleted: true,
+      ),
+    );
+    final plan = await DailyWorkloadService(
+      kanjiRepository: FakeKanjiRepository([
+        for (var i = 0; i < 20; i++) testCard('n$i'),
+      ]),
+      progressRepository: progress,
+      curriculumAccess: access,
+    ).read(now: now);
+
+    expect(plan.allocation.newCards, 5);
   });
 
   test('the 40th kanji is allowed and the 41st new kanji is blocked', () async {
