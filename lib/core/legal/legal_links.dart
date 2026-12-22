@@ -10,11 +10,18 @@ const String legalPagesBaseUrl = 'https://jibby-34.github.io/5-Minute-Kanji';
 const String termsOfUseUrl = '$legalPagesBaseUrl/legal/terms.html';
 const String privacyPolicyUrl = '$legalPagesBaseUrl/legal/privacy.html';
 
+/// Help and contact page on the app's own site. App Store Connect's Support URL
+/// should be this same address.
+const String supportUrl = 'https://fiveminutekanji.com/support/';
+
 Future<void> openTermsOfUse(BuildContext context) =>
     _openLegalPage(context, termsOfUseUrl, 'Terms of Use');
 
 Future<void> openPrivacyPolicy(BuildContext context) =>
     _openLegalPage(context, privacyPolicyUrl, 'Privacy Policy');
+
+Future<void> openSupport(BuildContext context) =>
+    _openLegalPage(context, supportUrl, 'support page');
 
 /// Opens [url] in an in-app browser view, falling back to the system browser.
 /// Shows a snackbar with the address if neither works.

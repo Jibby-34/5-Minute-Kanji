@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Play Billing for the one-time full-curriculum unlock. -->
     <uses-permission android:name="com.android.vending.BILLING"/>
-    <!-- WaniKani import, Firebase Analytics and Crashlytics, and font downloads. -->
+    <!-- WaniKani import, and Firebase Analytics and Crashlytics. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- The app shows no ads. Firebase Analytics would otherwise add AD_ID.
          Keep this in step with the privacy policy and Play's advertising ID

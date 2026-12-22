@@ -687,6 +687,13 @@ class _AboutSection extends StatelessWidget {
       child: _GroupedCard(
         children: [
           _SettingsRow(
+            icon: Icons.mail_outline,
+            label: 'Contact support',
+            showChevron: true,
+            onTap: () => unawaited(openSupport(context)),
+          ),
+          const _CardDivider(),
+          _SettingsRow(
             icon: Icons.gavel_outlined,
             label: 'Terms of Use',
             showChevron: true,

@@ -42,6 +42,7 @@ GitHub Pages also publishes the other files in `docs/` (they are already public 
 
 **App listing and review** *(check)*
 - [ ] App Information → **Privacy Policy URL**: the privacy URL above.
+- [ ] Version page → **Support URL**: `https://fiveminutekanji.com/support/` (Settings → Contact support opens the same page).
 - [ ] Terms link: either add the terms URL at the end of the App Description, or set a custom EULA under App Information → License Agreement. Apple rejects subscription apps without a working Terms link in both the app and the metadata (guideline 3.1.2).
 - [ ] App Privacy questionnaire, "Data used to track you": **None**. Data collected, not linked to identity, used for Analytics / App Functionality:
   - Usage Data → Product Interaction (Firebase Analytics events)

@@ -153,8 +153,11 @@ class CurriculumAccess extends ChangeNotifier {
     final cost = price == null
         ? 'The monthly price will appear when the store responds.'
         : '$price per month.';
+    final store = defaultTargetPlatform == TargetPlatform.android
+        ? 'Google Play'
+        : 'App Store';
     return '$cost Renews automatically until you cancel. '
-        'Cancel anytime in your App Store or Google Play account settings.';
+        'Cancel anytime in your $store account settings.';
   }
 
   CurriculumActivity get activity => _activity;

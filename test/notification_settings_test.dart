@@ -143,6 +143,7 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Open source licenses'), 400);
       expect(find.text('Placement test'), findsOneWidget);
+      expect(find.text('Contact support'), findsOneWidget);
       expect(find.text('Study'), findsOneWidget);
       expect(tester.takeException(), isNull);
       // No permission notice without a notification gateway.

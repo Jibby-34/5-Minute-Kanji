@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -24,6 +25,8 @@ Future<void> main() async {
 
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Every font is bundled in assets/fonts/, so nothing is fetched at runtime.
+  GoogleFonts.config.allowRuntimeFetching = false;
   registerThirdPartyLicenses();
 
   const kanjiRepository = HardcodedKanjiRepository();
