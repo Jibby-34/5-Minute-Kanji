@@ -268,8 +268,9 @@ void main() {
       final schedule = schedules[card.id]!;
       if ((positions[card.id] ?? 100) <= 30) {
         expect(schedule.state, CardLearningState.review);
+        // The memory estimate. The wait can be longer to keep days short.
         expect(
-          schedule.interval.inDays,
+          schedule.stability!.round(),
           inInclusiveRange(knownIntervalMinDays, knownIntervalMaxDays),
         );
         expect(schedule.interval, Duration(days: schedule.interval.inDays));

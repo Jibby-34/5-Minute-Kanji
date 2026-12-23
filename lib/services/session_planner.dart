@@ -25,11 +25,11 @@ class SessionCandidate {
   /// kanji returning after a rest as new cards.
   ///
   /// They are selected even when that pushes the sitting past the time
-  /// budget or the new-kanji cap. Once FSRS graduates a card to review it
+  /// budget or the new-kanji cap, up to [SessionPlanner.followUpLimit]. Once FSRS graduates a card to review it
   /// drops this flag and competes on priority with other mature reviews.
   final bool mustInclude;
 
-  /// Never deferred for time: today's new kanji and [mustInclude] cards.
+  /// Not deferred for the time budget: new kanji and [mustInclude] cards.
   bool get isProtected => isNew || mustInclude;
 
   /// Seconds reserved in the sitting. A new kanji is introduced and then
@@ -77,8 +77,13 @@ class PlannedSession {
 /// the budget stretches by up to [protectedGrace] (never by more than the
 /// protected cards themselves cost), so a day with new or relearning kanji
 /// does not squeeze out the reviews that would otherwise just fit. When the
-/// protected cards alone pass the budget they are all still included and
-/// mature reviews wait for a later sitting.
+/// protected cards alone pass the budget they are still included and mature
+/// reviews wait for a later sitting.
+///
+/// Learning and relearning cards stop at [followUpLimit]. One long catch-up
+/// day can send a hundred missed cards back at once, and the next sitting
+/// must not become an hour because of it. The rest stay due and protected,
+/// and come back over the following days.
 ///
 /// Greedy and deterministic: ties break on card id, so the same inputs give
 /// the same sitting. A review is skipped when it would push the sitting
@@ -93,6 +98,15 @@ class SessionPlanner {
 
   /// Soft extension of the daily budget for sittings with protected cards.
   static const Duration defaultProtectedGrace = Duration(seconds: 45);
+
+  /// Learning and relearning time one sitting may hold: twice the budget,
+  /// and never less than [minimumFollowUpLimit].
+  static Duration followUpLimit(Duration budget) {
+    final doubled = budget * 2;
+    return doubled > minimumFollowUpLimit ? doubled : minimumFollowUpLimit;
+  }
+
+  static const Duration minimumFollowUpLimit = Duration(minutes: 5);
 
   /// How far past [budget] mature reviews may fill because the sitting
   /// holds [protectedTime] of protected cards: the smaller of that time and
@@ -148,15 +162,19 @@ class SessionPlanner {
     final chosen = <SessionCandidate>[];
     var used = 0;
 
-    // 1. Reserve every protected card, whatever the budget says.
+    // 1. Reserve the protected cards, whatever the budget says.
     for (final candidate in news) {
       chosen.add(candidate);
       used += candidate.reservedSeconds;
     }
+    final followUpCap = followUpLimit(budget).inSeconds;
+    var followUpSeconds = 0;
     for (final candidate in followUps) {
+      if (followUpSeconds + candidate.reservedSeconds > followUpCap) break;
       chosen.add(candidate);
-      used += candidate.reservedSeconds;
+      followUpSeconds += candidate.reservedSeconds;
     }
+    used += followUpSeconds;
 
     // 2. Mature reviews fill what is left of the budget plus the soft
     //    extension the protected cards earned.

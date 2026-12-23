@@ -13,11 +13,13 @@ import 'analytics/analytics_service.dart';
 import 'auto_new_cards.dart';
 import 'card_priority_scorer.dart';
 import 'card_time_estimator.dart';
+import 'clock_repair.dart';
 import 'curriculum/curriculum_access.dart';
 import 'curriculum_priority_service.dart';
 import 'due_card_selector.dart';
 import 'new_card_target.dart';
 import 'reinforcement_day.dart';
+import 'review_load_forecast.dart' show calendarDaysBetween;
 import 'session_planner.dart';
 import 'srs_engine.dart';
 import 'tricky_returns.dart';
@@ -140,6 +142,7 @@ class DailyWorkloadService {
     this.planner = const SessionPlanner(),
     this.dayPolicy = const ReinforcementDayPolicy(),
     this.newCardPolicy = const NewCardTargetPolicy(),
+    this.newCardGuarantee = NewCardGuarantee.standard,
     this.autoNewCards = const AutoNewCardPolicy(),
     this.srsEngine = const SrsEngine(),
     this.curriculumAccess,
@@ -166,6 +169,10 @@ class DailyWorkloadService {
 
   /// Lowers a fixed new-kanji count while reviews are overdue.
   final NewCardTargetPolicy newCardPolicy;
+
+  /// Keeps an occasional new kanji coming under a fixed count too. The
+  /// automatic policy holds its own.
+  final NewCardGuarantee newCardGuarantee;
 
   /// Chooses the new-kanji count when the learner has not fixed one.
   final AutoNewCardPolicy autoNewCards;
@@ -201,19 +208,22 @@ class DailyWorkloadService {
   Future<AutoNewCardInputs> autoNewCardInputs({required DateTime now}) async {
     final settings = await progressRepository.getSettings();
     final schedules = await progressRepository.getSchedules();
+    now = _onOpenSessionDay(now, settings.startOfDay);
     return AutoNewCardInputs(
       schedules: schedules.values.toList(),
-      now: _onOpenSessionDay(now, settings.startOfDay),
+      now: now,
       startOfDay: settings.startOfDay,
       dailyGoal: Duration(minutes: settings.dailyStudyMinutes),
       estimator: await _estimator(),
       history: await progressRepository.getHistory(),
+      daysSinceNewKanji: await _daysSinceNewKanji(now, settings.startOfDay),
     );
   }
 
   Future<DailyWorkload> read({required DateTime now}) async {
     final cards = await kanjiRepository.getAll();
     final settings = await progressRepository.getSettings();
+    await repairFutureSchedules(progressRepository, now: now);
     // A sitting still on screen keeps yesterday's plan. Leaving it clears the
     // hold, and this read then builds the new day.
     now = _onOpenSessionDay(now, settings.startOfDay);
@@ -235,7 +245,12 @@ class DailyWorkloadService {
     final allowNew = await _allowsNewKanji();
     final estimator = await _estimator();
     final studyDate = dayBoundary.studyDate(now);
-    final stored = await progressRepository.getDailySessionPlan();
+    final stored = _withoutStalePlan(
+      await progressRepository.getDailySessionPlan(),
+      cards: cards,
+      schedules: schedules,
+      dueCount: due,
+    );
     final newCardTarget = await _newCardTarget(
       stored: stored,
       studyDate: studyDate,
@@ -326,6 +341,9 @@ class DailyWorkloadService {
         curriculumMode: settings.curriculumMode,
         allowsNewKanji: allowNew,
         dayType: day.dayType,
+        reinforcementRun: day.dayType == StudyDayType.reinforcement
+            ? _reinforcementRunBefore(stored, studyDate) + 1
+            : _reinforcementRunBefore(stored, studyDate),
         newCardTarget: newCardTarget,
         cardIds: planned.selected
             .map((candidate) => candidate.card.id)
@@ -503,6 +521,65 @@ class DailyWorkloadService {
     ];
   }
 
+  /// [stored], or an empty plan when today's queue can no longer be studied.
+  ///
+  /// An unfinished queue goes stale in two ways. It was built with nothing to
+  /// do, and cards have come in since, from an import or a kanji taken back
+  /// out of rest. Or every card left it without being studied, because the
+  /// learner marked those kanji as known. Neither is a finished day, so the
+  /// next read chooses cards again.
+  DailySessionPlan _withoutStalePlan(
+    DailySessionPlan stored, {
+    required List<KanjiCard> cards,
+    required Map<String, CardSchedule> schedules,
+    required int dueCount,
+  }) {
+    if (stored.studyDate == null || stored.completed) return stored;
+    final bool stale;
+    if (stored.cardIds.isEmpty) {
+      stale = dueCount > 0 || _countReturning(cards, schedules) > 0;
+    } else {
+      stale = stored.cardIds.every(
+        (id) => schedules[id]?.awaitsFirstKnownReview ?? false,
+      );
+    }
+    if (!stale) return stored;
+    // Keeps the run of Reinforcement Days that led up to this day.
+    return DailySessionPlan(
+      reinforcementRun: _reinforcementRunBefore(stored, stored.studyDate!),
+    );
+  }
+
+  /// Reinforcement Days in a row before [studyDate].
+  ///
+  /// Rebuilding today's plan neither counts today twice nor forgets that
+  /// today was given a rest from them.
+  int _reinforcementRunBefore(DailySessionPlan stored, DateTime studyDate) {
+    final date = stored.studyDate;
+    // A plan dropped as stale: only its run was kept.
+    if (date == null) return stored.reinforcementRun;
+    final reinforcement = stored.dayType == StudyDayType.reinforcement;
+    if (calendarDay(date) == calendarDay(studyDate)) {
+      return math.max(0, stored.reinforcementRun - (reinforcement ? 1 : 0));
+    }
+    return reinforcement ? stored.reinforcementRun : 0;
+  }
+
+  /// Calendar days since a new kanji was last introduced.
+  ///
+  /// With none on record, or a record from a clock that was ahead, one is
+  /// treated as long due.
+  Future<int> _daysSinceNewKanji(DateTime now, StartOfDay startOfDay) async {
+    const longAgo = 365;
+    final date = (await progressRepository.getDailyNewKanji()).date;
+    if (date == null) return longAgo;
+    final days = calendarDaysBetween(
+      calendarDay(date),
+      startOfDay.studyDate(now),
+    );
+    return days < 0 ? longAgo : days;
+  }
+
   void _reportReinforcementDay(
     ({bool matches, StudyDayType dayType, int maxNewCards, String? trigger})
     day,
@@ -569,8 +646,11 @@ class DailyWorkloadService {
           dueCards: selector,
         ),
       );
-      dayType = diagnosis.dayType;
-      trigger = diagnosis.reasons.isEmpty
+      final rested =
+          _reinforcementRunBefore(stored, studyDate) >=
+          dayPolicy.config.maxDaysInARow;
+      dayType = rested ? StudyDayType.normal : diagnosis.dayType;
+      trigger = rested || diagnosis.reasons.isEmpty
           ? null
           : diagnosis.reasons.first.analyticsName;
     }
@@ -617,7 +697,8 @@ class DailyWorkloadService {
         estimator: estimator,
       );
     }
-    return newCardPolicy.target(
+    final goal = Duration(minutes: settings.dailyStudyMinutes);
+    final lowered = newCardPolicy.target(
       base: settings.newKanjiPerDay,
       overdue: newCardPolicy.overdueReviewTime(
         cards: cards,
@@ -627,8 +708,15 @@ class DailyWorkloadService {
         estimator: estimator,
         selector: selector,
       ),
-      dailyGoal: Duration(minutes: settings.dailyStudyMinutes),
+      dailyGoal: goal,
     );
+    final owed = newCardGuarantee.owed(
+      goalSeconds: goal.inSeconds.toDouble(),
+      secondsEach: estimator.estimate(null, isNew: true).inSeconds * 2.0,
+      daysSinceNew: await _daysSinceNewKanji(now, settings.startOfDay),
+    );
+    // Never past the count the learner chose, which may be none at all.
+    return math.max(lowered, math.min(owed, settings.newKanjiPerDay));
   }
 
   Future<int> _autoTarget({
@@ -646,6 +734,10 @@ class DailyWorkloadService {
             dailyGoal: Duration(minutes: settings.dailyStudyMinutes),
             estimator: estimator,
             history: await progressRepository.getHistory(),
+            daysSinceNewKanji: await _daysSinceNewKanji(
+              now,
+              settings.startOfDay,
+            ),
           ),
         )
         .target;

@@ -20,6 +20,7 @@ class DailySessionPlan {
     this.curriculumMode = CurriculumMode.defaultMode,
     this.allowsNewKanji = true,
     this.dayType = StudyDayType.normal,
+    this.reinforcementRun = 0,
     this.newCardTarget,
     this.cardIds = const [],
     this.completed = false,
@@ -48,6 +49,10 @@ class DailySessionPlan {
   /// Normal or Reinforcement for this plan. Older saves omit it and stay
   /// on a Normal Day.
   final StudyDayType dayType;
+
+  /// Reinforcement Days planned in a row, up to and including this one. On a
+  /// Normal Day, how many led up to it. Zero on older saves.
+  final int reinforcementRun;
 
   /// Today's new-kanji target, chosen automatically or from a fixed count
   /// after the overdue adjustment. Fixed with the queue so it does not move
@@ -86,6 +91,7 @@ class DailySessionPlan {
       curriculumMode: curriculumMode,
       allowsNewKanji: allowsNewKanji,
       dayType: dayType,
+      reinforcementRun: reinforcementRun,
       newCardTarget: newCardTarget,
       cardIds: cardIds,
       completed: completed ?? this.completed,
@@ -102,6 +108,7 @@ class DailySessionPlan {
       'curriculumMode': curriculumMode.name,
       'allowsNewKanji': allowsNewKanji,
       'dayType': dayType.name,
+      if (reinforcementRun > 0) 'reinforcementRun': reinforcementRun,
       if (newCardTarget != null) 'newCardTarget': newCardTarget,
       'cardIds': cardIds,
       'completed': completed,
@@ -136,6 +143,7 @@ class DailySessionPlan {
         ),
         allowsNewKanji: json['allowsNewKanji'] as bool? ?? true,
         dayType: StudyDayType.fromStorage(json['dayType'] as String?),
+        reinforcementRun: (json['reinforcementRun'] as num?)?.toInt() ?? 0,
         newCardTarget: (json['newCardTarget'] as num?)?.toInt(),
         cardIds: ids,
         completed: json['completed'] as bool? ?? false,

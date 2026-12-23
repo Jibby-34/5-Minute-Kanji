@@ -60,6 +60,7 @@ void main() {
         newKanjiPerDay: DailyGoal.newKanjiFor(minutes),
       ),
       schedules: Map.of(schedules),
+      dailyNewKanji: DailyNewKanjiProgress(date: DateTime(2026, 9, 1)),
     );
     final service = DailyWorkloadService(
       kanjiRepository: FakeKanjiRepository([
@@ -157,7 +158,7 @@ void main() {
       );
     });
 
-    test('planned new kanji shrink, then stop', () async {
+    test('planned new kanji shrink to the guaranteed few', () async {
       Future<int> plannedWith(int count) async {
         final (service, _) = build(minutes: 10, schedules: backlog(count));
         return (await service.read(now: now)).allocation.newCards;
@@ -169,7 +170,7 @@ void main() {
 
       expect(none, 5);
       expect(moderate, inExclusiveRange(0, 5));
-      expect(severe, 0);
+      expect(severe, 1);
     });
 
     test('many reviews due today do not count against the target', () async {

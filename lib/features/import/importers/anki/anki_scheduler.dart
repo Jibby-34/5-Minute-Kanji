@@ -121,9 +121,26 @@ const int _unixSecondsFloor = 1000000000;
 DateTime? _dueAt(AnkiScheduleCard card, int createdSeconds) {
   if (card.queue < 0) {
     if (card.type == 0 && card.intervalDays == 0 && card.reps == 0) return null;
-    return AnkiScheduler.notInQueue;
+    // Burying only hides a card until the next day, so it keeps its own due
+    // date. Suspending has no end.
+    final due = _held(card.queue) == 'buried'
+        ? _buriedDueAt(card, createdSeconds)
+        : null;
+    return due ?? AnkiScheduler.notInQueue;
   }
-  switch (card.queue) {
+  return _queuedDueAt(card, card.queue, createdSeconds);
+}
+
+/// A buried card's own due date. Its queue no longer says how to read
+/// [AnkiScheduleCard.due], so the card type and the size of the number do.
+DateTime? _buriedDueAt(AnkiScheduleCard card, int createdSeconds) {
+  if (card.type == 0) return null;
+  final queue = card.type != 2 && card.due >= _unixSecondsFloor ? 1 : 2;
+  return _queuedDueAt(card, queue, createdSeconds);
+}
+
+DateTime? _queuedDueAt(AnkiScheduleCard card, int queue, int createdSeconds) {
+  switch (queue) {
     case 1:
     case 4:
       if (card.due < _unixSecondsFloor) return null;

@@ -20,6 +20,7 @@ class ReinforcementDayConfig {
     this.averageRecallThreshold = 0.878,
     this.lowRecallThreshold = 0.825,
     this.lowRecallFractionThreshold = 0.25,
+    this.maxDaysInARow = 2,
   });
 
   /// Eligible due cards required before either recall rule can fire.
@@ -35,6 +36,14 @@ class ReinforcementDayConfig {
   ///
   /// A share equal to this value is enough. A smaller share is not.
   final double lowRecallFractionThreshold;
+
+  /// Study days in a row that may be Reinforcement Days.
+  ///
+  /// Someone who studies only at weekends, or who came back to a long
+  /// backlog, has overdue cards on every study day. Without a limit the
+  /// recall rules would then hold new kanji back for good. The day after the
+  /// limit is a Normal Day; its new-kanji count still follows the backlog.
+  final int maxDaysInARow;
 
   /// The values shipped with the app. Diagnostic edits copy this and stay
   /// in memory.
@@ -53,6 +62,7 @@ class ReinforcementDayConfig {
       lowRecallThreshold: lowRecallThreshold ?? this.lowRecallThreshold,
       lowRecallFractionThreshold:
           lowRecallFractionThreshold ?? this.lowRecallFractionThreshold,
+      maxDaysInARow: maxDaysInARow,
     );
   }
 

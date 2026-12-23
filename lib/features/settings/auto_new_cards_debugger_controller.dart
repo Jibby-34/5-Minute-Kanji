@@ -183,6 +183,7 @@ class AutoNewCardsDebuggerController extends ChangeNotifier {
           dailyGoal: Duration(minutes: goalMinutes),
           estimator: live.estimator,
           history: sample ? const [] : live.history,
+          daysSinceNewKanji: sample ? null : live.daysSinceNewKanji,
         ),
       );
     }

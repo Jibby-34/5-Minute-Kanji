@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../core/models/card_schedule.dart';
 import '../core/models/kanji_card.dart';
 import '../core/models/start_of_day.dart';
@@ -20,6 +22,46 @@ class NewCardTargetConfig {
 
   /// At or above this, no new kanji are introduced.
   final double severeBacklogRatio;
+}
+
+/// The slowest new kanji may ever arrive, whatever the review load.
+///
+/// Reviews that already fill the goal, an overdue pile or a very slow pace
+/// can each push the wanted count under one a day, and rounding that to zero
+/// every day would stop new kanji for months. The wanted rate is carried over
+/// the days since the last new kanji instead, and never falls below this.
+class NewCardGuarantee {
+  const NewCardGuarantee({this.goalShare = 0.1, this.longestWaitDays = 5});
+
+  static const standard = NewCardGuarantee();
+
+  /// Share of the daily goal that always goes to new kanji on average.
+  final double goalShare;
+
+  /// Days after which one is due even if [goalShare] would take longer.
+  final int longestWaitDays;
+
+  /// New kanji owed today.
+  ///
+  /// [secondsEach] is the time one takes today. [wanted] is the daily rate
+  /// the load alone would allow. [daysSinceNew] counts calendar days since
+  /// one was last introduced; null means that is not known, and owes nothing.
+  int owed({
+    required double goalSeconds,
+    required double secondsEach,
+    required int? daysSinceNew,
+    double wanted = 0,
+  }) {
+    if (daysSinceNew == null || daysSinceNew <= 0) return 0;
+    if (goalSeconds <= 0 || secondsEach <= 0) return 0;
+    final rate = math.max(
+      math.max(goalSeconds * goalShare / secondsEach, 1 / longestWaitDays),
+      wanted,
+    );
+    if (rate >= 1) return rate.floor();
+    // The margin keeps 5 × 0.2 from falling short of one.
+    return rate * daysSinceNew + 1e-9 >= 1 ? 1 : 0;
+  }
 }
 
 /// Lowers today's new-kanji target while overdue reviews are piling up.

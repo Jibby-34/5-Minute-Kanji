@@ -285,6 +285,9 @@ void main() {
       final progress = MemoryProgressRepository(
         settings: settings,
         schedules: {for (final card in schedules) card.cardId: card},
+        dailyNewKanji: DailyNewKanjiProgress(
+          date: now.subtract(const Duration(days: 1)),
+        ),
       );
       return (
         DailyWorkloadService(
@@ -421,7 +424,7 @@ void main() {
       expect(controller.plan!.target, greaterThan(shipped));
       expect(controller.applyGoal('500'), isFalse);
       expect(controller.apply(AutoNewCardKnob.horizonDays, '20.5'), isFalse);
-      expect(controller.apply(AutoNewCardKnob.maxNewShare, '0.05'), isTrue);
+      expect(controller.apply(AutoNewCardKnob.maxNewShare, '0.2'), isTrue);
       expect(controller.plan!.limit, AutoNewCardLimit.newShare);
       // The pause has to stay above what is tolerated.
       expect(

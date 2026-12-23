@@ -8,12 +8,12 @@ import 'review_load_forecast.dart' show calendarDaysBetween;
 
 /// Most of the daily goal that first reviews of known kanji may take on one
 /// day. The rest is left for the reviews they lead to, and for new kanji.
-const double firstReviewGoalShare = 0.4;
+const double firstReviewGoalShare = 0.3;
 
 /// Furthest study day a first review is moved to make room.
 ///
 /// If every day up to here is full, the quietest one takes the kanji.
-const int firstReviewHorizonDays = 365;
+const int firstReviewHorizonDays = 730;
 
 /// Spreads the first reviews of known kanji over days that have time for them.
 ///

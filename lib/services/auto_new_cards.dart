@@ -4,6 +4,7 @@ import '../core/models/card_schedule.dart';
 import '../core/models/progress.dart';
 import '../core/models/start_of_day.dart';
 import 'card_time_estimator.dart';
+import 'new_card_target.dart';
 import 'review_load_forecast.dart';
 
 /// Values behind the automatic new-kanji count.
@@ -101,6 +102,7 @@ class AutoNewCardInputs {
     required this.dailyGoal,
     required this.estimator,
     this.history = const [],
+    this.daysSinceNewKanji,
   });
 
   final List<CardSchedule> schedules;
@@ -111,6 +113,10 @@ class AutoNewCardInputs {
   /// Carries the learner's own pace.
   final CardTimeEstimator estimator;
   final List<ReviewHistoryEntry> history;
+
+  /// Calendar days since a new kanji was last introduced. Null leaves
+  /// [NewCardGuarantee] out of the count.
+  final int? daysSinceNewKanji;
 }
 
 /// What held the count where it is.
@@ -119,6 +125,7 @@ enum AutoNewCardLimit {
   newShare,
   minimum,
   backlog,
+  guarantee,
   paused;
 
   String get label => switch (this) {
@@ -127,6 +134,8 @@ enum AutoNewCardLimit {
     AutoNewCardLimit.minimum =>
       'Raised to the minimum: today has room for new kanji.',
     AutoNewCardLimit.backlog => 'Lowered while overdue reviews clear.',
+    AutoNewCardLimit.guarantee =>
+      'Reviews fill the goal: only the guaranteed new kanji.',
     AutoNewCardLimit.paused => 'Paused until overdue reviews clear.',
   };
 }
@@ -240,13 +249,19 @@ class AutoNewCardPlan {
 ///    count but must not leave today with nothing to study.
 /// 5. Overdue work past the tolerated backlog lowers the count in a straight
 ///    line, to zero at [AutoNewCardConfig.pauseBacklogRatio].
+/// 6. [NewCardGuarantee] still brings one every few days, so neither a long
+///    backlog nor a count that rounds to zero can stop new kanji for good.
 ///
 /// It runs again every study day, so missed days, a slower pace or more
 /// misses than expected are corrected as they show up.
 class AutoNewCardPolicy {
-  const AutoNewCardPolicy({this.config = AutoNewCardConfig.production});
+  const AutoNewCardPolicy({
+    this.config = AutoNewCardConfig.production,
+    this.guarantee = NewCardGuarantee.standard,
+  });
 
   final AutoNewCardConfig config;
+  final NewCardGuarantee guarantee;
 
   AutoNewCardPlan plan(AutoNewCardInputs inputs) {
     final profile = AnswerProfile.fromHistory(
@@ -302,10 +317,20 @@ class AutoNewCardPolicy {
     final sustainable = _sustainable(build());
     final allowed = math.min(sustainable, shareLimit);
     final count = math.max(allowed, minimum) * factor;
+    final owed = guarantee.owed(
+      goalSeconds: goal,
+      secondsEach: newCard.seconds.first,
+      daysSinceNew: inputs.daysSinceNewKanji,
+      wanted: count,
+    );
     return build(
-      target: count.round().clamp(0, AppSettings.maxNewKanjiPerDay),
+      target: math
+          .max(count.round(), owed)
+          .clamp(0, AppSettings.maxNewKanjiPerDay),
       sustainable: sustainable,
-      limit: factor <= 0
+      limit: owed > count.round()
+          ? AutoNewCardLimit.guarantee
+          : factor <= 0
           ? AutoNewCardLimit.paused
           : factor < 1
           ? AutoNewCardLimit.backlog

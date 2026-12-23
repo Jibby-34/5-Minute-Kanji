@@ -279,7 +279,8 @@ void main() {
     final days = [
       for (final id in ids) progress.schedules[id]!.interval.inDays,
     ];
-    expect(days.every((day) => day >= 15 && day <= 45), isTrue);
+    // Full days pass a few kanji on past the 45-day window.
+    expect(days.every((day) => day >= 15 && day <= 60), isTrue);
     expect(days.toSet().length, greaterThanOrEqualTo(20));
     expect(days.reduce((a, b) => a < b ? a : b), lessThanOrEqualTo(20));
     expect(days.reduce((a, b) => a > b ? a : b), greaterThanOrEqualTo(40));

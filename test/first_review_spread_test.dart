@@ -58,15 +58,15 @@ void main() {
     });
 
     test('a full day passes kanji on, hardest first', () {
-      // 120 seconds a day holds six reviews of 18 seconds.
+      // 90 seconds a day holds five reviews of 18 seconds.
       final spread = FirstReviewSpread(dailyGoal: const Duration(minutes: 5));
       final days = spread.assign({
-        for (var i = 0; i < 6; i++) 'hard$i': 10,
+        for (var i = 0; i < 5; i++) 'hard$i': 10,
         'easy': 11,
         'late': 10,
       });
       expect(days['hard0'], 10);
-      expect(days['hard5'], 10);
+      expect(days['hard4'], 10);
       expect(days['late'], 11);
       expect(days['easy'], 11);
     });
