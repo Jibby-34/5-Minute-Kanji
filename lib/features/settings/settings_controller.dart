@@ -10,6 +10,7 @@ import '../../core/utils/clock.dart';
 import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/daily_workload_estimator.dart';
+import '../../services/first_review_spread.dart';
 import '../../services/notification_gateway.dart';
 import '../../services/reminder_scheduler.dart';
 
@@ -145,6 +146,10 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
     await progressRepository.saveSettings(settings);
     analytics.dailyGoalChanged(dailyGoalMinutes: clamped);
+    await FirstReviewSpreadService(
+      progressRepository: progressRepository,
+      clock: clock,
+    ).respread();
     await _replanned();
   }
 

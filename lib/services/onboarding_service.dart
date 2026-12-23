@@ -2,6 +2,7 @@ import '../core/models/daily_goal.dart';
 import '../core/models/onboarding.dart';
 import '../repositories/progress_repository.dart';
 import 'auto_new_cards.dart';
+import 'first_review_spread.dart';
 
 /// Owns where the user is in the first-launch flow.
 ///
@@ -55,12 +56,20 @@ class OnboardingService {
     return _save(onboarding.atLeast(stage));
   }
 
-  /// Records the time budget. New kanji are then chosen to fit it.
+  /// Records the time budget. New kanji are then chosen to fit it, and so are
+  /// the first reviews of kanji the placement test already marked known.
   Future<void> selectDailyGoal(DailyGoal goal) async {
     final settings = await progressRepository.getSettings();
     await progressRepository.saveSettings(
       settings.copyWith(dailyStudyMinutes: goal.minutes, useAutoNewKanji: true),
     );
+    try {
+      await FirstReviewSpreadService(
+        progressRepository: progressRepository,
+      ).respread();
+    } catch (_) {
+      // The dates from the placement test still work, just less evenly.
+    }
     await advanceTo(OnboardingStage.dailyGoalSelected);
   }
 

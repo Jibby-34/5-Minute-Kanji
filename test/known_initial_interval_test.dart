@@ -26,13 +26,17 @@ void main() {
       kanjiId: id,
       difficulty: 50,
       knownDifficulties: known,
-      proficiency: KnownIntervalProficiency.beginner,
+      baseDays: knownIntervalBaseDays(
+        KnownIntervalProficiency.beginner,
+      ).toDouble(),
     );
     final advanced = calculateProficiencyAdjustedKnownInterval(
       kanjiId: id,
       difficulty: 50,
       knownDifficulties: known,
-      proficiency: KnownIntervalProficiency.advanced,
+      baseDays: knownIntervalBaseDays(
+        KnownIntervalProficiency.advanced,
+      ).toDouble(),
     );
 
     expect(
@@ -52,34 +56,35 @@ void main() {
             knownIntervalScatterRadius(knownIntervalBeginnerDays),
       ),
     );
+    expect(knownIntervalBaseForEstimate(10), knownIntervalBeginnerDays);
+    expect(knownIntervalBaseForEstimate(42.5), knownIntervalIntermediateDays);
+    expect(knownIntervalBaseForEstimate(67.5), knownIntervalAdvancedDays);
+    expect(knownIntervalBaseForEstimate(90), knownIntervalExpertDays);
+    expect(knownIntervalBaseForEstimate(100), knownIntervalExpertDays);
     expect(
-      proficiencyFromEstimatedDifficulty(10),
-      KnownIntervalProficiency.beginner,
-    );
-    expect(
-      proficiencyFromEstimatedDifficulty(40),
-      KnownIntervalProficiency.intermediate,
-    );
-    expect(
-      proficiencyFromEstimatedDifficulty(60),
-      KnownIntervalProficiency.advanced,
-    );
-    expect(
-      proficiencyFromEstimatedDifficulty(90),
-      KnownIntervalProficiency.expert,
-    );
-    expect(
-      proficiencyFromPlacement(
+      knownIntervalBaseFromPlacement(
         estimatedDifficulty: 90,
         selfAssessment: PlacementSelfAssessment.beginner,
       ),
-      KnownIntervalProficiency.expert,
+      knownIntervalExpertDays,
     );
     expect(
-      proficiencyFromPlacement(selfAssessment: PlacementSelfAssessment.newUser),
-      KnownIntervalProficiency.beginner,
+      knownIntervalBaseFromPlacement(
+        selfAssessment: PlacementSelfAssessment.newUser,
+      ),
+      knownIntervalBeginnerDays,
     );
-    expect(proficiencyFromPlacement(), KnownIntervalProficiency.advanced);
+    expect(knownIntervalBaseFromPlacement(), knownIntervalAdvancedDays);
+  });
+
+  test('the base interval has no jump anywhere on the placement scale', () {
+    var previous = knownIntervalBaseForEstimate(1);
+    for (var tenth = 11; tenth <= 1000; tenth++) {
+      final base = knownIntervalBaseForEstimate(tenth / 10);
+      expect(base, greaterThanOrEqualTo(previous));
+      expect(base - previous, lessThan(0.1));
+      previous = base;
+    }
   });
 
   test(
@@ -112,13 +117,17 @@ void main() {
         kanjiId: 'easy',
         difficulty: 10,
         knownDifficulties: known,
-        proficiency: KnownIntervalProficiency.advanced,
+        baseDays: knownIntervalBaseDays(
+          KnownIntervalProficiency.advanced,
+        ).toDouble(),
       );
       final hard = calculateProficiencyAdjustedKnownInterval(
         kanjiId: 'hard',
         difficulty: 90,
         knownDifficulties: known,
-        proficiency: KnownIntervalProficiency.advanced,
+        baseDays: knownIntervalBaseDays(
+          KnownIntervalProficiency.advanced,
+        ).toDouble(),
       );
       expect(easy.inDays, greaterThan(hard.inDays + 20));
 
@@ -126,13 +135,17 @@ void main() {
         kanjiId: 'mid',
         difficulty: 40,
         knownDifficulties: [10, 40, 70],
-        proficiency: KnownIntervalProficiency.intermediate,
+        baseDays: knownIntervalBaseDays(
+          KnownIntervalProficiency.intermediate,
+        ).toDouble(),
       );
       final reversed = calculateProficiencyAdjustedKnownInterval(
         kanjiId: 'mid',
         difficulty: 40,
         knownDifficulties: [70, 10, 40],
-        proficiency: KnownIntervalProficiency.intermediate,
+        baseDays: knownIntervalBaseDays(
+          KnownIntervalProficiency.intermediate,
+        ).toDouble(),
       );
       expect(forward, reversed);
     },
@@ -148,7 +161,9 @@ void main() {
       kanjiId: 'near',
       difficulty: 51,
       knownDifficulties: known,
-      proficiency: KnownIntervalProficiency.intermediate,
+      baseDays: knownIntervalBaseDays(
+        KnownIntervalProficiency.intermediate,
+      ).toDouble(),
     );
 
     expect(multiplier, closeTo(knownMultiplierAverage, 0.05));
@@ -184,7 +199,9 @@ void main() {
       kanjiId: 'only',
       difficulty: 5,
       knownDifficulties: const [5],
-      proficiency: KnownIntervalProficiency.beginner,
+      baseDays: knownIntervalBaseDays(
+        KnownIntervalProficiency.beginner,
+      ).toDouble(),
     );
     expect(
       (lone.inDays - knownIntervalBeginnerDays).abs(),
@@ -212,7 +229,9 @@ void main() {
       kanjiId: 'empty',
       difficulty: 100,
       knownDifficulties: const [],
-      proficiency: KnownIntervalProficiency.beginner,
+      baseDays: knownIntervalBaseDays(
+        KnownIntervalProficiency.beginner,
+      ).toDouble(),
     );
     expect(
       (interval.inDays - knownIntervalBeginnerDays).abs(),
@@ -278,7 +297,9 @@ void main() {
           kanjiId: 'easy',
           difficulty: easy.difficulty,
           knownDifficulties: manualDifficulties,
-          proficiency: KnownIntervalProficiency.intermediate,
+          baseDays: knownIntervalBaseDays(
+            KnownIntervalProficiency.intermediate,
+          ).toDouble(),
         ),
       );
       expect(
@@ -330,7 +351,9 @@ void main() {
           kanjiId: 'b0',
           difficulty: 40,
           knownDifficulties: placedDifficulties,
-          proficiency: KnownIntervalProficiency.expert,
+          baseDays: knownIntervalBaseDays(
+            KnownIntervalProficiency.expert,
+          ).toDouble(),
         ),
       );
       expect(
@@ -340,7 +363,9 @@ void main() {
             kanjiId: 'b0',
             difficulty: 40,
             knownDifficulties: placedDifficulties,
-            proficiency: KnownIntervalProficiency.beginner,
+            baseDays: knownIntervalBaseDays(
+              KnownIntervalProficiency.beginner,
+            ).toDouble(),
           ).inDays,
         ),
       );
@@ -352,7 +377,9 @@ void main() {
           kanjiId: 'extra',
           difficulty: 40,
           knownDifficulties: [...placedDifficulties, extra.difficulty],
-          proficiency: KnownIntervalProficiency.expert,
+          baseDays: knownIntervalBaseDays(
+            KnownIntervalProficiency.expert,
+          ).toDouble(),
         ),
       );
 
@@ -391,7 +418,9 @@ void main() {
       kanjiId: 'reviewed',
       difficulty: 40,
       knownDifficulties: flat(30, 40),
-      proficiency: KnownIntervalProficiency.beginner,
+      baseDays: knownIntervalBaseDays(
+        KnownIntervalProficiency.beginner,
+      ).toDouble(),
     );
     final known = engine.markAsKnown(
       current: CardSchedule.fresh('reviewed', now),
@@ -446,7 +475,9 @@ void main() {
           kanjiId: id,
           difficulty: 50,
           knownDifficulties: difficulties,
-          proficiency: KnownIntervalProficiency.advanced,
+          baseDays: knownIntervalBaseDays(
+            KnownIntervalProficiency.advanced,
+          ).toDouble(),
         ).inDays,
     ];
     final radius = knownIntervalScatterRadius(knownIntervalAdvancedDays);
@@ -470,13 +501,17 @@ void main() {
         kanjiId: id,
         difficulty: 50,
         knownDifficulties: difficulties,
-        proficiency: KnownIntervalProficiency.beginner,
+        baseDays: knownIntervalBaseDays(
+          KnownIntervalProficiency.beginner,
+        ).toDouble(),
       );
       final advanced = calculateProficiencyAdjustedKnownInterval(
         kanjiId: id,
         difficulty: 50,
         knownDifficulties: difficulties,
-        proficiency: KnownIntervalProficiency.advanced,
+        baseDays: knownIntervalBaseDays(
+          KnownIntervalProficiency.advanced,
+        ).toDouble(),
       );
       expect(advanced.inDays, greaterThan(beginner.inDays));
     }

@@ -77,17 +77,19 @@ const double knownIntervalScatterFraction = 0.10;
 const int knownIntervalScatterMinDays = 1;
 const int knownIntervalScatterMaxDays = 3;
 
-/// Placement posterior (1–100 learning-path position) band edges.
-///
-/// Below [knownProficiencyIntermediateFrom] is beginner. The self-assessment
-/// enum has no Advanced value; a finished test lands there by this scale.
-const double knownProficiencyIntermediateFrom = 30;
-const double knownProficiencyAdvancedFrom = 55;
-const double knownProficiencyExpertFrom = 80;
+/// Base interval at points on the placement scale (1–100 learning-path
+/// position). Straight lines join them, so two learners a fraction of a point
+/// apart get nearly the same interval. Flat before the first and after the
+/// last.
+const knownIntervalBaseAnchors = <(double, int)>[
+  (15, knownIntervalBeginnerDays),
+  (42.5, knownIntervalIntermediateDays),
+  (67.5, knownIntervalAdvancedDays),
+  (90, knownIntervalExpertDays),
+];
 
-/// Bands used only to choose [knownIntervalBaseDays]. Stored proficiency stays
-/// on [PlacementProgress]: the test's difficulty estimate, or the
-/// self-assessment when the test was skipped.
+/// Levels a learner can be put in without a finished test. A finished test
+/// uses [knownIntervalBaseForEstimate] instead.
 enum KnownIntervalProficiency { beginner, intermediate, advanced, expert }
 
 int knownIntervalBaseDays(KnownIntervalProficiency proficiency) {
@@ -103,24 +105,24 @@ bool knownDifficultyIsValid(int difficulty) {
   return difficulty >= knownDifficultyMin && difficulty <= knownDifficultyMax;
 }
 
-/// Maps a finished placement estimate onto the four interval bands.
-KnownIntervalProficiency proficiencyFromEstimatedDifficulty(double estimate) {
-  if (estimate < knownProficiencyIntermediateFrom) {
-    return KnownIntervalProficiency.beginner;
+/// Base interval in days for a finished placement [estimate].
+double knownIntervalBaseForEstimate(double estimate) {
+  const anchors = knownIntervalBaseAnchors;
+  if (estimate <= anchors.first.$1) return anchors.first.$2.toDouble();
+  for (var index = 0; index < anchors.length - 1; index++) {
+    final start = anchors[index];
+    final end = anchors[index + 1];
+    if (estimate > end.$1) continue;
+    final t = (estimate - start.$1) / (end.$1 - start.$1);
+    return start.$2 + t * (end.$2 - start.$2);
   }
-  if (estimate < knownProficiencyAdvancedFrom) {
-    return KnownIntervalProficiency.intermediate;
-  }
-  if (estimate < knownProficiencyExpertFrom) {
-    return KnownIntervalProficiency.advanced;
-  }
-  return KnownIntervalProficiency.expert;
+  return anchors.last.$2.toDouble();
 }
 
 /// Prefers a placement estimate on the 1–100 scale. Otherwise uses the
 /// self-assessment. With neither, the historical nominal interval (advanced,
 /// 30 days) applies so a missing level does not pretend to be a beginner.
-KnownIntervalProficiency proficiencyFromPlacement({
+double knownIntervalBaseFromPlacement({
   double? estimatedDifficulty,
   PlacementSelfAssessment? selfAssessment,
 }) {
@@ -128,16 +130,16 @@ KnownIntervalProficiency proficiencyFromPlacement({
   if (estimate != null &&
       estimate >= knownDifficultyMin &&
       estimate <= knownDifficultyMax) {
-    return proficiencyFromEstimatedDifficulty(estimate);
+    return knownIntervalBaseForEstimate(estimate);
   }
-  return switch (selfAssessment) {
+  return knownIntervalBaseDays(switch (selfAssessment) {
     PlacementSelfAssessment.newUser ||
     PlacementSelfAssessment.beginner => KnownIntervalProficiency.beginner,
     PlacementSelfAssessment.intermediate =>
       KnownIntervalProficiency.intermediate,
     PlacementSelfAssessment.expert => KnownIntervalProficiency.expert,
     null => KnownIntervalProficiency.advanced,
-  };
+  }).toDouble();
 }
 
 /// How far [easePoints] (positive = easier than the user's average) moves
@@ -183,19 +185,19 @@ double knownRelativeDifficultyMultiplier({
 ///
 /// [knownDifficulties] is the known set the average is taken over, including
 /// the kanji being initialized when it is part of that set. Scatter is applied
-/// after the personalized interval and stays inside a few days of it.
+/// after the personalized interval and stays inside a few days of it. This is
+/// the memory estimate; a busy day can still move the review itself later.
 Duration calculateProficiencyAdjustedKnownInterval({
   required String kanjiId,
   required int difficulty,
   required Iterable<int> knownDifficulties,
-  required KnownIntervalProficiency proficiency,
+  required double baseDays,
 }) {
-  final base = knownIntervalBaseDays(proficiency);
   final multiplier = knownRelativeDifficultyMultiplier(
     difficulty: difficulty,
     knownDifficulties: knownDifficulties,
   );
-  final center = _clampKnownDays((base * multiplier).round());
+  final center = _clampKnownDays((baseDays * multiplier).round());
   final radius = knownIntervalScatterRadius(center);
   final offset = _stableDayBucket(kanjiId, radius * 2 + 1) - radius;
   return Duration(days: _clampKnownDays(center + offset));

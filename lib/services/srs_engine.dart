@@ -65,6 +65,7 @@ class SrsEngine implements SrsScheduler {
     required CardSchedule current,
     required DateTime now,
     Duration? interval,
+    Duration? firstReviewIn,
   }) {
     if (current.state != CardLearningState.newCard) return current;
     final initial =
@@ -79,7 +80,12 @@ class SrsEngine implements SrsScheduler {
       clearLearningStep: true,
       relearning: false,
     );
+    // FSRS counts elapsed time from one interval before the due date, so the
+    // interval has to be the real wait. Stability keeps the estimate.
+    final wait = firstReviewIn ?? initial;
     return seeded.copyWith(
+      interval: wait,
+      dueAt: now.add(wait),
       stability: FsrsMemory.seedStability(seeded),
       difficulty: FsrsMemory.seedDifficulty(seeded.ease),
     );

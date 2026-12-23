@@ -490,7 +490,7 @@ void main() {
             kanjiId: first.id,
             difficulty: first.difficulty,
             knownDifficulties: [first.difficulty],
-            proficiency: proficiencyFromPlacement(
+            baseDays: knownIntervalBaseFromPlacement(
               estimatedDifficulty: placement.estimatedDifficulty,
               selfAssessment: placement.selfAssessment,
             ),

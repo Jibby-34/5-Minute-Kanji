@@ -2,6 +2,7 @@ import '../core/models/card_schedule.dart';
 import '../core/utils/clock.dart';
 import '../repositories/kanji_repository.dart';
 import '../repositories/progress_repository.dart';
+import 'first_review_spread.dart';
 import 'initial_known_card_schedule.dart';
 import 'srs_scheduler.dart';
 
@@ -11,8 +12,9 @@ import 'srs_scheduler.dart';
 /// cards that already have SRS progress. Both individual and bulk paths,
 /// including the placement test, use
 /// [calculateProficiencyAdjustedKnownInterval] for the first interval when
-/// the kanji has a difficulty score. Later reviews use [SrsScheduler.schedule],
-/// not this helper.
+/// the kanji has a difficulty score. [FirstReviewSpreadService] then moves due
+/// dates later where a day has no time left for them. Later reviews use
+/// [SrsScheduler.schedule], not these helpers.
 class MarkAsKnownService {
   const MarkAsKnownService({
     required this.progressRepository,
@@ -62,9 +64,31 @@ class MarkAsKnownService {
             difficulties: difficulties,
             marking: toMark.toSet(),
           );
-    final proficiency = difficulties == null
+    final baseDays = difficulties == null
         ? null
-        : await _proficiency(proficiencyEstimate);
+        : await _baseDays(proficiencyEstimate);
+
+    final intervals = {
+      for (final id in toMark)
+        id: _intervalFor(
+          id: id,
+          difficulty: difficulties?[id],
+          knownDifficulties: knownDifficulties,
+          baseDays: baseDays,
+        ),
+    };
+    final waits =
+        await FirstReviewSpreadService(
+          progressRepository: progressRepository,
+          clock: clock,
+        ).waitsFor(
+          {
+            for (final entry in intervals.entries)
+              entry.key: entry.value.inDays,
+          },
+          now: timestamp,
+          existing: existing,
+        );
 
     final updated = <CardSchedule>[];
     for (final id in toMark) {
@@ -73,12 +97,8 @@ class MarkAsKnownService {
         srsEngine.markAsKnown(
           current: current,
           now: timestamp,
-          interval: _intervalFor(
-            id: id,
-            difficulty: difficulties?[id],
-            knownDifficulties: knownDifficulties,
-            proficiency: proficiency,
-          ),
+          interval: intervals[id],
+          firstReviewIn: Duration(days: waits[id]!),
         ),
       );
     }
@@ -93,9 +113,9 @@ class MarkAsKnownService {
     return {for (final card in cards) card.id: card.difficulty};
   }
 
-  Future<KnownIntervalProficiency> _proficiency(double? estimate) async {
+  Future<double> _baseDays(double? estimate) async {
     final placement = await progressRepository.getPlacement();
-    return proficiencyFromPlacement(
+    return knownIntervalBaseFromPlacement(
       estimatedDifficulty: estimate ?? placement.estimatedDifficulty,
       selfAssessment: placement.selfAssessment,
     );
@@ -124,10 +144,10 @@ class MarkAsKnownService {
     required String id,
     required int? difficulty,
     required List<int> knownDifficulties,
-    required KnownIntervalProficiency? proficiency,
+    required double? baseDays,
   }) {
     if (difficulty == null ||
-        proficiency == null ||
+        baseDays == null ||
         !knownDifficultyIsValid(difficulty)) {
       return calculateInitialKnownCardSchedule(id);
     }
@@ -135,7 +155,7 @@ class MarkAsKnownService {
       kanjiId: id,
       difficulty: difficulty,
       knownDifficulties: knownDifficulties,
-      proficiency: proficiency,
+      baseDays: baseDays,
     );
   }
 }
