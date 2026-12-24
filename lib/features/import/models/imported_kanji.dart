@@ -12,6 +12,7 @@ class ImportedKanji {
     this.sourceSubjectId,
     this.srsStage,
     this.interval,
+    this.stageGap,
     this.dueAt,
     this.reviewCount,
     this.isLearning = false,
@@ -36,6 +37,12 @@ class ImportedKanji {
   /// Callers must not fill this in from a stage table. A missing interval
   /// stays missing.
   final Duration? interval;
+
+  /// The wait the source documents for [srsStage], when it publishes one.
+  ///
+  /// Says how firmly the card is held, not when it was last seen, so it is
+  /// kept apart from [interval].
+  final Duration? stageGap;
 
   /// Next review instant, usually the source's available-at time.
   final DateTime? dueAt;

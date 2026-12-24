@@ -433,7 +433,8 @@ class ReviewController extends ChangeNotifier {
       final wasReturning = existing.returningFromTricky;
       final access = curriculumAccess;
       var recorded = false;
-      if (wasNew && access != null) {
+      // An imported kanji coming back was not learned in the free trial.
+      if (wasNew && access != null && !_returnsFromImport(existing)) {
         final decision = await access.tryRecordStudy(card.id);
         if (!decision.allowed) {
           return _skipBlockedNewCard(now, dayBoundary);
@@ -823,8 +824,12 @@ class ReviewController extends ChangeNotifier {
     final access = curriculumAccess;
     if (access == null || !access.isLoaded || isPractice) return false;
     if (!_needsLearn(card)) return false;
+    if (_returnsFromImport(_schedules[card.id])) return false;
     return !access.canIntroduce(card.id);
   }
+
+  bool _returnsFromImport(CardSchedule? schedule) =>
+      schedule != null && schedule.imported && schedule.returningFromTricky;
 
   void _dropBlockedNewCards() {
     while (session.current != null && _introductionBlocked(session.current!)) {

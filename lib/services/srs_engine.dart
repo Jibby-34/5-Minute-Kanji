@@ -196,6 +196,11 @@ class SrsEngine implements SrsScheduler {
   }) {
     final waiting = schedules.where((schedule) => schedule.isTricky).toList()
       ..sort((a, b) {
+        // A pile of imported ones must not hold up kanji missed here.
+        final byOrigin = (_missedElsewhere(a) ? 1 : 0).compareTo(
+          _missedElsewhere(b) ? 1 : 0,
+        );
+        if (byOrigin != 0) return byOrigin;
         final byStamp = (a.trickyAtStudyDay ?? 0).compareTo(
           b.trickyAtStudyDay ?? 0,
         );
@@ -212,6 +217,9 @@ class SrsEngine implements SrsScheduler {
     }
     return offsets;
   }
+
+  bool _missedElsewhere(CardSchedule card) =>
+      card.imported && card.incorrectCount == 0;
 
   /// Ends a tricky kanji's rest by hand and keeps its progress.
   ///
@@ -237,10 +245,12 @@ class SrsEngine implements SrsScheduler {
   }) {
     if (!current.isTricky) return null;
     if (studyDaysRemaining(current, studyDays) > 0) return null;
-    return CardSchedule.fresh(
-      current.cardId,
-      now,
-    ).copyWith(returningFromTricky: true);
+    return CardSchedule.fresh(current.cardId, now).copyWith(
+      returningFromTricky: true,
+      // Still not a kanji first learned in this app.
+      imported: current.imported,
+      importUpdatedAt: current.importUpdatedAt,
+    );
   }
 
   int studyDaysRemaining(CardSchedule current, int studyDays) {

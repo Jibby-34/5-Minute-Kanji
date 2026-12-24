@@ -148,13 +148,18 @@ AnkiCollectionData _read(Database db) {
       continue;
     }
     final reviewed = reviews[cardId];
+    // In a filtered deck `due` is only a place in line. The real day waits in
+    // `odue`, except for a learning card, whose `due` is still a time.
+    final due = _int(row['due']);
+    final homeDue = _int(row['odue']);
+    final borrowed = odid > 0 && homeDue != 0 && due < 1000000000;
     note.cards.add(
       AnkiScheduleCard(
         id: cardId,
         deckId: home,
         type: _int(row['type']),
         queue: _int(row['queue']),
-        due: _int(row['due']),
+        due: borrowed ? homeDue : due,
         intervalDays: _int(row['ivl']),
         reps: _int(row['reps']),
         lapses: _int(row['lapses']),

@@ -246,7 +246,7 @@ class FsrsMemory {
     if (schedule.interval > Duration.zero) {
       return schedule.dueAt.subtract(schedule.interval);
     }
-    final days = seedStability(schedule);
+    final days = schedule.stability ?? seedStability(schedule);
     return schedule.dueAt.subtract(
       Duration(seconds: (days * Duration.secondsPerDay).round()),
     );

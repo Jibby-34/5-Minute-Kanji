@@ -1,5 +1,6 @@
 import '../../../core/models/card_schedule.dart';
 import '../../../services/kanji_status_resolver.dart';
+import '../../../services/srs_engine.dart';
 import '../models/imported_kanji.dart';
 
 /// Turns [ImportedKanji] into the app's [CardSchedule].
@@ -69,6 +70,13 @@ class SrsImportMigrator {
         (incoming.metadata.containsKey('passed_at') &&
             (stage == null || stage >= 5));
 
+    final interval = incoming.interval ?? Duration.zero;
+    // Without a stated interval, a mature card would be read as one learned
+    // two days ago and come back far too often.
+    final gap = passed && !burned && interval == Duration.zero
+        ? incoming.stageGap
+        : null;
+
     return CardSchedule(
       cardId: cardId,
       state: passed ? CardLearningState.review : CardLearningState.learning,
@@ -76,7 +84,7 @@ class SrsImportMigrator {
       correctCount: 0,
       incorrectCount: 0,
       dueAt: dueAt,
-      interval: incoming.interval ?? Duration.zero,
+      interval: interval,
       ease: 2.5,
       lastReviewedAt: _metadataDate(incoming, 'last_reviewed_at'),
       consecutiveGoodCount: burned
@@ -85,6 +93,9 @@ class SrsImportMigrator {
       introducedAsKnown: true,
       imported: true,
       importUpdatedAt: incoming.progressStamp,
+      stability: gap == null ? null : gap.inSeconds / Duration.secondsPerDay,
+      // Rests with the other tricky kanji and comes back one a day.
+      trickyAtStudyDay: _isLeech(incoming) ? 0 : null,
     );
   }
 }
@@ -106,6 +117,14 @@ bool _isUntouchedGuess(CardSchedule schedule) {
   if (schedule.awaitsFirstKnownReview) return true;
   return schedule.state == CardLearningState.learning &&
       schedule.interval >= const Duration(days: 1);
+}
+
+/// Suspended after as many misses as make a kanji tricky here. Anki does this
+/// by itself, so the learner may not know the kanji went missing.
+bool _isLeech(ImportedKanji item) {
+  if (item.metadata['held'] != 'suspended') return false;
+  final lapses = int.tryParse(item.metadata['lapses'] ?? '') ?? 0;
+  return lapses >= SrsEngine.incorrectsToBecomeTricky;
 }
 
 DateTime? _metadataDate(ImportedKanji item, String key) {

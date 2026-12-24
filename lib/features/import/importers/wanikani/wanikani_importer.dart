@@ -92,6 +92,7 @@ class WaniKaniImporter extends ProgressImporter {
       sourceSubjectId: item.subjectId,
       srsStage: item.srsStage,
       interval: item.interval,
+      stageGap: wanikaniStageGap(item.srsStage),
       dueAt: item.isBurned ? null : item.availableAt,
       reviewCount: item.reviewCount,
       isLearning: item.isLearning,
@@ -125,6 +126,23 @@ Object? _decode(String contents) {
   } on FormatException {
     throw const ImportException("That file isn't valid JSON.");
   }
+}
+
+/// WaniKani's own wait after reaching a stage, from the default system in its
+/// API reference. Null where a stage has no next review.
+Duration? wanikaniStageGap(int? stage) {
+  final seconds = switch (stage) {
+    1 => 14400,
+    2 => 28800,
+    3 => 82800,
+    4 => 169200,
+    5 => 601200,
+    6 => 1206000,
+    7 => 2588400,
+    8 => 10364400,
+    _ => null,
+  };
+  return seconds == null ? null : Duration(seconds: seconds);
 }
 
 /// Display name for a WaniKani stage. Not a review interval.
