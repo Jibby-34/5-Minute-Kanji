@@ -19,6 +19,8 @@ import 'package:fiveminutekanji/features/stroke_order/kanji_stroke_animation.dar
 import 'package:fiveminutekanji/repositories/progress_repository.dart';
 import 'package:fiveminutekanji/services/srs_engine.dart';
 import 'package:fiveminutekanji/services/srs_scheduler.dart';
+import 'package:fiveminutekanji/widgets/common_words_section.dart';
+import 'package:fiveminutekanji/widgets/time_wheel_sheet.dart';
 
 import 'support/fakes.dart';
 
@@ -37,6 +39,15 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
   }
+
+  /// [text] on the card itself. Common words are left out, because a kanji can
+  /// be one of its own words, and a word can share the card's meaning.
+  Finder cardText(String text) => find.byElementPredicate((element) {
+    final widget = element.widget;
+    return widget is Text &&
+        widget.data == text &&
+        element.findAncestorWidgetOfExactType<CommonWordsSection>() == null;
+  }, description: 'card text "$text"');
 
   testWidgets('first launch shows due reviews and start review', (
     tester,
@@ -107,20 +118,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(first.character), findsOneWidget);
+    expect(cardText(first.character), findsOneWidget);
     expect(find.text('Practice Writing'), findsOneWidget);
     expect(find.text(first.mnemonic), findsOneWidget);
     expect(find.text('Submit'), findsNothing);
 
     await tester.tap(find.text('Practice Writing'));
     await tester.pumpAndSettle();
-    expect(find.text(first.character), findsOneWidget);
+    expect(cardText(first.character), findsOneWidget);
     expect(find.text('Done'), findsOneWidget);
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
-    expect(find.text(second.character), findsOneWidget);
+    expect(cardText(second.character), findsOneWidget);
     expect(find.text('Practice Writing'), findsOneWidget);
     expect(find.text('Submit'), findsNothing);
     expect(find.text(first.character), findsNothing);
@@ -173,7 +184,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(first.keyword), findsOneWidget);
+    expect(cardText(first.keyword), findsOneWidget);
     expect(find.text(first.character), findsNothing);
     expect(find.text('What does this mean?'), findsNothing);
     expect(find.text('Reveal Answer'), findsNothing);
@@ -197,8 +208,8 @@ void main() {
     expect(find.byType(CompareBody), findsOneWidget);
     expect(find.text('Your drawing'), findsOneWidget);
     expect(find.text('Correct'), findsOneWidget);
-    expect(find.text(first.character), findsOneWidget);
-    expect(find.text(first.keyword), findsOneWidget);
+    expect(cardText(first.character), findsOneWidget);
+    expect(cardText(first.keyword), findsOneWidget);
     expect(find.text(first.mnemonic), findsOneWidget);
     expect(find.text('Mnemonic'), findsNothing);
     expect(find.byTooltip('Replay stroke order'), findsOneWidget);
@@ -428,7 +439,7 @@ void main() {
     await tester.ensureVisible(find.text('4:00 AM'));
     await tester.tap(find.text('4:00 AM'));
     await tester.pumpAndSettle();
-    expect(find.byType(TimePickerDialog), findsOneWidget);
+    expect(find.byType(TimeWheelSheet), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 

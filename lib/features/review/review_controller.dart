@@ -79,6 +79,7 @@ class ReviewController extends ChangeNotifier {
     if (schedules != null) {
       _schedules = Map<String, CardSchedule>.from(schedules);
       _openingSchedules = Map<String, CardSchedule>.unmodifiable(schedules);
+      _spaceNewCards();
       _applyPhaseForCurrent();
       ready = true;
       _beginCardTiming();
@@ -239,6 +240,7 @@ class ReviewController extends ChangeNotifier {
         _schedules = Map<String, CardSchedule>.from(schedules);
         _openingSchedules = Map<String, CardSchedule>.unmodifiable(schedules);
         ready = true;
+        _spaceNewCards();
         _applyPhaseForCurrent();
         _beginCardTiming();
       }
@@ -945,7 +947,10 @@ class ReviewController extends ChangeNotifier {
       }
     }
     session.offerDue(due);
-    if (!session.isComplete) return;
+    if (!session.isComplete) {
+      _spaceNewCards();
+      return;
+    }
 
     // A sitting must not report done while pooled new kanji are still
     // unlearned — including the 0-review case where the queue is only news.
@@ -955,6 +960,12 @@ class ReviewController extends ChangeNotifier {
     if (unlearned.isNotEmpty) {
       session.offerDue(unlearned);
     }
+  }
+
+  /// Practice shows its cards as offered and introduces none.
+  void _spaceNewCards() {
+    if (isPractice) return;
+    session.spaceNewCards(isNew: _needsLearn);
   }
 
   void _applyPhaseForCurrent() {
@@ -1049,6 +1060,7 @@ class ReviewController extends ChangeNotifier {
       );
       if (!decision.changed) return;
       session.applyAdaptiveSteps(decision.steps);
+      _spaceNewCards();
       lastQueueAdjustment = decision;
       _logAdaptiveQueue(decision);
     } catch (error) {
@@ -1085,9 +1097,49 @@ class ReviewController extends ChangeNotifier {
     DateTime now,
   ) {
     final queued = session.queued;
-    return [
+    final snapshots = [
       for (var i = 0; i < queued.length; i++)
         _queueSnapshot(queued[i], estimator, now, isCurrent: i == 0),
+    ];
+    return _keepSpacingReviews(snapshots);
+  }
+
+  /// Protects the reviews that hold a new kanji's two showings apart.
+  ///
+  /// Trimming them would save a few seconds and bring the second pass up
+  /// straight after the introduction. The most urgent reviews are kept.
+  List<AdaptiveQueueCard> _keepSpacingReviews(List<AdaptiveQueueCard> queue) {
+    var needed = session.reviewsNeededForSpacing(
+      isNew: _needsLearn,
+      // A retry after a miss is a third showing. It may be trimmed around.
+      awaitsSecondPass: (card) =>
+          _introducedIds.contains(card.id) &&
+          !session.isRelearningProtected(card.id),
+    );
+    if (needed == 0) return queue;
+    final trimmable = <AdaptiveQueueCard>[];
+    for (final item in queue) {
+      if (item.canRemove) {
+        trimmable.add(item);
+      } else if (!_needsLearn(item.card) && !session.isFollowUp(item.id)) {
+        // Already staying, so it holds a place on its own.
+        needed--;
+      }
+    }
+    if (needed <= 0) return queue;
+    trimmable.sort((a, b) => b.priority.compareTo(a.priority));
+    final kept = trimmable.take(needed).map((item) => item.id).toSet();
+    return [
+      for (final item in queue)
+        kept.contains(item.id)
+            ? AdaptiveQueueCard(
+                id: item.id,
+                card: item.card,
+                priority: item.priority,
+                estimated: item.estimated,
+                protected: true,
+              )
+            : item,
     ];
   }
 

@@ -890,7 +890,8 @@ void main() {
       await _pumpFrames(tester);
 
       expect(find.text("You've learned your first 40 kanji"), findsNothing);
-      expect(find.text('Submit'), findsOneWidget);
+      // The new kanji opens the sitting, so the review can follow it.
+      expect(find.text('Practice Writing'), findsOneWidget);
       expect(access.trialLimitReached, isFalse);
 
       final workload = DailyWorkloadService(

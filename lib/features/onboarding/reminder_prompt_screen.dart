@@ -9,6 +9,7 @@ import '../../services/analytics/analytics_scope.dart';
 import '../../services/notification_gateway.dart';
 import '../../services/reminder_scheduler.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/time_wheel_sheet.dart';
 import '../settings/settings_controller.dart';
 import 'widgets/onboarding_scaffold.dart';
 
@@ -177,8 +178,9 @@ class _TimeChip extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final current = controller.reminderTime;
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await showTimeWheelSheet(
+      context,
+      title: 'Reminder time',
       initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
     );
     if (picked == null || !context.mounted) return;

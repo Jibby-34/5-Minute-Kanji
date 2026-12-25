@@ -6,6 +6,7 @@ import 'package:fiveminutekanji/core/navigation/app_navigator.dart';
 import 'package:fiveminutekanji/data/hardcoded_kanji_repository.dart';
 import 'package:fiveminutekanji/data/shared_prefs_progress_repository.dart';
 import 'package:fiveminutekanji/features/settings/settings_screen.dart';
+import 'package:fiveminutekanji/widgets/time_wheel_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -161,15 +162,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the reminder time opens the platform time picker', (
-      tester,
-    ) async {
+    testWidgets('the reminder time opens the time wheels', (tester) async {
       await openSettings(tester);
 
       await tester.ensureVisible(find.text('7:00 PM'));
       await tester.tap(find.text('7:00 PM'));
       await tester.pumpAndSettle();
-      expect(find.byType(TimePickerDialog), findsOneWidget);
+      expect(find.byType(TimeWheelSheet), findsOneWidget);
 
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -189,7 +188,7 @@ void main() {
       await tester.ensureVisible(find.text('7:00 PM'));
       await tester.tap(find.text('7:00 PM'));
       await tester.pumpAndSettle();
-      expect(find.byType(TimePickerDialog), findsNothing);
+      expect(find.byType(TimeWheelSheet), findsNothing);
     });
   });
 

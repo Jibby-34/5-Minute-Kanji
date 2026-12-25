@@ -19,6 +19,7 @@ import '../../services/reminder_scheduler.dart';
 import '../../services/test_flight.dart';
 import '../../widgets/section_label.dart';
 import '../../widgets/soft_card.dart';
+import '../../widgets/time_wheel_sheet.dart';
 import '../placement/placement_screen.dart';
 import '../purchase/review_limit_prompt.dart';
 import 'auto_new_cards_debugger_screen.dart';
@@ -139,8 +140,9 @@ class _SettingsViewState extends State<_SettingsView>
     SettingsController controller,
   ) async {
     final current = controller.startOfDay;
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await showTimeWheelSheet(
+      context,
+      title: 'Start of day',
       initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
     );
     if (picked == null || !context.mounted) return;
@@ -572,8 +574,9 @@ class _ReminderSection extends StatelessWidget {
   Future<void> _pickReminderTime(BuildContext context) async {
     final controller = context.read<SettingsController>();
     final current = controller.reminderTime;
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await showTimeWheelSheet(
+      context,
+      title: 'Reminder time',
       initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
     );
     if (picked == null || !context.mounted) return;

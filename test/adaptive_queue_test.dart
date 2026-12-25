@@ -1164,8 +1164,8 @@ void main() {
         );
         final cards = [
           testCard('fresh'),
-          testCard('learn'),
           ...reviewNames.map(testCard),
+          testCard('learn'),
           testCard('fresh-later'),
         ];
         final controller = await open(
@@ -1175,8 +1175,12 @@ void main() {
           clock: () => current,
         );
 
-        expect(controller.phase, StudyPhase.learn);
-        current = now.add(const Duration(seconds: 40));
+        while (controller.phase != StudyPhase.learn) {
+          current = current.add(const Duration(seconds: 40));
+          controller.submit();
+          expect(await controller.rate(ReviewResult.good), isNull);
+        }
+        current = current.add(const Duration(seconds: 40));
         controller.beginPractice();
         expect(await controller.completePractice(), isNull);
 
@@ -1378,7 +1382,7 @@ void main() {
       );
       final controller = await open(
         progress: progress,
-        cards: [testCard('fresh'), ...reviews.map(testCard)],
+        cards: [testCard('fresh'), ...reviews.take(3).map(testCard)],
         schedules: schedules,
         startTime: now,
         timeEstimator: const CardTimeEstimator(
@@ -1391,6 +1395,11 @@ void main() {
       expect(controller.phase, StudyPhase.learn);
       controller.beginPractice();
       expect(await controller.completePractice(), isNull);
+      // Two more reviews join behind the second pass.
+      controller.session.applyAdaptiveSteps([
+        for (final id in ['keep', 'extra'])
+          AdaptiveQueueStep(replacement: testCard(id)),
+      ]);
       for (final id in ['r1', 'r2', 'r3']) {
         expect(controller.current?.id, id);
         controller.submit();

@@ -52,7 +52,8 @@ void main() {
       maxNewCards: 1,
     );
 
-    expect(selected.map((card) => card.id), ['learning', 'new', 'review']);
+    // Both reviews go behind it, to fill the wait for its second pass.
+    expect(selected.map((card) => card.id), ['new', 'learning', 'review']);
   });
 
   test('future cards are not selected or counted as due reviews', () {

@@ -314,19 +314,21 @@ void main() {
       schedules: Map<String, CardSchedule>.from(progress.schedules),
     );
 
-    expect(controller.current?.id, 'r');
-    expect(controller.phase, StudyPhase.recall);
-    controller.submit();
-    await controller.rate(ReviewResult.good);
-
+    // Learned first, so both reviews separate it from its second pass.
     expect(controller.current?.id, 'n');
     expect(controller.phase, StudyPhase.learn);
     controller.beginPractice();
     await controller.completePractice();
 
-    expect(controller.current?.id, 's');
+    for (final id in ['r', 's']) {
+      expect(controller.current?.id, id);
+      expect(controller.phase, StudyPhase.recall);
+      controller.submit();
+      await controller.rate(ReviewResult.good);
+    }
+
+    expect(controller.current?.id, 'n');
     expect(controller.phase, StudyPhase.recall);
-    expect(controller.current?.id, isNot('n'));
   });
 
   test(

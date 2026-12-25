@@ -1,6 +1,7 @@
 import '../core/models/card_schedule.dart';
 import '../core/models/kanji_card.dart';
 import '../core/models/start_of_day.dart';
+import 'new_card_spacing.dart';
 
 /// JLPT section order, then card id.
 ///
@@ -120,11 +121,12 @@ class DueCardSelector {
   }
 
   /// Spreads new cards through reviews for a sitting that was already chosen.
+  /// See [NewCardSpacing].
   List<KanjiCard> arrangeSession({
     required List<KanjiCard> existing,
     required List<KanjiCard> news,
   }) {
-    return _interleaveNew(existing: existing, news: news);
+    return const NewCardSpacing().arrange(reviews: existing, news: news).order;
   }
 
   int countDue({
@@ -187,70 +189,5 @@ class DueCardSelector {
       if (dueCompare != 0) return dueCompare;
       return a.id.compareTo(b.id);
     });
-  }
-
-  /// Spreads new cards through existing due cards.
-  ///
-  /// When reviews exist, every new card is placed before the last review so
-  /// the sitting cannot finish reviews with unlearned kanji still waiting.
-  /// New cards are staggered through the earlier reviews instead of clumped
-  /// at the front. With no reviews, the sitting is only new cards.
-  List<KanjiCard> _interleaveNew({
-    required List<KanjiCard> existing,
-    required List<KanjiCard> news,
-  }) {
-    if (news.isEmpty) return existing;
-    if (existing.isEmpty) return news;
-
-    final lastReview = existing.last;
-    final earlierReviews = existing.sublist(0, existing.length - 1);
-    if (earlierReviews.isEmpty) {
-      return [...news, lastReview];
-    }
-    return [
-      ..._spreadNewThroughReviews(existing: earlierReviews, news: news),
-      lastReview,
-    ];
-  }
-
-  List<KanjiCard> _spreadNewThroughReviews({
-    required List<KanjiCard> existing,
-    required List<KanjiCard> news,
-  }) {
-    final reviews = List<KanjiCard>.from(existing);
-    final incoming = List<KanjiCard>.from(news);
-    final result = <KanjiCard>[reviews.removeAt(0)];
-
-    final remainingTotal = reviews.length + incoming.length;
-    if (remainingTotal == 0) return result;
-
-    final gap = remainingTotal / incoming.length;
-    var nextNewAt = gap / 2;
-    var position = 0;
-    var newIndex = 0;
-    var reviewIndex = 0;
-    var lastWasNew = false;
-
-    while (reviewIndex < reviews.length || newIndex < incoming.length) {
-      final reviewsRemain = reviewIndex < reviews.length;
-      final newsRemain = newIndex < incoming.length;
-      var placeNew =
-          newsRemain && (!reviewsRemain || position + 1 >= nextNewAt.round());
-      if (placeNew && lastWasNew && reviewsRemain) {
-        placeNew = false;
-      }
-
-      if (placeNew) {
-        result.add(incoming[newIndex++]);
-        nextNewAt += gap;
-        lastWasNew = true;
-      } else {
-        result.add(reviews[reviewIndex++]);
-        lastWasNew = false;
-      }
-      position++;
-    }
-
-    return result;
   }
 }

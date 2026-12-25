@@ -61,7 +61,7 @@ void main() {
     expect(gateway.pending?.title, '5-Minute Kanji');
     expect(
       gateway.pending?.body,
-      'You have 2 kanji left today. About 1 minute.',
+      'You have 2 kanji left today. About 2 minutes.',
     );
   });
 
@@ -395,7 +395,7 @@ void main() {
       expect(gateway.pending?.when, DateTime(2026, 9, 22, 6));
       expect(
         gateway.pending?.body,
-        'You have 2 kanji left today. About 1 minute.',
+        'You have 2 kanji left today. About 2 minutes.',
       );
     });
   });

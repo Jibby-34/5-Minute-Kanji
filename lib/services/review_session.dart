@@ -1,6 +1,7 @@
 import '../core/models/kanji_card.dart';
 import '../core/models/review.dart';
 import 'adaptive_session_adjuster.dart';
+import 'new_card_spacing.dart';
 
 /// In-memory queue for one study sitting. Duration comes from [config], not a hardcoded 5.
 class ReviewSession {
@@ -14,7 +15,7 @@ class ReviewSession {
        _pool = List<KanjiCard>.from(cards),
        _queue = List<KanjiCard>.from(cards);
 
-  static const requeueOffset = 3;
+  static const requeueOffset = NewCardSpacing.secondPassGap;
 
   final ReviewSessionConfig config;
   final bool isPractice;
@@ -35,6 +36,15 @@ class ReviewSession {
   /// Active time on the first Again. A fast miss still reserves the rest of
   /// [_againBudgets] on top of the clock.
   final Map<String, Duration> _againSpent = {};
+
+  /// Showing number each follow-up waits for, by card id.
+  final Map<String, int> _followUpAt = {};
+
+  /// Cards finished in this sitting, counting repeats.
+  int _shown = 0;
+
+  /// [_shown] right after the last introduction.
+  int _lastNewAt = 0;
   int _passedCount = 0;
   int _trimsMade = 0;
   int _additionsMade = 0;
@@ -112,6 +122,8 @@ class ReviewSession {
     if (_queue.isEmpty) return null;
     final card = _queue.removeAt(0);
     _seenIds.add(card.id);
+    _shown++;
+    _lastNewAt = _shown;
     _passedCount++;
     return card;
   }
@@ -155,6 +167,75 @@ class ReviewSession {
     if (missing.isEmpty) return;
     final insertAt = requeueOffset.clamp(0, _queue.length);
     _queue.insertAll(insertAt, missing);
+    for (final card in missing) {
+      _followUpAt[card.id] = _shown + requeueOffset;
+    }
+  }
+
+  /// Lays out the rest of the queue so new kanji and their second passes keep
+  /// their distance. See [NewCardSpacing].
+  ///
+  /// Call this whenever the queue changes, before the next card is shown.
+  /// Reviews and new kanji each keep their own order.
+  void spaceNewCards({required bool Function(KanjiCard card) isNew}) {
+    final split = _split(isNew);
+    final spaced = const NewCardSpacing().arrange(
+      reviews: split.reviews,
+      news: split.news,
+      followUps: split.followUps,
+      sinceNew: _shown - _lastNewAt,
+    );
+    _queue
+      ..clear()
+      ..addAll(spaced.order);
+  }
+
+  /// How many queued reviews must stay for new kanji to keep their spacing.
+  int reviewsNeededForSpacing({
+    required bool Function(KanjiCard card) isNew,
+    required bool Function(KanjiCard card) awaitsSecondPass,
+  }) {
+    final split = _split(isNew, awaitsSecondPass: awaitsSecondPass);
+    return const NewCardSpacing().reviewsNeeded(
+      reviewCount: split.reviews.length,
+      newCount: split.news.length,
+      followUps: split.followUps,
+      sinceNew: _shown - _lastNewAt,
+    );
+  }
+
+  /// Whether [cardId] is queued for another showing in this sitting.
+  bool isFollowUp(String cardId) => _followUpAt.containsKey(cardId);
+
+  ({
+    List<KanjiCard> reviews,
+    List<KanjiCard> news,
+    List<SpacedFollowUp<KanjiCard>> followUps,
+  })
+  _split(
+    bool Function(KanjiCard card) isNew, {
+    bool Function(KanjiCard card)? awaitsSecondPass,
+  }) {
+    final reviews = <KanjiCard>[];
+    final news = <KanjiCard>[];
+    final followUps = <SpacedFollowUp<KanjiCard>>[];
+    for (final card in _queue) {
+      final showAt = _followUpAt[card.id];
+      if (isNew(card)) {
+        news.add(card);
+      } else if (showAt != null) {
+        followUps.add(
+          SpacedFollowUp(
+            card,
+            dueIn: showAt - _shown,
+            isNew: awaitsSecondPass?.call(card) ?? false,
+          ),
+        );
+      } else {
+        reviews.add(card);
+      }
+    }
+    return (reviews: reviews, news: news, followUps: followUps);
   }
 
   /// Apply a rating to the current card. Returns the card just rated.
@@ -162,6 +243,8 @@ class ReviewSession {
     if (_queue.isEmpty) return null;
     final card = _queue.removeAt(0);
     _seenIds.add(card.id);
+    _shown++;
+    _followUpAt.remove(card.id);
 
     if (result == ReviewResult.again) {
       _againIds.add(card.id);
@@ -169,6 +252,7 @@ class ReviewSession {
       if (requeueOnAgain) {
         final insertAt = requeueOffset.clamp(0, _queue.length);
         _queue.insert(insertAt, card);
+        _followUpAt[card.id] = _shown + requeueOffset;
       }
     } else {
       _passedCount++;
@@ -231,6 +315,9 @@ class ReviewSession {
       relearningProtectedIds: Set<String>.from(_relearningProtected),
       againBudgets: Map<String, Duration>.from(_againBudgets),
       againSpent: Map<String, Duration>.from(_againSpent),
+      followUpAt: Map<String, int>.from(_followUpAt),
+      shown: _shown,
+      lastNewAt: _lastNewAt,
       passedCount: _passedCount,
       trimsMade: _trimsMade,
       additionsMade: _additionsMade,
@@ -263,6 +350,11 @@ class ReviewSession {
     _againSpent
       ..clear()
       ..addAll(checkpoint.againSpent);
+    _followUpAt
+      ..clear()
+      ..addAll(checkpoint.followUpAt);
+    _shown = checkpoint.shown;
+    _lastNewAt = checkpoint.lastNewAt;
     _passedCount = checkpoint.passedCount;
     _trimsMade = checkpoint.trimsMade;
     _additionsMade = checkpoint.additionsMade;
@@ -294,6 +386,9 @@ class ReviewSessionCheckpoint {
     required this.relearningProtectedIds,
     required this.againBudgets,
     required this.againSpent,
+    required this.followUpAt,
+    required this.shown,
+    required this.lastNewAt,
     required this.passedCount,
     required this.trimsMade,
     required this.additionsMade,
@@ -307,6 +402,9 @@ class ReviewSessionCheckpoint {
   final Set<String> relearningProtectedIds;
   final Map<String, Duration> againBudgets;
   final Map<String, Duration> againSpent;
+  final Map<String, int> followUpAt;
+  final int shown;
+  final int lastNewAt;
   final int passedCount;
   final int trimsMade;
   final int additionsMade;
