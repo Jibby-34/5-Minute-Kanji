@@ -139,8 +139,8 @@ class ReviewController extends ChangeNotifier {
   /// shrink it mid-sitting.
   Map<String, CardSchedule>? _openingSchedules;
 
-  /// [SessionPlanner.extensionFor] the protected cards this sitting opened
-  /// with. Computed once, on the first adaptive check.
+  /// Time past the goal the plan allowed this sitting. Read once, on the
+  /// first adaptive check.
   Duration? _protectedExtension;
   int padGeneration = 0;
   bool _disposed = false;
@@ -1023,12 +1023,11 @@ class ReviewController extends ChangeNotifier {
         await progressRepository.getReviewDurationModel(),
       );
       final goal = Duration(minutes: settings.dailyStudyMinutes);
-      // Same soft extension the planner gave this sitting's protected cards,
-      // so the adjuster only trims mature reviews past that point.
-      final extension = _protectedExtension ??= _openingProtectedExtension(
-        estimator,
-        goal,
-      );
+      // The limit the plan was filled to, so studying it neither trims below
+      // that nor stops filling short of it.
+      final extension = _protectedExtension ??=
+          await _plannedExtension(settings) ??
+          _openingProtectedExtension(estimator, goal);
       final studyNow = _onSessionDay(now);
       final queue = _queueSnapshots(estimator, studyNow);
       final elapsed = reviewClock.sittingAt(now);
@@ -1066,6 +1065,21 @@ class ReviewController extends ChangeNotifier {
     } catch (error) {
       if (kDebugMode) debugPrint('Adaptive queue skipped: $error');
     }
+  }
+
+  /// The extension saved with today's plan. Null when this sitting has none.
+  ///
+  /// A reopened sitting cannot work it out again: the new kanji that earned
+  /// it may already be learned.
+  Future<Duration?> _plannedExtension(AppSettings settings) async {
+    final plan = await progressRepository.getDailySessionPlan();
+    final seconds = plan.extensionSeconds;
+    final date = plan.studyDate;
+    if (seconds == null || date == null) return null;
+    final today = _startOfDay.studyDate(_onSessionDay(clock()));
+    if (calendarDay(date) != calendarDay(today)) return null;
+    if (plan.budgetMinutes != settings.dailyStudyMinutes) return null;
+    return Duration(seconds: seconds);
   }
 
   Duration _openingProtectedExtension(

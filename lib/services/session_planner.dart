@@ -47,6 +47,7 @@ class PlannedSession {
     required this.selected,
     required this.overflow,
     required this.estimated,
+    this.extension = Duration.zero,
   });
 
   static const empty = PlannedSession(
@@ -62,6 +63,10 @@ class PlannedSession {
   final List<SessionCandidate> overflow;
 
   final Duration estimated;
+
+  /// Time past the budget reviews could fill. See
+  /// [SessionPlanner.extensionFor].
+  final Duration extension;
 }
 
 /// Picks cards for a time budget.
@@ -209,6 +214,7 @@ class SessionPlanner {
       selected: _arrange(chosen, compareNewCards),
       overflow: overflow,
       estimated: _sum(chosen),
+      extension: extension,
     );
   }
 

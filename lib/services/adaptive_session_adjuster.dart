@@ -276,8 +276,10 @@ class AdaptiveSessionAdjuster {
 
   /// [protectedExtension] is the soft budget extension the session planner
   /// gave this sitting's protected cards ([SessionPlanner.extensionFor]).
-  /// Mature reviews are only trimmed past [goal] plus that extension. Fills
-  /// still stop at [goal]: the extension never adds reviews.
+  /// The sitting is held to [goal] plus that extension, the same limit the
+  /// plan was filled to. Reviews are trimmed past it and added back up to it,
+  /// so a sitting does not drift down to the bare goal. Once [goal] has
+  /// actually been studied, nothing more is added.
   bool needsAdjustment({
     required Duration elapsed,
     required Duration goal,
@@ -294,7 +296,9 @@ class AdaptiveSessionAdjuster {
       return queue.any((card) => card.canRemove);
     }
     if (additionsUsed >= config.maximumAdditionsPerSession) return false;
-    return (dayElapsed ?? elapsed) + remaining < _underrunFloor(goal);
+    final fillElapsed = dayElapsed ?? elapsed;
+    return fillElapsed < goal &&
+        fillElapsed + remaining < _underrunFloor(goal + protectedExtension);
   }
 
   AdaptiveQueueDecision decide({
@@ -339,10 +343,12 @@ class AdaptiveSessionAdjuster {
       );
     }
 
-    if (fillProjected < _underrunFloor(goal)) {
+    if (fillElapsed < goal &&
+        fillProjected < _underrunFloor(goal + protectedExtension)) {
       return _fill(
         elapsed: fillElapsed,
         goal: goal,
+        ceiling: goal + protectedExtension,
         queue: queue,
         additions: replacements,
         additionsUsed: additionsUsed,
@@ -486,7 +492,9 @@ class AdaptiveSessionAdjuster {
     // into that slack in the same pass; the 15s underrun gate is only to
     // start a fill when the sitting was already short.
     final fillProjected = fillElapsed + _remaining(working);
-    if (projected <= goal && fillProjected < goal) {
+    if (fillElapsed < goal &&
+        projected <= trimGoal &&
+        fillProjected < trimGoal) {
       _fillInto(
         working: working,
         additions: replacements,
@@ -494,7 +502,7 @@ class AdaptiveSessionAdjuster {
         dropped: dropped,
         steps: steps,
         elapsed: fillElapsed,
-        ceiling: goal,
+        ceiling: trimGoal,
         used: additionsUsed,
       );
     }
@@ -519,6 +527,7 @@ class AdaptiveSessionAdjuster {
   AdaptiveQueueDecision _fill({
     required Duration elapsed,
     required Duration goal,
+    required Duration ceiling,
     required List<AdaptiveQueueCard> queue,
     required List<AdaptiveQueueCard> additions,
     required int additionsUsed,
@@ -547,7 +556,7 @@ class AdaptiveSessionAdjuster {
       dropped: const {},
       steps: steps,
       elapsed: elapsed,
-      ceiling: goal,
+      ceiling: ceiling,
       used: additionsUsed,
     );
 
@@ -573,7 +582,7 @@ class AdaptiveSessionAdjuster {
   /// what it is taking out.
   ///
   /// [underrunThreshold] decides whether to start filling. Once filling,
-  /// cards are added until the next one would pass the goal.
+  /// cards are added until the next one would pass [ceiling].
   int _fillInto({
     required List<AdaptiveQueueCard> working,
     required List<AdaptiveQueueCard> additions,

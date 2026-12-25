@@ -320,6 +320,7 @@ class SharedPrefsProgressRepository implements ProgressRepository {
         dayType: plan.dayType,
         reinforcementRun: plan.reinforcementRun,
         newCardTarget: plan.newCardTarget,
+        extensionSeconds: plan.extensionSeconds,
         cardIds: planIds,
         completed: plan.completed,
       ),

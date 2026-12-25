@@ -429,7 +429,7 @@ void main() {
       expect(decision.projectedAfter, greaterThan(decision.goal));
     });
 
-    test('the protected extension delays trimming but never fills', () {
+    test('the protected extension moves both the trim and the fill limit', () {
       const adjuster = AdaptiveSessionAdjuster();
       final queue = [
         queued('now', isCurrent: true),
@@ -438,7 +438,7 @@ void main() {
       ];
       const goal = Duration(seconds: 120);
       const elapsed = Duration(seconds: 70);
-      // Projected 130s: 10s over the goal, inside a 30s extension.
+      // Projected 130s: 10s over the goal, inside a 20s extension.
       expect(
         adjuster.needsAdjustment(
           elapsed: elapsed,
@@ -454,12 +454,12 @@ void main() {
           goal: goal,
           queue: queue,
           adjustmentsUsed: 0,
-          protectedExtension: const Duration(seconds: 30),
+          protectedExtension: const Duration(seconds: 20),
         ),
         isFalse,
       );
 
-      // A short sitting is still only filled up to the goal itself.
+      // A short sitting is filled to the same limit, like the plan was.
       final fill = adjuster.decide(
         elapsed: const Duration(seconds: 20),
         goal: goal,
@@ -472,7 +472,20 @@ void main() {
         maxQueueLength: 1,
         protectedExtension: const Duration(seconds: 45),
       );
-      expect(fill.projectedAfter, lessThanOrEqualTo(goal));
+      // Once the goal itself has been studied, nothing more is added.
+      expect(
+        adjuster.needsAdjustment(
+          elapsed: goal,
+          goal: goal,
+          queue: const [],
+          adjustmentsUsed: 0,
+          protectedExtension: const Duration(seconds: 45),
+        ),
+        isFalse,
+      );
+      const limit = Duration(seconds: 165);
+      expect(fill.projectedAfter, greaterThan(goal));
+      expect(fill.projectedAfter, lessThanOrEqualTo(limit));
     });
   });
 }

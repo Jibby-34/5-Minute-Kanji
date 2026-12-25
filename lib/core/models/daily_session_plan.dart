@@ -22,6 +22,7 @@ class DailySessionPlan {
     this.dayType = StudyDayType.normal,
     this.reinforcementRun = 0,
     this.newCardTarget,
+    this.extensionSeconds,
     this.cardIds = const [],
     this.completed = false,
   });
@@ -59,6 +60,11 @@ class DailySessionPlan {
   /// as reviews are cleared. Older saves omit it.
   final int? newCardTarget;
 
+  /// Seconds past the daily goal this queue was allowed to use for its new
+  /// and learning cards. Kept with the plan, so a sitting that is left and
+  /// reopened still has them. Older saves omit it.
+  final int? extensionSeconds;
+
   final List<String> cardIds;
   final bool completed;
 
@@ -93,6 +99,7 @@ class DailySessionPlan {
       dayType: dayType,
       reinforcementRun: reinforcementRun,
       newCardTarget: newCardTarget,
+      extensionSeconds: extensionSeconds,
       cardIds: cardIds,
       completed: completed ?? this.completed,
     );
@@ -110,6 +117,7 @@ class DailySessionPlan {
       'dayType': dayType.name,
       if (reinforcementRun > 0) 'reinforcementRun': reinforcementRun,
       if (newCardTarget != null) 'newCardTarget': newCardTarget,
+      if (extensionSeconds != null) 'extensionSeconds': extensionSeconds,
       'cardIds': cardIds,
       'completed': completed,
     };
@@ -145,6 +153,7 @@ class DailySessionPlan {
         dayType: StudyDayType.fromStorage(json['dayType'] as String?),
         reinforcementRun: (json['reinforcementRun'] as num?)?.toInt() ?? 0,
         newCardTarget: (json['newCardTarget'] as num?)?.toInt(),
+        extensionSeconds: (json['extensionSeconds'] as num?)?.toInt(),
         cardIds: ids,
         completed: json['completed'] as bool? ?? false,
       );

@@ -345,6 +345,7 @@ class DailyWorkloadService {
             ? _reinforcementRunBefore(stored, studyDate) + 1
             : _reinforcementRunBefore(stored, studyDate),
         newCardTarget: newCardTarget,
+        extensionSeconds: planned.extension.inSeconds,
         cardIds: planned.selected
             .map((candidate) => candidate.card.id)
             .toList(),
