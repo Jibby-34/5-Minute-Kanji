@@ -52,16 +52,11 @@ class StudyPlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(Icons.calendar_today_outlined, size: 24, color: _ink),
-              const SizedBox(width: 12),
-              Flexible(child: _DayTypeHeader(dayType: dayType)),
-            ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _DayTypeHeader(dayType: dayType),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -146,6 +141,8 @@ class _PlanShell extends StatelessWidget {
   }
 }
 
+/// A quiet "Today" on a Normal Day. Only a Reinforcement Day is named, since
+/// it is the exception that explains the missing new kanji.
 class _DayTypeHeader extends StatelessWidget {
   const _DayTypeHeader({required this.dayType});
 
@@ -154,14 +151,29 @@ class _DayTypeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Text(dayType.label, style: _dayTypeStyle(theme));
+    return switch (dayType) {
+      StudyDayType.normal => Text('Today', style: _dayTypeStyle(theme, _muted)),
+      StudyDayType.reinforcement => DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.indigo.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          child: Text(
+            dayType.label,
+            style: _dayTypeStyle(theme, AppColors.indigo),
+          ),
+        ),
+      ),
+    };
   }
 }
 
-TextStyle _dayTypeStyle(ThemeData theme) {
-  return (theme.textTheme.headlineSmall ?? const TextStyle()).copyWith(
-    color: _ink,
-    fontSize: 22,
+TextStyle _dayTypeStyle(ThemeData theme, Color color) {
+  return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+    color: color,
+    fontSize: 14,
     fontWeight: FontWeight.w600,
     height: 1.2,
   );

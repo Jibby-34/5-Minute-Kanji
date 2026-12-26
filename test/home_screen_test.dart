@@ -78,7 +78,7 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(greeting(), findsOneWidget);
       expect(find.text('Reviews'), findsOneWidget);
-      expect(find.text('Normal Day'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
       expect(find.text(StudyDayType.reinforcementNote), findsNothing);
       expect(find.text('study items today'), findsNothing);
       expect(find.text('10'), findsNothing);
@@ -119,7 +119,7 @@ void main() {
       expect(fresh.single.size.width, greaterThan(200));
 
       final total = tester.getCenter(find.text('Reviews'));
-      final dayType = tester.getCenter(find.text('Normal Day'));
+      final dayType = tester.getCenter(find.text('Today'));
       final start = tester.getCenter(find.text('Start Review'));
       final streak = tester.getCenter(find.text('days studied'));
       final hello = tester.getCenter(greeting());
@@ -226,7 +226,7 @@ void main() {
     );
     expect(find.text('3 cards'), findsOneWidget);
     expect(find.text('2 cards'), findsOneWidget);
-    expect(find.text('Normal Day'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
     expect(find.text(StudyDayType.reinforcementNote), findsNothing);
     expect(find.text('Start Review'), findsOneWidget);
 
@@ -267,7 +267,7 @@ void main() {
     expect(plan.newCards, 0);
     expect(find.text('3 cards'), findsOneWidget);
     expect(find.text('0 cards'), findsOneWidget);
-    expect(find.text('Normal Day'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
     expect(find.text(StudyDayType.reinforcementNote), findsNothing);
     expect(find.text(_shownTotal(plan)), findsNWidgets(2));
     expect(find.text('0 min'), findsOneWidget);
@@ -493,7 +493,7 @@ void main() {
     expect(plan.reviewCards, 8);
     expect(plan.newSeconds, 0);
     expect(find.text('Reinforcement Day'), findsOneWidget);
-    expect(find.text('Reinforcement Day'), findsOneWidget);
+    expect(find.text('Today'), findsNothing);
     expect(find.text('Normal Day'), findsNothing);
     expect(find.text(StudyDayType.reinforcementNote), findsNothing);
     expect(find.text('0 cards'), findsOneWidget);
