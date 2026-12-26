@@ -6,6 +6,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 import 'analytics_service.dart';
+import 'handled_errors.dart';
 
 /// Starts Firebase once. A missing configuration file is not fatal: the app
 /// keeps its current startup behavior and analytics calls become no-ops.
@@ -49,8 +50,9 @@ class FirebaseStartup {
 
   /// Records uncaught Flutter and async errors as fatal crashes.
   ///
-  /// Caught study and purchase failures stay in their existing handlers and
-  /// are not reported as crashes. Safe to call more than once.
+  /// Failures passed to [HandledErrors] are recorded as non-fatal, by type
+  /// only. Other caught study and purchase failures stay in their existing
+  /// handlers. Safe to call more than once.
   static void installCrashHandlers() {
     if (!_ready || _handlersInstalled) return;
     _handlersInstalled = true;
@@ -65,6 +67,13 @@ class FirebaseStartup {
             .catchError((Object _) {}),
       );
       return true;
+    };
+    HandledErrors.sink = (where, errorType, stack) {
+      unawaited(
+        crashlytics
+            .recordError('$where: $errorType', stack)
+            .catchError((Object _) {}),
+      );
     };
   }
 }
@@ -82,5 +91,25 @@ class FirebaseAnalyticsClient extends AnalyticsClient {
       name: name,
       parameters: parameters.isEmpty ? null : parameters,
     );
+  }
+
+  /// Covers Crashlytics too: the app has one switch for both.
+  ///
+  /// Crashlytics keeps recording on the device while collection is off, so
+  /// what it stored is deleted at each change instead of being sent when the
+  /// user turns sharing back on.
+  @override
+  Future<void> setCollectionEnabled(bool enabled) async {
+    final crashlytics = FirebaseCrashlytics.instance;
+    await Future.wait([
+      _analytics.setAnalyticsCollectionEnabled(enabled),
+      crashlytics.setCrashlyticsCollectionEnabled(false),
+    ]);
+    await crashlytics.deleteUnsentReports();
+    if (enabled) {
+      await crashlytics.setCrashlyticsCollectionEnabled(true);
+    } else {
+      await _analytics.resetAnalyticsData();
+    }
   }
 }

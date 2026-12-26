@@ -9,6 +9,7 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
+import 'apple_renewal_state.dart';
 import 'curriculum_billing.dart';
 import 'curriculum_entitlement.dart';
 import 'curriculum_products.dart';
@@ -232,10 +233,23 @@ class StoreCurriculumBilling implements CurriculumBilling {
           subscription: MonthlySubscriptionState.none,
         );
       }
+      final revoked = revocationDate(latestMonthly.jsonRepresentation);
+      AppleRenewalState? renewal;
+      if (revoked == null &&
+          latestExpiry != null &&
+          !latestExpiry.isAfter(now)) {
+        renewal = await readAppleRenewalState(fullCurriculumMonthly);
+        // Lapsed, or a failed payment being retried? Keep the last answer
+        // until StoreKit can say.
+        if (renewal == null) {
+          return StoreEntitlementSnapshot(lifetime: lifetime);
+        }
+      }
       final decision = appleMonthlyState(
         now: now,
         expiresAt: latestExpiry,
-        revocationDate: revocationDate(latestMonthly.jsonRepresentation),
+        revocationDate: revoked,
+        renewalState: renewal,
       );
       return StoreEntitlementSnapshot(
         lifetime: lifetime,

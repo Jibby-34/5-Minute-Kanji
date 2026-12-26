@@ -107,23 +107,53 @@ DateTime addBillingPeriod(DateTime start, String period) {
   return (state: MonthlySubscriptionState.gracePeriod, expiresAt: expiresAt);
 }
 
+/// StoreKit 2 `Product.SubscriptionInfo.RenewalState`, by the names
+/// AppDelegate.swift sends.
+enum AppleRenewalState {
+  subscribed,
+  inGracePeriod,
+  inBillingRetryPeriod,
+  expired,
+  revoked,
+}
+
 /// StoreKit subscription transaction.
 ///
+/// [renewalState] settles what a past expiry means. Without it,
 /// [fromCurrentEntitlements] is true for a restore of `Transaction.currentEntitlements`.
-/// Apple keeps grace-period and billing-retry subscriptions in that set after
-/// `expirationDate`. A past date from the full transaction history, which also
+/// Apple keeps grace-period subscriptions in that set after `expirationDate`. A past date from the full transaction history, which also
 /// contains expired subscriptions, is treated as expired.
 ({MonthlySubscriptionState state, DateTime? expiresAt}) appleMonthlyState({
   required DateTime now,
   DateTime? expiresAt,
   DateTime? revocationDate,
   bool fromCurrentEntitlements = false,
+  AppleRenewalState? renewalState,
 }) {
   if (revocationDate != null) {
     return (state: MonthlySubscriptionState.refunded, expiresAt: expiresAt);
   }
   if (expiresAt == null || expiresAt.isAfter(now)) {
     return (state: MonthlySubscriptionState.active, expiresAt: expiresAt);
+  }
+  switch (renewalState) {
+    // Renewed, but the new transaction has not reached this device yet.
+    case AppleRenewalState.subscribed:
+    case AppleRenewalState.inGracePeriod:
+      return (
+        state: MonthlySubscriptionState.gracePeriod,
+        expiresAt: expiresAt,
+      );
+    case AppleRenewalState.inBillingRetryPeriod:
+      return (
+        state: MonthlySubscriptionState.billingRetry,
+        expiresAt: expiresAt,
+      );
+    case AppleRenewalState.expired:
+    case AppleRenewalState.revoked:
+      return (state: MonthlySubscriptionState.expired, expiresAt: expiresAt);
+    case null:
+      break;
   }
   if (fromCurrentEntitlements) {
     return (state: MonthlySubscriptionState.billingRetry, expiresAt: expiresAt);

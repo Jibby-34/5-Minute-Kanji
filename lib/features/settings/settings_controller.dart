@@ -161,6 +161,18 @@ class SettingsController extends ChangeNotifier {
     await progressRepository.saveSettings(settings);
   }
 
+  bool get shareUsageData => analytics.sharingEnabled;
+
+  /// True when the last change to [shareUsageData] could not be completed.
+  bool shareUsageDataFailed = false;
+
+  Future<void> setShareUsageData(bool value) async {
+    final change = analytics.setSharingEnabled(value);
+    notifyListeners();
+    shareUsageDataFailed = !await change;
+    if (hasListeners) notifyListeners();
+  }
+
   Future<void> setStartOfDay(StartOfDay value) async {
     final next = StartOfDay.normalize(hour: value.hour, minute: value.minute);
     if (next == settings.startOfDay && !loading) return;

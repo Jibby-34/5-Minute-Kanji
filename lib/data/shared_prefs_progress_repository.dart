@@ -9,39 +9,68 @@ import '../core/models/placement.dart';
 import '../core/models/progress.dart';
 import '../core/models/review_duration.dart';
 import '../repositories/progress_repository.dart';
+import '../services/analytics/handled_errors.dart';
 import 'legacy_kanji_id_remap.dart';
 
 class SharedPrefsProgressRepository implements ProgressRepository {
   SharedPrefsProgressRepository(this._prefs);
 
   static const _storageKey = 'progress_v1';
+
+  /// The saved text as it was found, when some of it could not be read.
+  static const unreadableStorageKey = 'progress_v1_unreadable';
   static const _maxHistoryEntries = 500;
 
   final SharedPreferences _prefs;
 
   _ProgressBlob _blob = const _ProgressBlob();
-  bool _loaded = false;
+  Future<void>? _loading;
 
   /// Lives only in this process. A relaunch is no longer inside the sitting.
   @override
   DateTime? openSessionStudyDate;
 
-  Future<void> _ensureLoaded() async {
-    if (_loaded) return;
-    _blob = _readBlob();
-    _loaded = true;
+  /// Shared by overlapping callers, so a second read cannot replace changes
+  /// made after the first. A failed load can be tried again.
+  Future<void> _ensureLoaded() {
+    return _loading ??= _load().onError((Object error, StackTrace stack) {
+      _loading = null;
+      Error.throwWithStackTrace(error, stack);
+    });
   }
 
-  _ProgressBlob _readBlob() {
+  Future<void> _load() async {
     final raw = _prefs.getString(_storageKey);
-    if (raw == null || raw.isEmpty) return const _ProgressBlob();
+    if (raw == null || raw.isEmpty) return;
+
+    final damage = _Damage();
+    var blob = const _ProgressBlob();
     try {
-      final decoded = jsonDecode(raw);
-      final map = _asStringKeyMap(decoded);
-      if (map == null) return const _ProgressBlob();
-      return _ProgressBlob.fromJson(map);
-    } catch (_) {
-      return const _ProgressBlob();
+      blob = _ProgressBlob.fromJson(
+        _asStringKeyMap(jsonDecode(raw)) ??
+            (throw const FormatException('Progress is not a JSON object.')),
+        damage,
+      );
+    } catch (error, stack) {
+      damage.add(error, stack);
+    }
+    final error = damage.error;
+    if (error != null) {
+      HandledErrors.report('read_progress', error, damage.stack!);
+      await _keepUnreadable(raw);
+    }
+    _blob = blob;
+  }
+
+  /// Sets [raw] aside before the next save replaces it.
+  ///
+  /// An earlier copy is kept when it is longer, since that one holds more.
+  /// Throws when the copy cannot be stored, so the original is left alone.
+  Future<void> _keepUnreadable(String raw) async {
+    final earlier = _prefs.getString(unreadableStorageKey);
+    if (earlier != null && earlier.length >= raw.length) return;
+    if (!await _prefs.setString(unreadableStorageKey, raw)) {
+      throw StateError('Could not keep a copy of unreadable progress.');
     }
   }
 
@@ -345,6 +374,33 @@ class SharedPrefsProgressRepository implements ProgressRepository {
   }
 }
 
+/// The first problem met while reading saved progress.
+class _Damage {
+  Object? error;
+  StackTrace? stack;
+
+  void add(Object error, StackTrace stack) {
+    if (this.error != null) return;
+    this.error = error;
+    this.stack = stack;
+  }
+
+  void addDroppedEntry(String kind) {
+    add(FormatException('Unreadable $kind.'), StackTrace.current);
+  }
+
+  /// Reads one part of the progress. A part that fails falls back alone, so a
+  /// bad setting does not take the review schedules with it.
+  T part<T>(T fallback, T Function() read) {
+    try {
+      return read();
+    } catch (error, stack) {
+      add(error, stack);
+      return fallback;
+    }
+  }
+}
+
 class _ProgressBlob {
   const _ProgressBlob({
     this.schedules = const {},
@@ -428,15 +484,19 @@ class _ProgressBlob {
     };
   }
 
-  factory _ProgressBlob.fromJson(Map<String, dynamic> json) {
+  factory _ProgressBlob.fromJson(Map<String, dynamic> json, _Damage damage) {
     final rawSchedules = _asStringKeyMap(json['schedules']);
     final schedules = <String, CardSchedule>{};
-    if (rawSchedules != null) {
+    if (rawSchedules == null) {
+      if (json['schedules'] != null) damage.addDroppedEntry('schedules');
+    } else {
       for (final entry in rawSchedules.entries) {
         final value = _asStringKeyMap(entry.value);
-        if (value == null) continue;
-        final schedule = CardSchedule.fromJson(value);
-        if (schedule == null || schedule.cardId != entry.key) continue;
+        final schedule = value == null ? null : CardSchedule.fromJson(value);
+        if (schedule == null || schedule.cardId != entry.key) {
+          damage.addDroppedEntry('schedule');
+          continue;
+        }
         schedules[entry.key] = schedule;
       }
     }
@@ -455,24 +515,51 @@ class _ProgressBlob {
     return _ProgressBlob(
       schedules: schedules,
       history: history,
-      streak: StreakInfo.fromJson(_asStringKeyMap(json['streak'])),
-      settings: AppSettings.fromJson(_asStringKeyMap(json['settings'])),
-      dailyNewKanji: DailyNewKanjiProgress.fromJson(
-        _asStringKeyMap(json['dailyNewKanji']),
+      streak: damage.part(
+        StreakInfo.empty,
+        () => StreakInfo.fromJson(_asStringKeyMap(json['streak'])),
       ),
-      dailyReviewTime: DailyReviewTime.fromJson(
-        _asStringKeyMap(json['dailyReviewTime']),
+      settings: damage.part(
+        const AppSettings(),
+        () => AppSettings.fromJson(_asStringKeyMap(json['settings'])),
       ),
-      dailySessionPlan: DailySessionPlan.fromJson(
-        _asStringKeyMap(json['dailySessionPlan']),
+      dailyNewKanji: damage.part(
+        DailyNewKanjiProgress.empty,
+        () => DailyNewKanjiProgress.fromJson(
+          _asStringKeyMap(json['dailyNewKanji']),
+        ),
       ),
-      reviewDurations: ReviewDurationModel.fromJson(json['reviewDurations']),
-      placement: PlacementProgress.fromJson(_asStringKeyMap(json['placement'])),
-      onboarding: OnboardingProgress.fromJson(
-        _asStringKeyMap(json['onboarding']),
+      dailyReviewTime: damage.part(
+        DailyReviewTime.empty,
+        () =>
+            DailyReviewTime.fromJson(_asStringKeyMap(json['dailyReviewTime'])),
       ),
-      kanjiCatalogVersion: (json['kanjiCatalogVersion'] as num?)?.toInt() ?? 0,
-      shakeUndoHintSeen: json['shakeUndoHintSeen'] as bool? ?? false,
+      dailySessionPlan: damage.part(
+        DailySessionPlan.empty,
+        () => DailySessionPlan.fromJson(
+          _asStringKeyMap(json['dailySessionPlan']),
+        ),
+      ),
+      reviewDurations: damage.part(
+        ReviewDurationModel.empty,
+        () => ReviewDurationModel.fromJson(json['reviewDurations']),
+      ),
+      placement: damage.part(
+        PlacementProgress.empty,
+        () => PlacementProgress.fromJson(_asStringKeyMap(json['placement'])),
+      ),
+      onboarding: damage.part(
+        OnboardingProgress.empty,
+        () => OnboardingProgress.fromJson(_asStringKeyMap(json['onboarding'])),
+      ),
+      kanjiCatalogVersion: damage.part(
+        0,
+        () => (json['kanjiCatalogVersion'] as num?)?.toInt() ?? 0,
+      ),
+      shakeUndoHintSeen: damage.part(
+        false,
+        () => json['shakeUndoHintSeen'] as bool? ?? false,
+      ),
     );
   }
 }

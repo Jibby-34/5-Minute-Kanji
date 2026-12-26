@@ -150,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       _startReview(studyAnyway: home.studyAnywayAvailable),
                   onLearnMore: () =>
                       _startReview(studyAnyway: false, learnMore: true),
+                  onRetry: () => home.load(),
                 ),
               ),
       ),
@@ -165,6 +166,7 @@ class _HomeBody extends StatelessWidget {
     required this.onOpenKanjiList,
     required this.onStart,
     required this.onLearnMore,
+    required this.onRetry,
   });
 
   final HomeController home;
@@ -173,6 +175,7 @@ class _HomeBody extends StatelessWidget {
   final VoidCallback onOpenKanjiList;
   final VoidCallback onStart;
   final VoidCallback onLearnMore;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -192,9 +195,13 @@ class _HomeBody extends StatelessWidget {
           onOpenKanjiList: onOpenKanjiList,
         ),
         Expanded(
-          child: _HomeMiddle(home: home, now: now),
+          child: home.loadFailed
+              ? const _LoadFailedNotice()
+              : _HomeMiddle(home: home, now: now),
         ),
-        if (done && freeLearned != null)
+        if (home.loadFailed)
+          _StartButton(label: 'Try Again', onPressed: onRetry)
+        else if (done && freeLearned != null)
           _FreeKanjiBar(learned: freeLearned, limit: freeKanjiLimit),
         if (action != null)
           _StartButton(label: action, onPressed: onStart)
@@ -204,6 +211,37 @@ class _HomeBody extends StatelessWidget {
             onPressed: onLearnMore,
           ),
       ],
+    );
+  }
+}
+
+/// Stands in for the study plan, so a failed load does not read as a finished
+/// day.
+class _LoadFailedNotice extends StatelessWidget {
+  const _LoadFailedNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Today's plan couldn't be loaded",
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(color: _ink),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your progress has not been changed.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(color: _muted),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

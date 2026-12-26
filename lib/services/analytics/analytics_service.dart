@@ -6,6 +6,10 @@ abstract class AnalyticsClient {
   const AnalyticsClient();
 
   Future<void> logEvent(String name, Map<String, Object> parameters);
+
+  /// Turns everything the client collects on or off, including what it
+  /// gathers without [logEvent].
+  Future<void> setCollectionEnabled(bool enabled) async {}
 }
 
 /// Drops every event. Used before Firebase is configured and in tests that
@@ -32,12 +36,19 @@ class AnalyticsService {
     AnalyticsClient? client,
     List<String> reportedTransactionIds = const [],
     this.onReportedTransactionIdsChanged,
-  }) : _client = client ?? const NoopAnalyticsClient(),
+    bool sharingEnabled = true,
+    this.saveSharingEnabled,
+  }) : _sharingEnabled = sharingEnabled,
+       _client = client ?? const NoopAnalyticsClient(),
        _reportedTransactionIds = List<String>.of(reportedTransactionIds);
 
   /// SharedPreferences key for purchase ids already sent. The ids are store
   /// transaction ids, not user identifiers.
   static const reportedTransactionIdsKey = 'analytics_reported_transactions_v1';
+
+  /// SharedPreferences key for the "Share usage data" setting. Kept apart from
+  /// study progress so that losing one does not reset the other.
+  static const sharingEnabledKey = 'share_usage_data_v1';
 
   static const _reportedTransactionLimit = 40;
   static const _valueLimit = 100;
@@ -45,6 +56,39 @@ class AnalyticsService {
   final AnalyticsClient _client;
   final List<String> _reportedTransactionIds;
   final void Function(List<String> ids)? onReportedTransactionIdsChanged;
+
+  /// Stores the user's choice. Throws or returns false when it was not saved.
+  final Future<bool> Function(bool enabled)? saveSharingEnabled;
+
+  bool _sharingEnabled;
+  Future<void> _sharingChange = Future<void>.value();
+
+  /// Whether usage events and crash reports may leave the device.
+  bool get sharingEnabled => _sharingEnabled;
+
+  /// Applies the user's choice, now and on later launches.
+  ///
+  /// Turning sharing off stops events at once, even if storing the choice or
+  /// telling the client fails. Returns false when something did fail.
+  Future<bool> setSharingEnabled(bool enabled) {
+    if (!enabled) _sharingEnabled = false;
+    // In order, so quick taps cannot leave the client on after an "off".
+    final change = _sharingChange.then((_) => _applySharing(enabled));
+    _sharingChange = change;
+    return change;
+  }
+
+  Future<bool> _applySharing(bool enabled) async {
+    try {
+      final saved = await saveSharingEnabled?.call(enabled) ?? true;
+      if (!saved) return false;
+      await _client.setCollectionEnabled(enabled);
+    } catch (_) {
+      return false;
+    }
+    _sharingEnabled = enabled;
+    return true;
+  }
 
   /// True the first time [key] is seen. Later calls are duplicates.
   ///
@@ -262,7 +306,7 @@ class AnalyticsService {
   }
 
   void _emit(String name, Map<String, Object?> parameters) {
-    if (!_validEventName(name)) return;
+    if (!_sharingEnabled || !_validEventName(name)) return;
     final sanitized = sanitizeAnalyticsParameters(parameters);
     unawaited(_send(name, sanitized));
   }

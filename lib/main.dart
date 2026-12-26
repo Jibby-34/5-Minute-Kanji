@@ -19,6 +19,7 @@ import 'services/curriculum/store_curriculum_billing.dart';
 import 'services/daily_workload.dart';
 import 'services/local_notification_gateway.dart';
 import 'services/reminder_scheduler.dart';
+import 'startup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,15 +30,31 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
   registerThirdPartyLicenses();
 
+  await launchApp(_buildApp);
+}
+
+/// Reads saved progress and wires the app together. Throws when storage fails.
+Future<Widget> _buildApp() async {
   const kanjiRepository = HardcodedKanjiRepository();
   final prefsFuture = SharedPreferences.getInstance();
   final firebaseReady = FirebaseStartup.initialize();
   final prefs = await prefsFuture;
   if (await firebaseReady) FirebaseStartup.installCrashHandlers();
+  final client = FirebaseStartup.isReady
+      ? FirebaseAnalyticsClient()
+      : const NoopAnalyticsClient();
+  final sharingEnabled =
+      prefs.getBool(AnalyticsService.sharingEnabledKey) ?? true;
+  if (!sharingEnabled) {
+    // Firebase remembers this itself. Asking again covers an attempt that
+    // failed after the choice was saved, and a restored backup.
+    unawaited(client.setCollectionEnabled(false).catchError((Object _) {}));
+  }
   final analytics = AnalyticsService(
-    client: FirebaseStartup.isReady
-        ? FirebaseAnalyticsClient()
-        : const NoopAnalyticsClient(),
+    client: client,
+    sharingEnabled: sharingEnabled,
+    saveSharingEnabled: (enabled) =>
+        prefs.setBool(AnalyticsService.sharingEnabledKey, enabled),
     reportedTransactionIds:
         prefs.getStringList(AnalyticsService.reportedTransactionIdsKey) ??
         const [],
@@ -55,9 +72,17 @@ Future<void> main() async {
     analytics: CurriculumAnalytics(events: analytics),
   );
 
-  final cards = await kanjiRepository.getAll();
-  await progressRepository.seedIfNeeded(cards.map((card) => card.id).toList());
-  await curriculumAccess.load();
+  try {
+    final cards = await kanjiRepository.getAll();
+    await progressRepository.seedIfNeeded(
+      cards.map((card) => card.id).toList(),
+    );
+    await curriculumAccess.load();
+  } catch (_) {
+    // A retry builds its own; this one must stop listening to the store.
+    curriculumAccess.dispose();
+    rethrow;
+  }
 
   // The notification plugin initialises lazily on first use, so startup is not
   // held up by it. Home's first load schedules the reminder.
@@ -72,13 +97,11 @@ Future<void> main() async {
     ),
   );
 
-  runApp(
-    FiveMinuteKanjiApp(
-      kanjiRepository: kanjiRepository,
-      progressRepository: progressRepository,
-      reminderScheduler: reminderScheduler,
-      curriculumAccess: curriculumAccess,
-      analytics: analytics,
-    ),
+  return FiveMinuteKanjiApp(
+    kanjiRepository: kanjiRepository,
+    progressRepository: progressRepository,
+    reminderScheduler: reminderScheduler,
+    curriculumAccess: curriculumAccess,
+    analytics: analytics,
   );
 }

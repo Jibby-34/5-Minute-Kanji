@@ -190,6 +190,8 @@ class _SettingsViewState extends State<_SettingsView>
                                 _retakePlacementTest(context),
                           ),
                           const SizedBox(height: _sectionGap),
+                          _PrivacySection(controller: controller),
+                          const SizedBox(height: _sectionGap),
                           const _AboutSection(),
                           if (_showDeveloperTools) ...[
                             const SizedBox(height: _sectionGap),
@@ -673,6 +675,36 @@ class _PreferencesSection extends StatelessWidget {
             subtitle: 'Retake it to reassess your level',
             showChevron: true,
             onTap: onRetakePlacement,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrivacySection extends StatelessWidget {
+  const _PrivacySection({required this.controller});
+
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SettingsSection(
+      label: 'Privacy',
+      child: _GroupedCard(
+        children: [
+          _SettingsRow(
+            icon: Icons.bar_chart,
+            label: 'Share usage data',
+            subtitle: controller.shareUsageDataFailed
+                ? "That couldn't be saved. Try again."
+                : 'Anonymous usage stats and crash reports that help improve '
+                      'the app',
+            trailing: Switch.adaptive(
+              key: const Key('share-usage-data'),
+              value: controller.shareUsageData,
+              onChanged: controller.setShareUsageData,
+            ),
           ),
         ],
       ),

@@ -12,7 +12,7 @@ The app links to these URLs (set in `lib/core/legal/legal_links.dart`):
 - [x] Name, contact email and governing law (Michigan) are filled in.
 - [ ] Have someone qualified read both pages if you can. They are a plain-language draft, not legal advice.
 - [x] Both pages are live on the website (source: the `5-Minute-Kanji-Site` repo).
-- [ ] Push the updated privacy policy in `5-Minute-Kanji-Site` (it now says the app bundles its fonts) and confirm the live page is dated December 22, 2026.
+- [ ] When the version with Settings → Privacy → Share usage data is released, make the edits in `docs/website-policy-changes.md` in `5-Minute-Kanji-Site`.
 - [ ] If you later move the pages, change `legalPagesBaseUrl` and both store listings together.
 
 The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds link to them.
@@ -77,7 +77,7 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
 - [ ] App content → **Privacy policy**: the privacy URL above.
 - [ ] App content → **Advertising ID**: **No** (the manifest now removes `AD_ID`).
 - [ ] App content → **Ads**: No ads.
-- [ ] App content → **Data safety** *(check)*: data is collected, encrypted in transit, users can't request deletion through an account (there is none). Collected and not shared, for Analytics:
+- [ ] App content → **Data safety** *(check)*: data is collected, encrypted in transit, users can't request deletion through an account (there is none), and users can choose whether it is collected (Settings → Privacy → Share usage data). Collected and not shared, for Analytics:
   - App activity → App interactions
   - App info and performance → Crash logs, Diagnostics
   - Device or other IDs → Device or other IDs (Firebase app-instance id)

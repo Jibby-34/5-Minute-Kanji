@@ -9,6 +9,7 @@ import '../../core/utils/clock.dart';
 import '../../repositories/kanji_repository.dart';
 import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../../services/analytics/handled_errors.dart';
 import '../../services/curriculum/curriculum_access.dart';
 import '../../services/daily_workload.dart';
 import '../../services/due_card_selector.dart';
@@ -45,6 +46,9 @@ class HomeController extends ChangeNotifier {
   final Clock clock;
 
   bool loading = true;
+
+  /// Today could not be read. The counts below are then zero and mean nothing.
+  bool loadFailed = false;
   int dueCount = 0;
   int newRemainingToday = 0;
   int estimatedMinutes = 0;
@@ -83,7 +87,8 @@ class HomeController extends ChangeNotifier {
   /// learned, not when it is retrieved for the first time.
   int get remainingToday => newRemainingToday;
 
-  bool get isCaughtUp => !loading && dueCount == 0 && newRemainingToday == 0;
+  bool get isCaughtUp =>
+      !loading && !loadFailed && dueCount == 0 && newRemainingToday == 0;
 
   Future<void> load({bool showLoading = true}) async {
     if (showLoading) {
@@ -119,7 +124,10 @@ class HomeController extends ChangeNotifier {
         trialProgressLabel = null;
         freeKanjiLearned = null;
       }
-    } catch (_) {
+      loadFailed = false;
+    } catch (error, stack) {
+      HandledErrors.report('home_load', error, stack);
+      loadFailed = true;
       dueCount = 0;
       newRemainingToday = 0;
       estimatedMinutes = 0;
@@ -145,7 +153,9 @@ class HomeController extends ChangeNotifier {
     // Home reloads at exactly the moments today's workload can have changed:
     // startup, resume, and returning from a sitting, the kanji list or
     // settings. That makes it the right place to keep the reminder honest.
-    await reminderScheduler?.reschedule();
+    // Rescheduling cancels first, so without a workload to plan from it would
+    // only lose the reminders already set.
+    if (!loadFailed) await reminderScheduler?.reschedule();
   }
 
   Future<List<KanjiCard>> cardsForSession({bool studyAnyway = false}) async {

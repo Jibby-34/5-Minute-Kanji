@@ -49,7 +49,7 @@ The lifetime unlock is granted only when the store reports `purchased` or `resto
 
 A local cache stores the lifetime flag, the subscription state, and the subscription expiry so the app can open offline. On Android, a successful query of current purchases replaces that cache, including a refund or a lapsed subscription. On iOS 15+, a quiet read of StoreKit transactions does the same for the subscription. If the store cannot be reached, the cache is left as it is, and an expiry date that has passed locks new kanji until the store says otherwise.
 
-Play's client query does not return subscriptions in account hold. Those are treated as lapsed until the store lists them again. Grace period is recognized when Play still returns the subscription after the paid month. StoreKit reports billing retry when a restored current entitlement is past its expiration date. There is no server in this repository to read Apple's renewal status or Play's `purchases.subscriptionsv2`.
+Play's client query does not return subscriptions in account hold. Those are treated as lapsed until the store lists them again. Grace period is recognized when Play still returns the subscription after the paid month. On iOS, when the paid month has ended the app asks StoreKit for the renewal state (`renewalState` in `AppDelegate.swift`) and keeps access during grace and billing retry. If StoreKit cannot answer, the cache is left as it is. There is no server in this repository to read Play's `purchases.subscriptionsv2`.
 
 That cache is not tamper-proof. A rooted device can edit local storage. A backend should verify the receipt before you treat the unlock as authoritative:
 
