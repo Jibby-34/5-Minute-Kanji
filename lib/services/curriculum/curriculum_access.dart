@@ -271,17 +271,18 @@ class CurriculumAccess extends ChangeNotifier {
     await ensureLoaded();
     _checkoutProductId = productId;
     _checkoutPlacement = placement;
-    analytics.purchaseStarted(
-      productId,
-      product: _cachedProduct(productId),
-      placement: placement,
-    );
     _activity = CurriculumActivity.purchasing;
     _notice = CurriculumNotice.none;
     _purchaseMessage = null;
     _notify();
     try {
       final product = await _productOrLoad(productId);
+      // Reported once the price is known, before anything can fail.
+      analytics.purchaseStarted(
+        productId,
+        product: product,
+        placement: placement,
+      );
       if (product == null) {
         _fail(
           _store == StoreReachability.unavailable

@@ -34,6 +34,8 @@ enum PaywallPlacement {
 
 /// Opens the paywall and waits for it to close.
 Future<void> openPaywall(BuildContext context, PaywallPlacement placement) {
+  // A leftover tip would cover the plans.
+  ScaffoldMessenger.maybeOf(context)?.removeCurrentSnackBar();
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => UnlockCurriculumScreen(placement: placement),
