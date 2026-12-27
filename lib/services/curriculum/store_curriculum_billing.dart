@@ -15,7 +15,7 @@ import 'curriculum_entitlement.dart';
 import 'curriculum_products.dart';
 
 /// App Store and Play Billing adapter for the lifetime unlock and the monthly
-/// subscription.
+/// and yearly subscriptions.
 ///
 /// Purchases are acknowledged only after the app has accepted them. Android
 /// refunds a purchase that is not acknowledged within three days. iOS leaves
@@ -47,39 +47,51 @@ class StoreCurriculumBilling implements CurriculumBilling {
   @override
   Future<CurriculumCatalog> loadCatalog() async {
     final response = await _inAppPurchase.queryProductDetails({
-      fullCurriculumUnlock,
-      fullCurriculumMonthly,
+      ...lifetimeProductIds,
+      ...subscriptionProductIds,
     });
     if (response.error != null && response.productDetails.isEmpty) {
       return const CurriculumCatalog();
     }
-    CurriculumProduct? lifetime;
-    for (final details in response.productDetails) {
-      if (details.id == fullCurriculumUnlock) {
-        lifetime = CurriculumProduct(
-          id: details.id,
-          price: details.price,
-          raw: details,
-          amount: details.rawPrice,
-          currency: details.currencyCode,
-        );
-        break;
-      }
-    }
-    final monthly = _monthlyProduct(response.productDetails);
-    return CurriculumCatalog(lifetime: lifetime, monthly: monthly);
+    final lifetime = {
+      for (final details in response.productDetails)
+        if (lifetimeProductIds.contains(details.id))
+          details.id: CurriculumProduct(
+            id: details.id,
+            price: details.price,
+            raw: details,
+            amount: details.rawPrice,
+            currency: details.currencyCode,
+          ),
+    };
+    return CurriculumCatalog(
+      lifetime: lifetime[fullCurriculumUnlock],
+      lifetimeB: lifetime[fullCurriculumUnlockB],
+      monthly: _subscriptionProduct(
+        response.productDetails,
+        id: fullCurriculumMonthly,
+        basePlanId: monthlyBasePlanId,
+        billingPeriod: 'P1M',
+      ),
+      yearly: _subscriptionProduct(
+        response.productDetails,
+        id: fullCurriculumYearly,
+        basePlanId: yearlyBasePlanId,
+        billingPeriod: 'P1Y',
+      ),
+    );
   }
 
   @override
   Future<bool> startPurchase(CurriculumProduct product) async {
     final details = product.raw;
     if (details is! ProductDetails) return false;
-    if (details.id == fullCurriculumUnlock) {
+    if (lifetimeProductIds.contains(details.id)) {
       return _inAppPurchase.buyNonConsumable(
         purchaseParam: PurchaseParam(productDetails: details),
       );
     }
-    if (details.id != fullCurriculumMonthly) return false;
+    if (!subscriptionProductIds.contains(details.id)) return false;
     if (details is GooglePlayProductDetails) {
       return _inAppPurchase.buyNonConsumable(
         purchaseParam: GooglePlayPurchaseParam(
@@ -164,14 +176,19 @@ class StoreCurriculumBilling implements CurriculumBilling {
         if (update.pendingComplete) await complete(update);
         continue;
       }
-      if (!update.isMonthly) continue;
+      if (!update.isSubscription) continue;
       if (update.status == CurriculumPurchaseStatus.pending) {
         monthlyPending = true;
         continue;
       }
       if (update.subscriptionState == null) continue;
       monthly = _preferMonthly(monthly, update.subscriptionState!);
-      monthlyExpiry = update.subscriptionExpiresAt ?? monthlyExpiry;
+      // Both plans can be on the account for a while after a switch.
+      final expiry = update.subscriptionExpiresAt;
+      if (expiry != null &&
+          (monthlyExpiry == null || expiry.isAfter(monthlyExpiry))) {
+        monthlyExpiry = expiry;
+      }
       if (update.grantsSubscription && update.pendingComplete) {
         await complete(update);
       }
@@ -204,43 +221,45 @@ class StoreCurriculumBilling implements CurriculumBilling {
       final now = _clock();
       var sawLifetime = false;
       var lifetimeActive = false;
-      SK2Transaction? latestMonthly;
-      DateTime? latestExpiry;
+      final subscriptions = <SK2Transaction>[];
       for (final transaction in transactions) {
-        if (transaction.productId == fullCurriculumUnlock) {
+        if (lifetimeProductIds.contains(transaction.productId)) {
           sawLifetime = true;
           if (revocationDate(transaction.jsonRepresentation) == null) {
             lifetimeActive = true;
           }
           continue;
         }
-        if (transaction.productId != fullCurriculumMonthly) continue;
-        final expiry = storeDate(transaction.expirationDate);
-        if (latestMonthly == null ||
-            (expiry != null &&
-                (latestExpiry == null || expiry.isAfter(latestExpiry)))) {
-          latestMonthly = transaction;
-          latestExpiry = expiry;
+        if (subscriptionProductIds.contains(transaction.productId)) {
+          subscriptions.add(transaction);
         }
       }
+      final latest = decidingPeriod(
+        subscriptions,
+        now: now,
+        expiresAt: (transaction) => storeDate(transaction.expirationDate),
+        refunded: (transaction) =>
+            revocationDate(transaction.jsonRepresentation) != null,
+      );
       final lifetime = !sawLifetime
           ? EntitlementQueryResult.unavailable
           : lifetimeActive
           ? EntitlementQueryResult.owned
           : EntitlementQueryResult.notOwned;
-      if (latestMonthly == null) {
+      if (latest == null) {
         return StoreEntitlementSnapshot(
           lifetime: lifetime,
           subscriptionKnown: true,
           subscription: MonthlySubscriptionState.none,
         );
       }
-      final revoked = revocationDate(latestMonthly.jsonRepresentation);
+      final latestExpiry = storeDate(latest.expirationDate);
+      final revoked = revocationDate(latest.jsonRepresentation);
       AppleRenewalState? renewal;
       if (revoked == null &&
           latestExpiry != null &&
           !latestExpiry.isAfter(now)) {
-        renewal = await readAppleRenewalState(fullCurriculumMonthly);
+        renewal = await readAppleRenewalState(latest.productId);
         // Lapsed, or a failed payment being retried? Keep the last answer
         // until StoreKit can say.
         if (renewal == null) {
@@ -273,7 +292,7 @@ class StoreCurriculumBilling implements CurriculumBilling {
     final verification = server.isNotEmpty ? server : local;
     MonthlySubscriptionState? subscriptionState;
     DateTime? subscriptionExpiresAt;
-    if (purchase.productID == fullCurriculumMonthly) {
+    if (subscriptionProductIds.contains(purchase.productID)) {
       final decision = _monthlyDecision(purchase, local);
       subscriptionState = decision?.state;
       subscriptionExpiresAt = decision?.expiresAt;
@@ -309,6 +328,9 @@ class StoreCurriculumBilling implements CurriculumBilling {
       return androidMonthlyState(
         purchaseTime: DateTime.fromMillisecondsSinceEpoch(bought.purchaseTime),
         now: _clock(),
+        billingPeriod: purchase.productID == fullCurriculumYearly
+            ? 'P1Y'
+            : 'P1M',
       );
     }
     if (purchase is SK2PurchaseDetails) {
@@ -322,38 +344,42 @@ class StoreCurriculumBilling implements CurriculumBilling {
     return null;
   }
 
-  CurriculumProduct? _monthlyProduct(List<ProductDetails> products) {
-    final matches = products
-        .where((details) => details.id == fullCurriculumMonthly)
-        .toList();
+  CurriculumProduct? _subscriptionProduct(
+    List<ProductDetails> products, {
+    required String id,
+    required String basePlanId,
+    required String billingPeriod,
+  }) {
+    final matches = products.where((details) => details.id == id).toList();
     if (matches.isEmpty) return null;
-    GooglePlayProductDetails? monthlyPlan;
+    GooglePlayProductDetails? plan;
     for (final details in matches) {
       if (details is! GooglePlayProductDetails) {
         return CurriculumProduct(
           id: details.id,
           price: details.price,
           raw: details,
-          billingPeriod: 'P1M',
+          billingPeriod: billingPeriod,
           amount: details.rawPrice,
           currency: details.currencyCode,
         );
       }
       final offer = _offer(details);
       if (offer == null || offer.offerId != null) continue;
-      final period = _recurringPeriod(offer);
-      final isMonthly =
-          offer.basePlanId == monthlyBasePlanId || period == 'P1M';
-      if (!isMonthly) continue;
-      monthlyPlan = details;
-      if (offer.basePlanId == monthlyBasePlanId) break;
+      final matchesPlan =
+          offer.basePlanId == basePlanId ||
+          _recurringPeriod(offer, billingPeriod) == billingPeriod;
+      if (!matchesPlan) continue;
+      plan = details;
+      if (offer.basePlanId == basePlanId) break;
     }
     final chosen =
-        monthlyPlan ??
-        matches.whereType<GooglePlayProductDetails>().firstOrNull;
+        plan ?? matches.whereType<GooglePlayProductDetails>().firstOrNull;
     if (chosen == null) return null;
     final offer = _offer(chosen);
-    final period = offer == null ? 'P1M' : _recurringPeriod(offer);
+    final period = offer == null
+        ? billingPeriod
+        : _recurringPeriod(offer, billingPeriod);
     final phase = _recurringPhase(chosen);
     return CurriculumProduct(
       id: chosen.id,
@@ -374,13 +400,16 @@ class StoreCurriculumBilling implements CurriculumBilling {
     return offers[index];
   }
 
-  String _recurringPeriod(SubscriptionOfferDetailsWrapper offer) {
+  String _recurringPeriod(
+    SubscriptionOfferDetailsWrapper offer,
+    String fallback,
+  ) {
     for (final phase in offer.pricingPhases.reversed) {
       if (phase.recurrenceMode == RecurrenceMode.infiniteRecurring) {
         return phase.billingPeriod;
       }
     }
-    if (offer.pricingPhases.isEmpty) return 'P1M';
+    if (offer.pricingPhases.isEmpty) return fallback;
     return offer.pricingPhases.last.billingPeriod;
   }
 

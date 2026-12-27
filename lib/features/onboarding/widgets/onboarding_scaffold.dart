@@ -4,10 +4,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../widgets/bottom_action_inset.dart';
 import '../../../widgets/section_label.dart';
 
-/// Number of set-up steps the dots represent: welcome, placement, daily goal.
+/// Number of set-up steps the dots represent: welcome, reason, obstacle, how
+/// the app helps, placement, daily goal, plan.
 /// The screens after the first session are a result and an ask, not set-up,
 /// so they carry no progress.
-const int onboardingSetupSteps = 3;
+const int onboardingSetupSteps = 7;
 
 /// Builds the middle zone. [height] is the space the zone has to work with,
 /// so screens can scale a hero element instead of guessing.
@@ -23,6 +24,7 @@ class OnboardingScaffold extends StatelessWidget {
     required this.action,
     this.step,
     this.header,
+    this.onBack,
     this.horizontalPadding = 28,
   });
 
@@ -37,6 +39,9 @@ class OnboardingScaffold extends StatelessWidget {
 
   /// Replaces the default progress row, for screens with their own header.
   final Widget? header;
+
+  /// Shows a back arrow beside the dots.
+  final VoidCallback? onBack;
 
   final double horizontalPadding;
 
@@ -55,8 +60,21 @@ class OnboardingScaffold extends StatelessWidget {
           ),
           child: SizedBox(
             height: 28,
-            child: Center(
-              child: step == null ? null : OnboardingProgress(step!),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                if (step != null) Center(child: OnboardingProgress(step!)),
+                if (onBack != null)
+                  Positioned(
+                    left: -12,
+                    top: -10,
+                    child: IconButton(
+                      tooltip: 'Back',
+                      onPressed: onBack,
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                  ),
+              ],
             ),
           ),
         );

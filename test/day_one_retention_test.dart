@@ -199,7 +199,7 @@ void main() {
     final client = _RecordingClient();
     await pumpApp(tester, progress, gateway, client);
 
-    for (final label in ['Get Started', "I'm new", 'Continue', 'Begin']) {
+    for (final label in newLearnerTaps) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
     }

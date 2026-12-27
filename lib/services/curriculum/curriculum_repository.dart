@@ -1,4 +1,5 @@
 import 'curriculum_entitlement.dart';
+import 'curriculum_products.dart';
 
 /// Local trial progress and the cached full-version entitlement.
 ///
@@ -12,6 +13,7 @@ class CurriculumRecord {
     this.subscription = MonthlySubscriptionState.none,
     this.subscriptionExpiresAt,
     this.limitOfferShown = false,
+    this.freeLimit,
   });
 
   final Set<String> studiedIds;
@@ -30,6 +32,10 @@ class CurriculumRecord {
   /// The offer for finishing the free kanji has been shown. It is shown once.
   final bool limitOfferShown;
 
+  /// Free kanji this install was given when it started. Null on installs from
+  /// before the number could differ, which have [freeKanjiLimit].
+  final int? freeLimit;
+
   CurriculumRecord copyWith({
     Set<String>? studiedIds,
     bool? backfillCompleted,
@@ -38,6 +44,7 @@ class CurriculumRecord {
     DateTime? subscriptionExpiresAt,
     bool clearSubscriptionExpiry = false,
     bool? limitOfferShown,
+    int? freeLimit,
   }) {
     return CurriculumRecord(
       studiedIds: studiedIds ?? this.studiedIds,
@@ -48,6 +55,7 @@ class CurriculumRecord {
           ? null
           : subscriptionExpiresAt ?? this.subscriptionExpiresAt,
       limitOfferShown: limitOfferShown ?? this.limitOfferShown,
+      freeLimit: freeLimit ?? this.freeLimit,
     );
   }
 }

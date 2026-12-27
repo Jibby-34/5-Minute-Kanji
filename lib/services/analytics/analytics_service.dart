@@ -122,6 +122,25 @@ class AnalyticsService {
     _emit('onboarding_started', const {});
   }
 
+  /// Each onboarding screen, the first time it opens in a launch.
+  void onboardingStepViewed({required String step}) {
+    _emit('onboarding_step_viewed', {'step': step});
+  }
+
+  void onboardingReasonSelected({required String reason}) {
+    _emit('onboarding_reason_selected', {'reason': reason});
+  }
+
+  void onboardingObstacleSelected({required String obstacle}) {
+    _emit('onboarding_obstacle_selected', {'obstacle': obstacle});
+  }
+
+  /// This install used a value an experiment gave it. Each experiment has its
+  /// own event name, because Firebase picks its activation event by name.
+  void experimentExposed({required String key, required String variant}) {
+    _emit('exp_$key', {'variant': variant});
+  }
+
   void onboardingLevelSelected({required String level}) {
     _emit('onboarding_level_selected', {'starting_level': level});
   }

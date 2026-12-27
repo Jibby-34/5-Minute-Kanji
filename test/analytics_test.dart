@@ -516,7 +516,7 @@ void main() {
         clock: () => now,
       );
       await access.ensureLoaded();
-      await access.buyMonthly(placement: 'day_one');
+      await access.buy(plan: CurriculumPlan.monthly, placement: 'day_one');
       await _settle();
       expect(
         client.named('purchase_started').single['purchase_type'],
@@ -551,7 +551,7 @@ void main() {
         'placement': 'day_one',
       });
       expect(access.notice, CurriculumNotice.cancelled);
-      await access.buyMonthly(placement: 'home');
+      await access.buy(plan: CurriculumPlan.monthly, placement: 'home');
       await _settle();
       expect(client.named('purchase_failed'), isEmpty);
       expect(client.named('purchase_completed'), isEmpty);

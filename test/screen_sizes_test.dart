@@ -27,6 +27,15 @@ import 'package:fiveminutekanji/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+import 'package:fiveminutekanji/features/onboarding/about_you_screen.dart';
+import 'package:fiveminutekanji/features/onboarding/study_plan_screen.dart';
+import 'package:fiveminutekanji/services/curriculum/curriculum_access.dart';
+import 'package:fiveminutekanji/services/curriculum/curriculum_billing.dart';
+import 'package:fiveminutekanji/services/curriculum/curriculum_products.dart';
+import 'package:fiveminutekanji/services/curriculum/curriculum_repository.dart';
+import 'package:fiveminutekanji/services/experiments/experiments.dart';
 
 import 'support/fakes.dart';
 
@@ -39,6 +48,51 @@ const sizes = <String, (Size, double)>{
   'ipad': (Size(768, 1024), 1),
   'land': (Size(1024, 768), 1),
 };
+
+const _aboutYou = <String, OnboardingProgress>{
+  'about_reason': OnboardingProgress(stage: OnboardingStage.completed),
+  'about_obstacle': OnboardingProgress(
+    stage: OnboardingStage.completed,
+    reason: LearningReason.jlpt,
+  ),
+  'about_answer': OnboardingProgress(
+    stage: OnboardingStage.completed,
+    reason: LearningReason.jlpt,
+    obstacle: StudyObstacle.time,
+  ),
+};
+
+class _AllPlans extends UnavailableCurriculumBilling {
+  const _AllPlans();
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<CurriculumCatalog> loadCatalog() async => const CurriculumCatalog(
+    lifetime: CurriculumProduct(
+      id: fullCurriculumUnlock,
+      price: 'Rp 1.599.000,00',
+      raw: Object(),
+      amount: 1599000,
+      currency: 'IDR',
+    ),
+    monthly: CurriculumProduct(
+      id: fullCurriculumMonthly,
+      price: 'Rp 109.000,00',
+      raw: Object(),
+      amount: 109000,
+      currency: 'IDR',
+    ),
+    yearly: CurriculumProduct(
+      id: fullCurriculumYearly,
+      price: 'Rp 629.000,00',
+      raw: Object(),
+      amount: 629000,
+      currency: 'IDR',
+    ),
+  );
+}
 
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
@@ -89,7 +143,22 @@ void main() {
     'settings': (t) => push(t, const SettingsScreen()),
     'licenses': (t) => push(t, const OpenSourceLicensesScreen()),
     'welcome': (t) => push(t, WelcomeScreen(onGetStarted: () {})),
+    for (final page in _aboutYou.keys)
+      page: (t) => push(t, AboutYouScreen(onDone: () async {})),
     'goal': (t) => push(t, DailyGoalScreen(onSelected: (_) async {})),
+    'goal_import': (t) =>
+        push(t, DailyGoalScreen(onSelected: (_) async {}, importedCount: 1240)),
+    'plan': (t) => push(
+      t,
+      StudyPlanScreen(
+        minutes: 30,
+        newPerDay: 14,
+        reason: LearningReason.living,
+        knownCount: 1240,
+        freeKanji: 40,
+        onBegin: () {},
+      ),
+    ),
     'reminder': (t) => push(t, ReminderPromptScreen(onDone: () {})),
     'first_done': (t) => push(
       t,
@@ -136,6 +205,35 @@ void main() {
     for (final placement in PaywallPlacement.values)
       'unlock_${placement.name}': (t) =>
           push(t, UnlockCurriculumScreen(placement: placement)),
+    // Every plan on sale, with prices as long as they get.
+    for (final layout in PaywallLayout.values)
+      'plans_${layout.name}': (t) => push(
+        t,
+        MultiProvider(
+          providers: [
+            Provider<Experiments>.value(
+              value: Experiments(
+                stored:
+                    '{"round":0,"values":{"paywall_layout":"${layout.key}"}}',
+              ),
+            ),
+            ChangeNotifierProvider(
+              create: (_) => CurriculumAccess(
+                progressRepository: MemoryProgressRepository(),
+                repository: MemoryCurriculumRepository(),
+                billing: const _AllPlans(),
+              )..load(),
+            ),
+          ],
+          child: const UnlockCurriculumScreen(
+            placement: PaywallPlacement.dayOne,
+            learner: PaywallLearner(
+              reason: LearningReason.reading,
+              importedCount: 1240,
+            ),
+          ),
+        ),
+      ),
     'import': (t) => push(t, const ImportScreen()),
     'import_details': (t) async {
       await push(t, const ImportScreen());
@@ -195,7 +293,9 @@ void main() {
           }
         }
         await completeOnboarding(progress);
-        if (screen.key != 'compare_first') {
+        if (_aboutYou[screen.key] case final answers?) {
+          await progress.saveOnboarding(answers);
+        } else if (screen.key != 'compare_first') {
           await progress.saveOnboarding(
             const OnboardingProgress(
               stage: OnboardingStage.completed,

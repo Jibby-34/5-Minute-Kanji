@@ -17,6 +17,8 @@ import 'services/curriculum/curriculum_access.dart';
 import 'services/curriculum/curriculum_analytics.dart';
 import 'services/curriculum/store_curriculum_billing.dart';
 import 'services/daily_workload.dart';
+import 'services/experiments/experiments.dart';
+import 'services/experiments/remote_config_source.dart';
 import 'services/local_notification_gateway.dart';
 import 'services/reminder_scheduler.dart';
 import 'startup.dart';
@@ -64,6 +66,14 @@ Future<Widget> _buildApp() async {
       );
     },
   );
+  final experiments = Experiments(
+    source: FirebaseStartup.isReady ? RemoteConfigSource() : null,
+    analytics: analytics,
+    stored: prefs.getString(Experiments.storageKey),
+    save: (json) => unawaited(prefs.setString(Experiments.storageKey, json)),
+  );
+  // Not awaited: a slow network must not hold up the first screen.
+  unawaited(experiments.start());
   final progressRepository = SharedPrefsProgressRepository(prefs);
   final curriculumAccess = CurriculumAccess(
     progressRepository: progressRepository,
@@ -103,5 +113,6 @@ Future<Widget> _buildApp() async {
     reminderScheduler: reminderScheduler,
     curriculumAccess: curriculumAccess,
     analytics: analytics,
+    experiments: experiments,
   );
 }

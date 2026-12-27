@@ -1,6 +1,6 @@
 # Firebase setup
 
-The app uses Firebase for two things: **Analytics** (custom events) and **Crashlytics** (crash reports). It does not use Auth, Firestore, Storage or Messaging, so there are no database rules or sign-in providers to set up.
+The app uses Firebase for three things: **Analytics** (custom events), **Crashlytics** (crash reports) and **Remote Config** (values for A/B tests, see `docs/ab-testing.md`). It does not use Auth, Firestore, Storage or Messaging, so there are no database rules or sign-in providers to set up.
 
 ## Where things stand
 
@@ -24,7 +24,7 @@ Open the [Firebase console](https://console.firebase.google.com/) and select `fi
 2. **Project settings → General**: confirm both apps above are listed. You do not need to download the config files again unless you change something.
 3. **Crashlytics**: open the page once for each app. It shows a waiting state until the first report arrives.
 4. **Analytics → Custom definitions**: register the event parameters you want to see in reports. Unregistered parameters show in DebugView but not in standard reports, and registration is not retroactive, so do this before release.
-   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `currency`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`, `second_ask`, `accepted`, `permission_granted`
+   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `currency`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`, `second_ask`, `accepted`, `permission_granted`, `step`, `reason`, `obstacle`, `variant`
    - Metrics: `duration_seconds`, `cards_reviewed`, `new_cards_learned`, `available_cards`, `questions_answered`, `estimated_level`, `daily_goal_minutes`
 5. **Analytics → Events**: mark `purchase_completed` and `onboarding_completed` as key events.
 6. **Analytics → Data retention**: change event data retention from 2 months to 14 months.
@@ -97,7 +97,7 @@ iOS symbols go up through the Xcode script instead. Without those two flags, you
 
 - **Privacy policy.** `docs/legal/privacy.html` names Firebase Analytics and Crashlytics. The app links to it from the paywall and Settings through `lib/core/legal/legal_links.dart`. If you add data collection, update the page.
 - **Store forms.** Declare usage data, crash data and device identifiers in App Store privacy labels and Play Data safety.
-- **Consent.** The app has no consent prompt or opt-out; collection starts on first launch. If you distribute in the EU or UK, decide whether you need one.
+- **Consent.** The app has no consent prompt. Collection starts on first launch and can be turned off in Settings → Privacy. If you distribute in the EU or UK, decide whether you need one.
 - **Test traffic.** Debug and release builds send to the same project, so your own testing shows up in the data.
 - **API keys.** The keys in the two config files identify the app and are not passwords. You can still restrict them in Google Cloud Console → Credentials. If you restrict the Android key by SHA-1, include the Play App Signing certificate, not only your upload key.
 
@@ -108,9 +108,13 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 | Event | Parameters |
 | --- | --- |
 | `onboarding_started` | none |
+| `onboarding_step_viewed` | `step` (`welcome`, `reason`, `obstacle`, `answer`, `level`, `daily_goal`, `plan`) |
+| `onboarding_reason_selected` | `reason` (`travel`, `jlpt`, `reading`, `living`, `curious`) |
+| `onboarding_obstacle_selected` | `obstacle` (`pileUp`, `forgetting`, `writing`, `time`, `starting`) |
+| `exp_…` | `variant`. One event per A/B test, see `docs/ab-testing.md` |
 | `onboarding_level_selected` | `starting_level` (`new_user`, `beginner`, `intermediate`, `expert`) |
 | `onboarding_import_completed` | none |
-| `onboarding_goal_selected` | `daily_goal_minutes` (not sent after an import, which uses the recommended goal) |
+| `onboarding_goal_selected` | `daily_goal_minutes` |
 | `first_lesson_started` | `available_cards` |
 | `first_lesson_completed` | none |
 | `reminder_prompt_shown` | `second_ask` |
@@ -124,7 +128,7 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 | `study_session_completed` | `duration_seconds`, `cards_reviewed`, `new_cards_learned`, `goal_completed`, `session_type` |
 | `study_session_abandoned` | `duration_seconds`, `cards_reviewed`, `session_type` |
 | `reinforcement_day_started` | `day_type` (`reinforcement`), `trigger_category` (`average_recall` or `low_recall_fraction`) |
-| `free_limit_reached` | none. The 40th free kanji was learned |
+| `free_limit_reached` | none. The last free kanji was learned (the 40th, unless a test gave another number) |
 | `paywall_viewed` | `placement` (`settings`, `home`, `free_limit`, `day_one`) |
 | `paywall_dismissed` | `placement`. Closed without buying |
 | `purchase_started` | `product_id`, `purchase_type` (`lifetime` or `subscription`), `value`, `currency`, `placement` |
@@ -135,7 +139,7 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 | `daily_goal_changed` | `daily_goal_minutes` |
 | `reminder_settings_changed` | `enabled`, `reminder_hour`, `reminder_minute` |
 
-`purchase_type` matches the existing products: `full_curriculum_unlock` is `lifetime`, `full_curriculum_monthly` is `subscription`.
+`purchase_type` matches the existing products: `full_curriculum_unlock` and `full_curriculum_unlock_b` are `lifetime`, `full_curriculum_monthly` and `full_curriculum_yearly` are `subscription`.
 
 `error_category` is one of `store_unavailable`, `product_unavailable`, `checkout_failed`, `verification_failed`, `network`, `billing_unavailable`, `store_error`. Raw store messages are not sent.
 
@@ -143,6 +147,8 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 
 ## 7. Behavior that is easy to misread
 
+- `onboarding_step_viewed` is sent once per step and launch, so someone who closes the app and returns counts again. Count users in a funnel.
+- After an import, `starting_method` on `onboarding_completed` is not a separate value. Use `onboarding_import_completed` to find those people.
 - `first_lesson_started` is sent each time the first lesson opens by itself, so closing the app and returning counts again. Count users, not events, in a funnel. A first lesson finished from Home's own button sends neither `first_lesson_completed` nor a second start.
 - `reminder_prompt_shown` is missing for people whose phone already allows notifications, such as Android 12 and older. Leaving the prompt with the back gesture sends no answer.
 - `kanji_reviewed` is sent when the answer can no longer be undone (the sitting ends, the continue prompt opens, or the user leaves). Undo removes that pending event, so the reversed answer is not counted. A later answer is a new event. One card can produce several events if it is answered more than once (Again, then Good).

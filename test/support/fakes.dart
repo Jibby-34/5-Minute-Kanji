@@ -56,6 +56,25 @@ Future<void> startPlacementStep(ProgressRepository progress) {
   );
 }
 
+/// Every tap from the welcome screen to the first lesson, for someone new.
+const newLearnerTaps = [
+  'Get Started',
+  ...aboutYouTaps,
+  "I'm new",
+  'Continue',
+  'Continue',
+  'Begin',
+];
+
+/// The two questions and the screen that answers the second.
+const aboutYouTaps = [
+  "I'm going to Japan",
+  'Continue',
+  'My reviews piled up',
+  'Continue',
+  'Continue',
+];
+
 class FakeKanjiRepository implements KanjiRepository {
   FakeKanjiRepository(this.cards);
 

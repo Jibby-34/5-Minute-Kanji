@@ -7,7 +7,7 @@ import 'curriculum_products.dart';
 
 /// Store page where the user can cancel a subscription. The app cannot cancel it.
 String subscriptionManagementUrl() {
-  if (!kIsWeb && Platform.isAndroid) return androidSubscriptionManagementUrl();
+  if (!kIsWeb && Platform.isAndroid) return androidSubscriptionManagementUrl;
   return appleSubscriptionManagementUrl;
 }
 

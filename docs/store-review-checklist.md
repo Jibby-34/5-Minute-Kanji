@@ -12,7 +12,7 @@ The app links to these URLs (set in `lib/core/legal/legal_links.dart`):
 - [x] Name, contact email and governing law (Michigan) are filled in.
 - [ ] Have someone qualified read both pages if you can. They are a plain-language draft, not legal advice.
 - [x] Both pages are live on the website (source: the `5-Minute-Kanji-Site` repo).
-- [ ] When the version with Settings → Privacy → Share usage data is released, make the edits in `docs/website-policy-changes.md` in `5-Minute-Kanji-Site`.
+- [ ] When the version with Settings → Privacy → Share usage data is released, and again before the version with the yearly plan and A/B tests, make the edits in `docs/website-policy-changes.md` in `5-Minute-Kanji-Site`.
 - [ ] If you later move the pages, change `legalPagesBaseUrl` and both store listings together.
 
 The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds link to them.
@@ -27,7 +27,7 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
 **Lifetime product**
 - [ ] Monetization → In-App Purchases → **+** → type **Non-Consumable**.
 - [ ] Reference name: `Full curriculum (lifetime)`. Product ID: `full_curriculum_unlock` (exact).
-- [ ] Price: **$59.99** (USD base; let Apple fill other regions).
+- [ ] Price: **$99.99** (USD base; let Apple fill other regions).
 - [ ] Localization (English): display name `Full Curriculum`, description `Learn every kanji, one payment.` *(suggested copy)*
 - [ ] Review screenshot of the paywall, and review notes: "Unlocks learning past the first 40 free kanji."
 - [ ] Status reaches **Ready to Submit**.
@@ -36,6 +36,7 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
 - [ ] Monetization → Subscriptions → create group `Full Curriculum` with a localized group display name.
 - [ ] Add subscription: reference name `Full curriculum (monthly)`, Product ID `full_curriculum_monthly` (exact), duration **1 month**.
 - [ ] Price: **$6.99**. No introductory offer, no free trial, no promotional offers.
+- [ ] Add a second subscription **in the same group and at the same level**: reference name `Full curriculum (yearly)`, Product ID `full_curriculum_yearly` (exact), duration **1 year**, price **$39.99**, no offers. Display name `Full Curriculum Yearly`, description `Learn every kanji while subscribed.` *(suggested copy)*
 - [ ] Localization: display name `Full Curriculum Monthly`, description `Learn every kanji while subscribed.` *(suggested copy)*
 - [ ] Review screenshot and review notes as above.
 - [ ] Status reaches **Ready to Submit**.
@@ -50,9 +51,9 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
   - Identifiers → Device ID (Firebase app-instance id)
   - Location → Coarse Location *(check: Firebase derives country from IP)*
   - Purchases → Purchase History *(check: the purchase events in Analytics)*
-- [ ] Attach **both** in-app products to the version on the version page ("In-App Purchases and Subscriptions" section). First-time products are only reviewed with a binary.
+- [ ] Attach **all three** in-app products to the version on the version page ("In-App Purchases and Subscriptions" section). First-time products are only reviewed with a binary.
 - [ ] Review notes: no sign-in needed; 40 kanji are free; how to reach the paywall (the free-kanji count on Home, or Settings); Restore Purchases is on the paywall.
-- [ ] Sandbox: buy both products with a Sandbox Apple ID, then delete and reinstall and use Restore Purchases.
+- [ ] Sandbox: buy each product with a Sandbox Apple ID, switch between monthly and yearly, then delete and reinstall and use Restore Purchases.
 - [ ] First Mac Release build: confirm the `Crashlytics Upload Symbols` phase ran (see `docs/firebase_setup.md`).
 
 ## 3. Google Play Console
@@ -64,7 +65,7 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
 **Lifetime product**
 - [ ] Monetize → Products → **In-app products** → Create. Product ID `full_curriculum_unlock` (exact).
 - [ ] Name `Full Curriculum`, description `Learn every kanji, one payment.`
-- [ ] Price **$59.99 USD**, apply to all countries via conversion.
+- [ ] Price **$99.99 USD**, apply to all countries via conversion.
 - [ ] **Activate**.
 
 **Monthly subscription**
@@ -72,6 +73,7 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
 - [ ] Add benefits (up to four short lines shown in Play), for example `Every kanji in the curriculum` / `Keep all your progress`.
 - [ ] Add base plan ID `monthly` (exact), **Auto-renewing**, billing period **1 month**, price **$6.99 USD**, grace period on (default) *(check)*.
 - [ ] No offers, no free trial. **Activate** the base plan.
+- [ ] Create a second subscription: Product ID `full_curriculum_yearly` (exact), name `Full Curriculum Yearly`, base plan ID `yearly` (exact), **Auto-renewing**, billing period **1 year**, price **$39.99 USD**, no offers. **Activate** it.
 
 **App content and listing**
 - [ ] App content → **Privacy policy**: the privacy URL above.
@@ -84,7 +86,7 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
   - Location → Approximate location *(check)*
   - Financial info → Purchase history *(check)*
 - [ ] App content → Target audience: 13+ *(guess; the privacy policy says the app is not directed at under-13s)*.
-- [ ] License testing: add tester accounts and buy both products on an internal track. Test cancel, then re-subscribe.
+- [ ] License testing: add tester accounts and buy each product on an internal track. Test cancel, then re-subscribe.
 
 ## 4. After both stores approve
 

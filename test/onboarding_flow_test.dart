@@ -278,6 +278,13 @@ void main() {
       fail('the session never finished');
     }
 
+    Future<void> tapAll(WidgetTester tester, List<String> labels) async {
+      for (final label in labels) {
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+    }
+
     /// Home, whether or not there is anything left to do today.
     Finder homeScreen() => find.byType(HomeScreen);
 
@@ -289,12 +296,12 @@ void main() {
       await pumpApp(tester, progress);
 
       // 1. Welcome.
-      expect(find.text('Kanji study that fits your day.'), findsOneWidget);
       expect(
-        find.text(
-          "Make the most of your time. We'll prioritize your reviews "
-          'to fit the time you have.',
-        ),
+        find.text('Kanji reviews pile up. Yours will fit in 5 minutes.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('The kanji you need most come first. The rest can wait.'),
         findsOneWidget,
       );
       expect(find.text('Your 5-minute plan'), findsOneWidget);
@@ -314,6 +321,7 @@ void main() {
 
       await tester.tap(find.text('Get Started'));
       await tester.pumpAndSettle();
+      await tapAll(tester, aboutYouTaps);
 
       // 2. Self-assessment, then the existing placement test.
       expect(find.text('Where should we start?'), findsOneWidget);
@@ -337,8 +345,7 @@ void main() {
       expect(find.text('Custom'), findsOneWidget);
       expect(find.textContaining('new kanji'), findsOneWidget);
 
-      await tester.tap(find.text('Begin'));
-      await tester.pumpAndSettle();
+      await tapAll(tester, const ['Continue', 'Begin']);
 
       // The goal lands in the setting the user can change later.
       final settings = await progress.getSettings();
@@ -453,8 +460,7 @@ void main() {
       ).advanceTo(OnboardingStage.placementCompleted);
 
       await pumpApp(tester, progress, kanji: kanji);
-      await tester.tap(find.text('Begin'));
-      await tester.pumpAndSettle();
+      await tapAll(tester, const ['Continue', 'Begin']);
 
       expect(find.text('Practice Writing'), findsOneWidget);
       expect(
@@ -490,6 +496,49 @@ void main() {
       expect(find.text('Start Review'), findsOneWidget);
     });
 
+    testWidgets('the questions resume, go back, and shape the plan', (
+      tester,
+    ) async {
+      usePhoneViewport(tester);
+      final progress = await freshProgress();
+      await pumpApp(tester, progress);
+      await tapAll(tester, const [
+        'Get Started',
+        "I'm taking the JLPT",
+        'Continue',
+      ]);
+      expect(find.text('What got in the way before?'), findsOneWidget);
+
+      // Closed here, it asks only what is left.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pumpApp(tester, progress);
+      expect(find.text('What got in the way before?'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Why are you learning kanji?'), findsOneWidget);
+      await tapAll(tester, const [
+        'Continue',
+        'I kept forgetting them',
+        'Continue',
+      ]);
+      expect(find.text('Kanji come back before they fade.'), findsOneWidget);
+      await tapAll(tester, const ['Continue', "I'm new", 'Continue']);
+      await tapAll(tester, const ['10 minutes', 'Continue']);
+
+      expect(find.text('Your JLPT plan'), findsOneWidget);
+      expect(find.text('10 minutes a day'), findsOneWidget);
+      expect(find.text('About 5 new kanji a day'), findsOneWidget);
+      expect(find.textContaining('you already know'), findsNothing);
+      expect(
+        find.textContaining('Your first 40 new kanji are free'),
+        findsOneWidget,
+      );
+      final saved = await progress.getOnboarding();
+      expect(saved.reason, LearningReason.jlpt);
+      expect(saved.obstacle, StudyObstacle.forgetting);
+    });
+
     testWidgets('closing the app at the goal step resumes there', (
       tester,
     ) async {
@@ -498,6 +547,7 @@ void main() {
       await pumpApp(tester, progress);
       await tester.tap(find.text('Get Started'));
       await tester.pumpAndSettle();
+      await tapAll(tester, aboutYouTaps);
       await answerPlacement(tester);
       await tester.tap(find.text('Start Learning'));
       await tester.pumpAndSettle();
@@ -521,11 +571,11 @@ void main() {
       await pumpApp(tester, progress);
       await tester.tap(find.text('Get Started'));
       await tester.pumpAndSettle();
+      await tapAll(tester, aboutYouTaps);
       await answerPlacement(tester);
       await tester.tap(find.text('Start Learning'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Begin'));
-      await tester.pumpAndSettle();
+      await tapAll(tester, const ['Continue', 'Begin']);
 
       expect(find.text('Practice Writing'), findsOneWidget);
       await tester.tap(find.byTooltip('Close'));
@@ -553,8 +603,7 @@ void main() {
 
       await tester.drag(find.byType(Slider), const Offset(-200, 0));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Begin'));
-      await tester.pumpAndSettle();
+      await tapAll(tester, const ['Continue', 'Begin']);
 
       expect((await progress.getSettings()).newKanjiPerDay, lessThan(4));
     });
@@ -580,6 +629,7 @@ void main() {
       await pumpApp(tester, progress, reminders: reminders);
       await tester.tap(find.text('Get Started'));
       await tester.pumpAndSettle();
+      await tapAll(tester, aboutYouTaps);
       await answerPlacement(tester);
       await tester.tap(find.text('Start Learning'));
       await tester.pumpAndSettle();
@@ -587,8 +637,7 @@ void main() {
       // Nothing has asked the OS for permission yet.
       expect(gateway.requestCount, 0);
 
-      await tester.tap(find.text('Begin'));
-      await tester.pumpAndSettle();
+      await tapAll(tester, const ['Continue', 'Begin']);
       await finishSession(tester);
       expect(find.text('Day 1 complete!'), findsOneWidget);
       expect(find.text('Want a reminder tomorrow?'), findsNothing);

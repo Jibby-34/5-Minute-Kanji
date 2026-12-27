@@ -29,12 +29,21 @@ class CurriculumProduct {
 }
 
 class CurriculumCatalog {
-  const CurriculumCatalog({this.lifetime, this.monthly});
+  const CurriculumCatalog({
+    this.lifetime,
+    this.lifetimeB,
+    this.monthly,
+    this.yearly,
+  });
 
   final CurriculumProduct? lifetime;
-  final CurriculumProduct? monthly;
 
-  bool get isEmpty => lifetime == null && monthly == null;
+  /// [fullCurriculumUnlockB], when the store sells it.
+  final CurriculumProduct? lifetimeB;
+  final CurriculumProduct? monthly;
+  final CurriculumProduct? yearly;
+
+  bool get isEmpty => lifetime == null && monthly == null && yearly == null;
 }
 
 enum CurriculumPurchaseStatus { pending, purchased, restored, canceled, error }
@@ -64,13 +73,14 @@ class CurriculumPurchaseUpdate {
   /// Platform purchase object passed back to [CurriculumBilling.complete].
   final Object? raw;
 
-  /// Set for a monthly purchase when the store adapter could classify it.
+  /// Set for a subscription purchase when the store adapter could classify it.
   final MonthlySubscriptionState? subscriptionState;
   final DateTime? subscriptionExpiresAt;
 
-  bool get isFullCurriculum => productId == fullCurriculumUnlock;
+  bool get isFullCurriculum => lifetimeProductIds.contains(productId);
 
-  bool get isMonthly => productId == fullCurriculumMonthly;
+  /// Monthly or yearly.
+  bool get isSubscription => subscriptionProductIds.contains(productId);
 
   bool get grantsEntitlement {
     if (!isFullCurriculum) return false;
@@ -81,11 +91,11 @@ class CurriculumPurchaseUpdate {
     return verificationData.trim().isNotEmpty;
   }
 
-  /// A verified monthly purchase that should unlock new kanji.
+  /// A verified subscription purchase that should unlock new kanji.
   ///
   /// Pending, canceled, expired, and refunded updates do not.
   bool get grantsSubscription {
-    if (!isMonthly) return false;
+    if (!isSubscription) return false;
     if (status != CurriculumPurchaseStatus.purchased &&
         status != CurriculumPurchaseStatus.restored) {
       return false;
@@ -140,7 +150,7 @@ abstract class CurriculumBilling {
 
   Future<CurriculumProduct?> loadProduct();
 
-  /// Lifetime and monthly products from one store query.
+  /// Every product the app sells, from one store query.
   ///
   /// The default asks only for the lifetime product so existing fakes keep
   /// working. The store adapter loads both.

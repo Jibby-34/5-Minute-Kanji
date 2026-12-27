@@ -160,3 +160,34 @@ enum AppleRenewalState {
   }
   return (state: MonthlySubscriptionState.expired, expiresAt: expiresAt);
 }
+
+/// Which of an account's subscription periods decides access: the one that
+/// ends last. A refunded one only counts when no other is still running, so a
+/// refunded year does not hide a month bought after it.
+T? decidingPeriod<T>(
+  Iterable<T> periods, {
+  required DateTime now,
+  required DateTime? Function(T period) expiresAt,
+  required bool Function(T period) refunded,
+}) {
+  T? lastOf(Iterable<T> candidates) {
+    T? last;
+    DateTime? lastExpiry;
+    for (final period in candidates) {
+      final expiry = expiresAt(period);
+      if (last == null ||
+          (expiry != null &&
+              (lastExpiry == null || expiry.isAfter(lastExpiry)))) {
+        last = period;
+        lastExpiry = expiry;
+      }
+    }
+    return last;
+  }
+
+  final running = periods.where((period) {
+    final expiry = expiresAt(period);
+    return !refunded(period) && expiry != null && expiry.isAfter(now);
+  });
+  return lastOf(running) ?? lastOf(periods);
+}

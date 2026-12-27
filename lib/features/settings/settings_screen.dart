@@ -268,7 +268,7 @@ class _FullVersionSection extends StatelessWidget {
                 icon: Icons.lock_open_outlined,
                 label: 'Unlock full version',
                 subtitle: access.subscriptionActive
-                    ? 'Subscribed monthly'
+                    ? 'Subscribed'
                     : access.trialProgressLabel,
                 showChevron: true,
                 onTap: () {
@@ -280,8 +280,8 @@ class _FullVersionSection extends StatelessWidget {
               _SettingsRow(
                 icon: Icons.credit_card_outlined,
                 label: 'Manage subscription',
-                subtitle: access.promptCancelMonthly
-                    ? 'Cancel monthly in your store settings'
+                subtitle: access.promptCancelSubscription
+                    ? 'Cancel in your store settings'
                     : 'Opens your store account',
                 showChevron: true,
                 onTap: () {

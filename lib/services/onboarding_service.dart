@@ -1,3 +1,4 @@
+import '../core/models/card_schedule.dart';
 import '../core/models/daily_goal.dart';
 import '../core/models/onboarding.dart';
 import '../repositories/progress_repository.dart';
@@ -54,6 +55,37 @@ class OnboardingService {
   Future<OnboardingStage> advanceTo(OnboardingStage stage) async {
     final onboarding = await progressRepository.getOnboarding();
     return _save(onboarding.atLeast(stage));
+  }
+
+  Future<void> saveReason(LearningReason reason) async {
+    final onboarding = await progressRepository.getOnboarding();
+    await progressRepository.saveOnboarding(
+      onboarding.copyWith(reason: reason),
+    );
+  }
+
+  Future<void> saveObstacle(StudyObstacle obstacle) async {
+    final onboarding = await progressRepository.getOnboarding();
+    await progressRepository.saveOnboarding(
+      onboarding.copyWith(obstacle: obstacle),
+    );
+  }
+
+  /// Kanji the learner arrived with. [known] includes what the placement test
+  /// marked; [imported] is only what came from WaniKani or Anki. Zero when it
+  /// cannot be read: it only shapes wording.
+  Future<({int known, int imported})> startingKanji() async {
+    try {
+      final schedules = (await progressRepository.getSchedules()).values;
+      return (
+        known: schedules
+            .where((schedule) => schedule.state != CardLearningState.newCard)
+            .length,
+        imported: schedules.where((schedule) => schedule.imported).length,
+      );
+    } catch (_) {
+      return (known: 0, imported: 0);
+    }
   }
 
   /// Records the time budget. New kanji are then chosen to fit it, and so are

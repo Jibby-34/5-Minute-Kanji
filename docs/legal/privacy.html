@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>Privacy Policy</h1>
-<p class="meta">5-Minute Kanji · Effective December 26, 2026</p>
+<p class="meta">5-Minute Kanji · Effective December 27, 2026</p>
 
 <p>This policy explains what information the 5-Minute Kanji app ("the app") handles, where it goes, and the choices you have. The app is made by Gibson DeGroot, doing business as Blink Labs Apps ("we", "us").</p>
 
@@ -19,16 +19,19 @@
 <ul>
   <li>Your study progress: which kanji you have learned, review history, review schedules, tricky kanji, streaks and daily time.</li>
   <li>Your settings: daily goal, reminder time, start of day, placement test results and similar preferences.</li>
+  <li>Your answers during setup: why you are learning kanji and what got in the way before. The option you pick is also sent as a usage event, as described in section 2.</li>
+  <li>Which version of a screen or offer this install was given, if we are comparing two.</li>
   <li>Progress you import from WaniKani or an Anki file.</li>
   <li>A record of your purchase status, so the app can open offline.</li>
 </ul>
 <p>Your phone's own backup features (such as iCloud Backup or Android backup) may include this data, under Apple's or Google's terms. Deleting the app deletes this data from the device.</p>
 
 <h2>2. Analytics (Firebase Analytics)</h2>
-<p>The app sends usage events to Google Firebase Analytics so we can see which features are used and where people get stuck. Events include things like starting or finishing onboarding, starting and finishing a study session, how many cards were reviewed, whether an answer was marked "again" or "good", your chosen daily goal and reminder time, opening the purchase screen, and whether a purchase started, completed, failed or was restored.</p>
+<p>The app sends usage events to Google Firebase Analytics so we can see which features are used and where people get stuck. Events include things like starting or finishing onboarding, starting and finishing a study session, how many cards were reviewed, whether an answer was marked "again" or "good", your chosen daily goal and reminder time, which options you pick during setup, opening or closing the purchase screen, and whether a purchase started, completed, was cancelled, failed or was restored, with the product and its price.</p>
+<p>We sometimes compare two versions of a screen, an offer or a price using Google Firebase Remote Config and Firebase A/B Testing. When the app starts it asks Google which version to show, using a Firebase installation identifier, and sends a usage event saying which version was used. Versions are assigned at random, not based on who you are.</p>
 <p>Firebase also collects some information automatically, including an app-instance identifier, device model, operating system version, app version, language, and approximate location (country or region, derived from your IP address).</p>
 <p>The app does not send your name, email, the kanji you study, your notes or mnemonics, or any WaniKani token to Firebase. The app does not use advertising identifiers.</p>
-<p>You can turn this off at any time in the app under Settings → Privacy → Share usage data. The app then stops sending usage events, and the app-instance identifier on your device is reset.</p>
+<p>You can turn this off at any time in the app under Settings → Privacy → Share usage data. The app then stops sending usage events and stops asking which version to show, and the app-instance identifier on your device is reset.</p>
 
 <h2>3. Crash reports (Firebase Crashlytics)</h2>
 <p>If the app crashes or hits an error, including one it recovers from, Firebase Crashlytics sends a report so we can fix it. A report contains technical details such as the stack trace, device model, operating system version, app version, free memory and disk space, and a Crashlytics installation identifier.</p>
@@ -54,6 +57,7 @@
 <table>
   <tr><th>Recipient</th><th>What</th><th>Why</th></tr>
   <tr><td>Google (Firebase Analytics)</td><td>Usage events and device information described in section 2</td><td>Understand and improve the app</td></tr>
+  <tr><td>Google (Firebase Remote Config and A/B Testing)</td><td>A Firebase installation identifier and basic app and device details</td><td>Compare versions of a screen, offer or price</td></tr>
   <tr><td>Google (Firebase Crashlytics)</td><td>Crash reports described in section 3</td><td>Find and fix bugs</td></tr>
   <tr><td>Apple or Google (stores)</td><td>Purchases</td><td>Process payments</td></tr>
   <tr><td>WaniKani</td><td>Your token, only if you choose to import</td><td>Read your WaniKani progress</td></tr>

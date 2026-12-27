@@ -170,7 +170,7 @@ class _SelfAssessmentState extends State<_SelfAssessment> {
     }
     final theme = Theme.of(context);
     return OnboardingScaffold(
-      step: 2,
+      step: 5,
       action: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -320,7 +320,7 @@ class _PlacementIntro extends StatelessWidget {
     final resuming = controller.isResuming;
 
     return OnboardingScaffold(
-      step: 2,
+      step: 5,
       action: PrimaryButton(
         label: resuming ? 'Continue' : 'Find My Level',
         onPressed: controller.start,
@@ -709,7 +709,7 @@ class _PlacementResults extends StatelessWidget {
               "You'll carry on after them in the curriculum.";
 
     return OnboardingScaffold(
-      step: 2,
+      step: 5,
       action: PrimaryButton(label: 'Start Learning', onPressed: onFinished),
       content: (context, height) {
         return Column(

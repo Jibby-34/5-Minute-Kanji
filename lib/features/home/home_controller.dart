@@ -11,6 +11,7 @@ import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/analytics/handled_errors.dart';
 import '../../services/curriculum/curriculum_access.dart';
+import '../../services/curriculum/curriculum_products.dart';
 import '../../services/daily_workload.dart';
 import '../../services/due_card_selector.dart';
 import '../../services/reminder_scheduler.dart';
@@ -82,6 +83,9 @@ class HomeController extends ChangeNotifier {
 
   /// Free kanji learned so far, or null when the full version is unlocked.
   int? freeKanjiLearned;
+
+  /// How many kanji this install can learn for free.
+  int get freeLimit => curriculumAccess?.freeLimit ?? freeKanjiLimit;
 
   /// New kanji still left in today's allowance. Decreases when a card is
   /// learned, not when it is retrieved for the first time.

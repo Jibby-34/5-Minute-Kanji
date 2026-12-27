@@ -56,12 +56,12 @@ void main() {
   }
 
   void expectWelcomeCopy(WidgetTester tester) {
-    expect(find.text('Kanji study that fits your day.'), findsOneWidget);
     expect(
-      find.text(
-        "Make the most of your time. We'll prioritize your reviews "
-        'to fit the time you have.',
-      ),
+      find.text('Kanji reviews pile up. Yours will fit in 5 minutes.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The kanji you need most come first. The rest can wait.'),
       findsOneWidget,
     );
     expect(find.text('Your 5-minute plan'), findsOneWidget);
@@ -149,7 +149,7 @@ void main() {
     expect(card.right, closeTo(width - 28, 0.5));
 
     final subtitle = tester.getRect(
-      find.textContaining('Make the most of your time'),
+      find.textContaining('The kanji you need most'),
     );
     final viewport = tester.getRect(find.byType(Scrollable));
     final groupCenter = (card.top + subtitle.bottom) / 2;

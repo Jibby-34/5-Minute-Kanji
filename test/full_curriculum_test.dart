@@ -921,7 +921,7 @@ void main() {
 
     expect(find.text('Unlock the full curriculum'), findsOneWidget);
     expect(
-      find.text('Learn every kanji, with no subscription.'),
+      find.text('One payment. No subscription, and nothing renews.'),
       findsOneWidget,
     );
     expect(find.text('€59.99'), findsOneWidget);

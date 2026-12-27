@@ -16,9 +16,11 @@ import 'package:fiveminutekanji/services/analytics/analytics_service.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_access.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_analytics.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_billing.dart';
+import 'package:fiveminutekanji/services/curriculum/curriculum_entitlement.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_products.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_repository.dart';
 import 'package:fiveminutekanji/services/daily_workload.dart';
+import 'package:fiveminutekanji/services/experiments/experiments.dart';
 import 'package:fiveminutekanji/services/notification_gateway.dart';
 import 'package:fiveminutekanji/services/reminder_scheduler.dart';
 
@@ -41,6 +43,8 @@ void main() {
     bool store = true,
     bool onboarded = true,
     MemoryProgressRepository? progress,
+    CurriculumCatalog catalog = _lifetimeOnly,
+    Map<String, String> experiments = const {},
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -49,7 +53,12 @@ void main() {
     if (onboarded) await completeOnboarding(saved);
     final client = _RecordingClient();
     final analytics = AnalyticsService(client: client);
-    final billing = _Billing(open: store);
+    final billing = _Billing(open: store, catalog: catalog);
+    final tests = Experiments(
+      source: _Source(experiments),
+      analytics: analytics,
+    );
+    await tests.start();
     final access = CurriculumAccess(
       progressRepository: saved,
       repository: MemoryCurriculumRepository(
@@ -70,6 +79,7 @@ void main() {
         progressRepository: saved,
         analytics: analytics,
         curriculumAccess: access,
+        experiments: tests,
         reminderScheduler: ReminderScheduler(
           gateway: FakeNotificationGateway(
             permissionStatus: NotificationPermission.notDetermined,
@@ -123,7 +133,7 @@ void main() {
   }
 
   Future<void> firstDay(WidgetTester tester) async {
-    for (final label in ['Get Started', "I'm new", 'Continue', 'Begin']) {
+    for (final label in newLearnerTaps) {
       await tap(tester, label);
     }
     await answerUntilDone(tester);
@@ -277,13 +287,96 @@ void main() {
     });
   });
 
+  group('plans', () {
+    testWidgets('yearly is picked first and says what it costs', (
+      tester,
+    ) async {
+      final app = await pumpApp(tester, catalog: _everyPlan);
+      await tap(tester, 'Free kanji');
+
+      // 39.99 against 12 x 6.99.
+      expect(find.text('SAVE 52%'), findsOneWidget);
+      expect(find.textContaining(r'$39.99 per year. Renews'), findsOneWidget);
+      await tap(tester, 'Unlock full version');
+      expect(app.billing.started, [fullCurriculumYearly]);
+      app.billing.updates.add([
+        CurriculumPurchaseUpdate(
+          productId: fullCurriculumYearly,
+          purchaseId: 'tx',
+          status: CurriculumPurchaseStatus.purchased,
+          verificationData: 'signed',
+          subscriptionState: MonthlySubscriptionState.active,
+          subscriptionExpiresAt: DateTime.now().add(const Duration(days: 365)),
+        ),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(app.access.unlocked, isTrue);
+      expect(find.byType(UnlockCurriculumScreen), findsNothing);
+      expect(app.client.named('purchase_completed').single, {
+        'product_id': fullCurriculumYearly,
+        'purchase_type': 'subscription',
+        'value': 39.99,
+        'currency': 'USD',
+        'placement': 'home',
+      });
+    });
+
+    testWidgets('picking lifetime drops the renewal text', (tester) async {
+      final app = await pumpApp(tester, catalog: _everyPlan);
+      await tap(tester, 'Free kanji');
+      await tap(tester, 'Lifetime');
+
+      expect(find.textContaining('Renews automatically'), findsNothing);
+      await tap(tester, 'Unlock full version');
+      expect(app.billing.started, [fullCurriculumUnlock]);
+      expect(app.client.named('exp_paywall_layout'), isEmpty);
+    });
+
+    testWidgets('a price test sells, and honours, the other product', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        catalog: _everyPlan,
+        experiments: {'lifetime_price': 'b', 'paywall_layout': 'lifetime_hero'},
+      );
+      await tap(tester, 'Free kanji');
+
+      expect(find.text(r'$79.99'), findsOneWidget);
+      expect(find.text(r'$99.99'), findsNothing);
+      expect(app.client.named('exp_lifetime_price'), [
+        {'variant': 'b'},
+      ]);
+      expect(app.client.named('exp_paywall_layout'), hasLength(1));
+      await tap(tester, 'Unlock full version');
+      expect(app.billing.started, [fullCurriculumUnlockB]);
+      app.billing.updates.add([
+        const CurriculumPurchaseUpdate(
+          productId: fullCurriculumUnlockB,
+          purchaseId: 'tx',
+          status: CurriculumPurchaseStatus.purchased,
+          verificationData: 'signed',
+        ),
+      ]);
+      await tester.pumpAndSettle();
+      expect(app.access.lifetimeOwned, isTrue);
+    });
+  });
+
   group('day one', () {
     testWidgets('ends with one skippable offer', (tester) async {
       final app = await pumpApp(tester, onboarded: false);
       await firstDay(tester);
 
       expect(find.text("You've learned your first 2 kanji"), findsOneWidget);
-      expect(find.textContaining('You have 38 more free.'), findsOneWidget);
+      expect(
+        find.text(
+          'You have 38 more free. Unlock the rest for your trip to Japan now, '
+          'or keep going and decide later.',
+        ),
+        findsOneWidget,
+      );
       expect(app.client.named('onboarding_completed'), hasLength(1));
       expect(app.client.named('paywall_viewed'), [
         {'placement': 'day_one'},
@@ -292,6 +385,38 @@ void main() {
       await tap(tester, 'Continue with free kanji');
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.byType(UnlockCurriculumScreen), findsNothing);
+    });
+
+    testWidgets('makes no offer when the test says so', (tester) async {
+      final app = await pumpApp(
+        tester,
+        onboarded: false,
+        experiments: {'day_one_offer': 'false'},
+      );
+      await firstDay(tester);
+
+      expect(find.byType(UnlockCurriculumScreen), findsNothing);
+      expect(app.client.named('exp_day_one_offer'), [
+        {'variant': 'false'},
+      ]);
+    });
+
+    testWidgets('a new learner can be given another free limit', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        onboarded: false,
+        experiments: {'free_kanji_limit': '25'},
+      );
+      for (final label in newLearnerTaps.take(newLearnerTaps.length - 1)) {
+        await tap(tester, label);
+      }
+      expect(
+        find.textContaining('Your first 25 new kanji are free'),
+        findsOneWidget,
+      );
+      expect(app.access.freeLimit, 25);
     });
 
     testWidgets('offers nothing without a price', (tester) async {
@@ -310,6 +435,59 @@ void main() {
       expect(find.byType(UnlockCurriculumScreen), findsNothing);
     });
   });
+}
+
+const _lifetimeOnly = CurriculumCatalog(
+  lifetime: CurriculumProduct(
+    id: fullCurriculumUnlock,
+    price: r'$59.99',
+    raw: Object(),
+    amount: 59.99,
+    currency: 'USD',
+  ),
+);
+
+const _everyPlan = CurriculumCatalog(
+  lifetime: CurriculumProduct(
+    id: fullCurriculumUnlock,
+    price: r'$99.99',
+    raw: Object(),
+    amount: 99.99,
+    currency: 'USD',
+  ),
+  lifetimeB: CurriculumProduct(
+    id: fullCurriculumUnlockB,
+    price: r'$79.99',
+    raw: Object(),
+    amount: 79.99,
+    currency: 'USD',
+  ),
+  monthly: CurriculumProduct(
+    id: fullCurriculumMonthly,
+    price: r'$6.99',
+    raw: Object(),
+    amount: 6.99,
+    currency: 'USD',
+  ),
+  yearly: CurriculumProduct(
+    id: fullCurriculumYearly,
+    price: r'$39.99',
+    raw: Object(),
+    amount: 39.99,
+    currency: 'USD',
+  ),
+);
+
+class _Source implements ExperimentSource {
+  _Source(this.values);
+
+  final Map<String, String> values;
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  String? read(String key) => values[key];
 }
 
 class _Harness {
@@ -335,27 +513,24 @@ class _RecordingClient extends AnalyticsClient {
 }
 
 class _Billing extends UnavailableCurriculumBilling {
-  _Billing({required this.open});
+  _Billing({required this.open, required this.catalog});
 
   final bool open;
+  final CurriculumCatalog catalog;
+  final started = <String>[];
   final updates = StreamController<List<CurriculumPurchaseUpdate>>.broadcast();
 
   @override
   Future<bool> isAvailable() async => open;
 
   @override
-  Future<CurriculumCatalog> loadCatalog() async => const CurriculumCatalog(
-    lifetime: CurriculumProduct(
-      id: fullCurriculumUnlock,
-      price: r'$59.99',
-      raw: Object(),
-      amount: 59.99,
-      currency: 'USD',
-    ),
-  );
+  Future<CurriculumCatalog> loadCatalog() async => catalog;
 
   @override
-  Future<bool> startPurchase(CurriculumProduct product) async => true;
+  Future<bool> startPurchase(CurriculumProduct product) async {
+    started.add(product.id);
+    return true;
+  }
 
   @override
   Stream<List<CurriculumPurchaseUpdate>> get purchaseUpdates => updates.stream;

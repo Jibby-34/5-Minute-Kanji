@@ -143,6 +143,22 @@ void main() {
     expect(current.expiresAt!.isAfter(now), isTrue);
   });
 
+  test('a refunded year does not hide a month bought after it', () {
+    (DateTime, bool)? pick(List<(DateTime, bool)> periods) => decidingPeriod(
+      periods,
+      now: now,
+      expiresAt: (period) => period.$1,
+      refunded: (period) => period.$2,
+    );
+    final year = (now.add(const Duration(days: 300)), true);
+    final month = (now.add(const Duration(days: 20)), false);
+    final old = (now.subtract(const Duration(days: 20)), false);
+
+    expect(pick([year, month, old]), month);
+    expect(pick([old, year]), year);
+    expect(pick([]), isNull);
+  });
+
   test('a one month billing period lands on the same day next month', () {
     expect(
       addBillingPeriod(DateTime.utc(2026, 6, 15, 8), 'P1M'),
@@ -250,7 +266,7 @@ void main() {
         clock: () => now,
       );
       await access.ensureLoaded();
-      await access.buyMonthly();
+      await access.buy(plan: CurriculumPlan.monthly);
       expect(events.started, [fullCurriculumMonthly]);
       expect(access.unlocked, isFalse);
 
@@ -290,12 +306,9 @@ void main() {
       );
       await pumpEventQueue();
       expect(access.lifetimeOwned, isTrue);
-      expect(access.promptCancelMonthly, isTrue);
-      expect(access.notice, CurriculumNotice.cancelMonthly);
-      expect(
-        access.purchaseMessage,
-        contains('Cancel the monthly subscription'),
-      );
+      expect(access.promptCancelSubscription, isTrue);
+      expect(access.notice, CurriculumNotice.cancelSubscription);
+      expect(access.purchaseMessage, contains('Cancel the subscription'));
     },
   );
 

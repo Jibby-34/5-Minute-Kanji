@@ -20,7 +20,7 @@ enum CurriculumNotice {
   failed,
   nothingToRestore,
   cancelled,
-  cancelMonthly,
+  cancelSubscription,
 }
 
 enum StoreReachability { unknown, available, unavailable }
@@ -63,8 +63,8 @@ class CurriculumAccess extends ChangeNotifier {
   Future<void>? _loading;
   StreamSubscription<List<CurriculumPurchaseUpdate>>? _updates;
   CurriculumRecord _record = const CurriculumRecord();
-  CurriculumProduct? _lifetimeProduct;
-  CurriculumProduct? _monthlyProduct;
+  CurriculumCatalog _catalog = const CurriculumCatalog();
+  bool _useLifetimeB = false;
   CurriculumActivity _activity = CurriculumActivity.idle;
   CurriculumNotice _notice = CurriculumNotice.none;
   String? _purchaseMessage;
@@ -80,6 +80,9 @@ class CurriculumAccess extends ChangeNotifier {
   String? _checkoutPlacement;
 
   bool get isLoaded => _loaded;
+
+  /// Kanji this install can learn for free.
+  int get freeLimit => _record.freeLimit ?? freeKanjiLimit;
 
   /// Lifetime purchase. This stays true after a monthly subscription ends.
   bool get lifetimeOwned => _record.unlocked;
@@ -97,7 +100,7 @@ class CurriculumAccess extends ChangeNotifier {
   bool get subscriptionActive => entitlement.subscriptionGrantsAccess(clock());
 
   /// Lifetime was bought while the monthly subscription still grants access.
-  bool get promptCancelMonthly => lifetimeOwned && subscriptionActive;
+  bool get promptCancelSubscription => lifetimeOwned && subscriptionActive;
 
   bool get storeUnavailable => _store == StoreReachability.unavailable;
 
@@ -108,14 +111,14 @@ class CurriculumAccess extends ChangeNotifier {
   Set<String> get studiedIds => Set.unmodifiable(_record.studiedIds);
 
   bool get canLearnNewKanji =>
-      _loaded && (unlocked || studiedCount < freeKanjiLimit);
+      _loaded && (unlocked || studiedCount < freeLimit);
 
   /// New kanji that can still be learned, or null when there is no limit.
   int? get newKanjiLeft =>
-      unlocked ? null : math.max(0, freeKanjiLimit - studiedCount);
+      unlocked ? null : math.max(0, freeLimit - studiedCount);
 
   bool get trialLimitReached =>
-      _loaded && !unlocked && studiedCount >= freeKanjiLimit;
+      _loaded && !unlocked && studiedCount >= freeLimit;
 
   /// The free kanji are used up and the one-time offer has not been shown.
   bool get limitOfferDue => trialLimitReached && !_record.limitOfferShown;
@@ -123,23 +126,55 @@ class CurriculumAccess extends ChangeNotifier {
   bool canIntroduce(String cardId) {
     if (!_loaded || cardId.isEmpty) return false;
     if (unlocked || _record.studiedIds.contains(cardId)) return true;
-    return studiedCount < freeKanjiLimit;
+    return studiedCount < freeLimit;
   }
 
   String get trialProgressLabel =>
-      '$studiedCount / $freeKanjiLimit free kanji learned';
+      '$studiedCount / $freeLimit free kanji learned';
 
-  String? get localizedPrice => _priceOf(_lifetimeProduct);
+  String? get localizedPrice => priceOf(CurriculumPlan.lifetime);
 
-  String? get monthlyPrice => _priceOf(_monthlyProduct);
+  /// Whether the store sells a second lifetime price to test.
+  bool get hasLifetimePriceTest =>
+      _catalog.lifetime != null && _catalog.lifetimeB != null;
 
-  String? _priceOf(CurriculumProduct? product) {
-    final price = product?.price.trim();
+  /// Which lifetime product this install is offered. Does not notify: the
+  /// paywall sets it before it first builds.
+  void offerLifetimeB(bool value) => _useLifetimeB = value;
+
+  String productIdFor(CurriculumPlan plan) {
+    if (plan == CurriculumPlan.lifetime &&
+        _useLifetimeB &&
+        _catalog.lifetimeB != null) {
+      return fullCurriculumUnlockB;
+    }
+    return plan.productId;
+  }
+
+  /// The store's price for [plan], or null until the store sends one.
+  String? priceOf(CurriculumPlan plan) {
+    final price = _cachedProduct(productIdFor(plan))?.price.trim();
     if (price == null || price.isEmpty) return null;
     return price;
   }
 
-  bool get priceLoaded => localizedPrice != null;
+  /// At least one plan can be bought.
+  bool get priceLoaded =>
+      CurriculumPlan.values.any((plan) => priceOf(plan) != null);
+
+  /// How much less a year costs on the yearly plan than on the monthly one,
+  /// as a whole percentage. Null when the store has not sent both prices, or
+  /// when there is no saving to claim.
+  int? get yearlySavingsPercent {
+    final yearly = _catalog.yearly;
+    final monthly = _catalog.monthly;
+    final yearCost = yearly?.amount;
+    final monthCost = monthly?.amount;
+    if (yearCost == null || monthCost == null || monthCost <= 0) return null;
+    if (yearly?.currency != monthly?.currency) return null;
+    final saved = ((1 - yearCost / (monthCost * 12)) * 100).floor();
+    return saved > 0 ? saved : null;
+  }
 
   /// Dialog action. Includes the store price when the product has loaded.
   String get purchaseButtonLabel {
@@ -148,17 +183,19 @@ class CurriculumAccess extends ChangeNotifier {
     return 'Unlock full version · $price';
   }
 
-  String get monthlyButtonLabel {
-    final price = monthlyPrice;
-    if (price == null) return 'Subscribe monthly';
-    return 'Subscribe monthly · $price';
-  }
-
-  String get monthlyDisclosure {
-    final price = monthlyPrice;
-    final cost = price == null
-        ? 'The monthly price will appear when the store responds.'
-        : '$price per month.';
+  /// What the store charges and when, for the subscriptions on screen.
+  String subscriptionDisclosure(Iterable<CurriculumPlan> plans) {
+    final costs = [
+      for (final plan in plans)
+        if (priceOf(plan) case final price?)
+          if (plan == CurriculumPlan.yearly)
+            '$price per year'
+          else if (plan == CurriculumPlan.monthly)
+            '$price per month',
+    ];
+    final cost = costs.isEmpty
+        ? 'The subscription price will appear when the store responds.'
+        : '${costs.join(' or ')}.';
     final store = defaultTargetPlatform == TargetPlatform.android
         ? 'Google Play'
         : 'App Store';
@@ -211,7 +248,7 @@ class CurriculumAccess extends ChangeNotifier {
       if (_record.studiedIds.contains(cardId)) {
         return const StudyRecordResult(allowed: true, newlyRecorded: false);
       }
-      if (!unlocked && _record.studiedIds.length >= freeKanjiLimit) {
+      if (!unlocked && _record.studiedIds.length >= freeLimit) {
         return StudyRecordResult.blocked;
       }
       final next = _record.copyWith(
@@ -219,7 +256,7 @@ class CurriculumAccess extends ChangeNotifier {
       );
       await repository.write(next);
       _record = next;
-      if (!unlocked && studiedCount == freeKanjiLimit) {
+      if (!unlocked && studiedCount == freeLimit) {
         analytics.freeLimitReached();
       }
       _notify();
@@ -242,6 +279,20 @@ class CurriculumAccess extends ChangeNotifier {
     });
   }
 
+  /// Settles how many free kanji a new install gets. Asked once, as
+  /// onboarding starts: whoever has a number, or has started learning, keeps
+  /// what they were given.
+  Future<void> adoptFreeLimit(int limit) async {
+    await ensureLoaded();
+    await _lock.run(() async {
+      if (_record.freeLimit != null || _record.studiedIds.isNotEmpty) return;
+      final next = _record.copyWith(freeLimit: limit);
+      await repository.write(next);
+      _record = next;
+      _notify();
+    });
+  }
+
   /// Remembers that the offer behind [limitOfferDue] was shown.
   Future<void> markLimitOfferShown() async {
     await ensureLoaded();
@@ -255,16 +306,15 @@ class CurriculumAccess extends ChangeNotifier {
 
   /// Opens the native purchase sheet. [unlocked] stays false until the store
   /// reports a verified purchase. [placement] names the paywall for analytics.
-  Future<void> buy({String? placement}) =>
-      _buy(fullCurriculumUnlock, placement);
-
-  Future<void> buyMonthly({String? placement}) =>
-      _buy(fullCurriculumMonthly, placement);
+  Future<void> buy({
+    CurriculumPlan plan = CurriculumPlan.lifetime,
+    String? placement,
+  }) => _buy(productIdFor(plan), placement);
 
   Future<void> _buy(String productId, String? placement) async {
     if (_disposed || purchaseInProgress) return;
-    if (productId == fullCurriculumUnlock && lifetimeOwned) return;
-    if (productId == fullCurriculumMonthly &&
+    if (lifetimeProductIds.contains(productId) && lifetimeOwned) return;
+    if (subscriptionProductIds.contains(productId) &&
         (lifetimeOwned || subscriptionActive)) {
       return;
     }
@@ -401,8 +451,7 @@ class CurriculumAccess extends ChangeNotifier {
       _store = StoreReachability.available;
       final catalog = await billing.loadCatalog();
       if (_disposed) return;
-      _lifetimeProduct = catalog.lifetime;
-      _monthlyProduct = catalog.monthly;
+      _catalog = catalog;
       _productsFailed = catalog.isEmpty;
       _notify();
       await _applyEntitlementQuery();
@@ -470,12 +519,12 @@ class CurriculumAccess extends ChangeNotifier {
   ) async {
     for (final reported in updates) {
       final update = _named(reported);
-      if (!update.isFullCurriculum && !update.isMonthly) continue;
+      if (!update.isFullCurriculum && !update.isSubscription) continue;
       if (update.grantsEntitlement) {
         await _grantLifetime(update);
         continue;
       }
-      if (update.isMonthly && _isSubscriptionLapse(update)) {
+      if (update.isSubscription && _isSubscriptionLapse(update)) {
         await _applySubscriptionUpdate(update, grants: false);
         continue;
       }
@@ -565,9 +614,9 @@ class CurriculumAccess extends ChangeNotifier {
     if (newlyOwned) _reportVerified(update);
     _activity = CurriculumActivity.idle;
     if (entitlement.subscriptionGrantsAccess(clock())) {
-      _notice = CurriculumNotice.cancelMonthly;
+      _notice = CurriculumNotice.cancelSubscription;
       _purchaseMessage =
-          'Lifetime is unlocked. Cancel the monthly subscription in your '
+          'Lifetime is unlocked. Cancel the subscription in your '
           'store account settings so you are not billed again. It can\'t be '
           'cancelled from inside the app.';
     } else {
@@ -652,9 +701,12 @@ class CurriculumAccess extends ChangeNotifier {
   }
 
   CurriculumProduct? _cachedProduct(String productId) {
-    return productId == fullCurriculumMonthly
-        ? _monthlyProduct
-        : _lifetimeProduct;
+    return switch (productId) {
+      fullCurriculumMonthly => _catalog.monthly,
+      fullCurriculumYearly => _catalog.yearly,
+      fullCurriculumUnlockB => _catalog.lifetimeB,
+      _ => _catalog.lifetime,
+    };
   }
 
   Future<CurriculumProduct?> _productOrLoad(String productId) async {
@@ -662,8 +714,12 @@ class CurriculumAccess extends ChangeNotifier {
     if (existing != null) return existing;
     try {
       final catalog = await billing.loadCatalog();
-      _lifetimeProduct = catalog.lifetime ?? _lifetimeProduct;
-      _monthlyProduct = catalog.monthly ?? _monthlyProduct;
+      _catalog = CurriculumCatalog(
+        lifetime: catalog.lifetime ?? _catalog.lifetime,
+        lifetimeB: catalog.lifetimeB ?? _catalog.lifetimeB,
+        monthly: catalog.monthly ?? _catalog.monthly,
+        yearly: catalog.yearly ?? _catalog.yearly,
+      );
       _productsFailed = catalog.isEmpty;
       _notify();
       return _cachedProduct(productId);

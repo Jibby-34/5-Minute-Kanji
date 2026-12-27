@@ -24,6 +24,7 @@ import 'services/curriculum/curriculum_access.dart';
 import 'services/curriculum/curriculum_analytics.dart';
 import 'services/curriculum/curriculum_billing.dart';
 import 'services/curriculum/curriculum_repository.dart';
+import 'services/experiments/experiments.dart';
 import 'services/mark_as_known.dart';
 import 'services/onboarding_service.dart';
 import 'services/placement_service.dart';
@@ -42,7 +43,9 @@ class FiveMinuteKanjiApp extends StatelessWidget {
     this.curriculumAccess,
     this.importPackageReader,
     AnalyticsService? analytics,
-  }) : analytics = analytics ?? AnalyticsService();
+    Experiments? experiments,
+  }) : analytics = analytics ?? AnalyticsService(),
+       experiments = experiments ?? Experiments();
 
   final KanjiRepository kanjiRepository;
   final ProgressRepository progressRepository;
@@ -58,6 +61,9 @@ class FiveMinuteKanjiApp extends StatelessWidget {
   /// No-op until Firebase is configured. Tests can pass a recording client.
   final AnalyticsService analytics;
 
+  /// A/B test values. Defaults only, unless one was started.
+  final Experiments experiments;
+
   /// Platform file picker for Anki packages. Tests pass a reader that never opens one.
   final ImportPackageReader? importPackageReader;
 
@@ -66,6 +72,7 @@ class FiveMinuteKanjiApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<AnalyticsService>.value(value: analytics),
+        Provider<Experiments>.value(value: experiments),
         Provider<ReminderScheduler?>.value(value: reminderScheduler),
         Provider<KanjiRepository>.value(value: kanjiRepository),
         Provider<ProgressRepository>.value(value: progressRepository),
@@ -159,7 +166,7 @@ class FiveMinuteKanjiApp extends StatelessWidget {
   }
 }
 
-/// Asks the store for the lifetime unlock and monthly subscription again
+/// Asks the store for the lifetime unlock and subscriptions again
 /// when the app returns to the foreground. Launch already refreshes once.
 class _EntitlementRefresh extends StatefulWidget {
   const _EntitlementRefresh({required this.child});

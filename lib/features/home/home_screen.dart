@@ -9,7 +9,6 @@ import '../../core/utils/time_format.dart';
 import '../../widgets/hanko_seal.dart';
 import '../../widgets/streak_mark.dart';
 import '../../services/analytics/analytics_scope.dart';
-import '../../services/curriculum/curriculum_products.dart';
 import '../kanji_list/kanji_list_screen.dart';
 import '../onboarding/reminder_prompt_screen.dart';
 import '../purchase/unlock_curriculum_screen.dart';
@@ -230,7 +229,7 @@ class _HomeBody extends StatelessWidget {
         else if (done && freeLearned != null)
           _FreeKanjiBar(
             learned: freeLearned,
-            limit: freeKanjiLimit,
+            limit: home.freeLimit,
             onTap: onOpenPaywall,
           ),
         if (action != null)

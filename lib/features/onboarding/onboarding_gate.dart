@@ -9,6 +9,8 @@ import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_scope.dart';
 import '../../services/analytics/onboarding_completion.dart';
 import '../../services/curriculum/curriculum_access.dart';
+import '../../services/curriculum/curriculum_products.dart';
+import '../../services/experiments/experiments.dart';
 import '../../services/notification_gateway.dart';
 import '../../services/onboarding_service.dart';
 import '../../services/placement_service.dart';
@@ -18,9 +20,11 @@ import '../home/home_screen.dart';
 import '../placement/placement_screen.dart';
 import '../purchase/unlock_curriculum_screen.dart';
 import '../review/review_screen.dart';
+import 'about_you_screen.dart';
 import 'daily_goal_screen.dart';
 import 'first_session_complete_screen.dart';
 import 'reminder_prompt_screen.dart';
+import 'study_plan_screen.dart';
 import 'welcome_screen.dart';
 
 /// App root. Resumes the first-launch flow at whatever step it reached, and
@@ -46,6 +50,15 @@ class _OnboardingGateState extends State<OnboardingGate> {
   /// pushed over it.
   bool _holdHome = false;
 
+  /// The plan to show between choosing a daily goal and the first lesson.
+  /// Not a stored stage: reopening the app goes straight to the lesson.
+  StudyPlanScreen? _plan;
+
+  /// Kanji brought over from WaniKani or Anki.
+  int _importedCount = 0;
+
+  bool _starting = false;
+
   @override
   void initState() {
     super.initState();
@@ -64,11 +77,26 @@ class _OnboardingGateState extends State<OnboardingGate> {
         // questions.
         stage = await onboarding.advanceTo(OnboardingStage.placementCompleted);
       }
+      if (stage == OnboardingStage.placementCompleted) {
+        _importedCount = (await onboarding.startingKanji()).imported;
+      }
     } catch (_) {
       // Never let a storage failure lock the user out of the app.
       stage = OnboardingStage.completed;
     }
+    if (mounted && stage != OnboardingStage.completed) _reportStep(stage);
     _apply(stage);
+  }
+
+  /// The questions report their own pages. Later stages have events already.
+  void _reportStep(OnboardingStage stage) {
+    final step = switch (stage) {
+      OnboardingStage.notStarted => 'welcome',
+      OnboardingStage.placementInProgress => 'level',
+      OnboardingStage.placementCompleted => 'daily_goal',
+      _ => null,
+    };
+    if (step != null) readAnalytics(context).onboardingStepViewed(step: step);
   }
 
   Future<OnboardingStage> _advance(OnboardingStage stage) {
@@ -85,42 +113,93 @@ class _OnboardingGateState extends State<OnboardingGate> {
   }
 
   Future<void> _getStarted() async {
+    if (_starting) return;
+    _starting = true;
     readAnalytics(context).onboardingStarted();
-    _apply(await _advance(OnboardingStage.placementInProgress));
-  }
-
-  Future<void> _finishPlacement() async {
-    _apply(await _advance(OnboardingStage.placementCompleted));
-  }
-
-  /// A confirmed import has already stored schedules. Save the recommended
-  /// daily goal so today's lesson can be planned, then open that lesson.
-  /// The goal can be changed later in Settings.
-  Future<void> _enterFirstLessonAfterImport() async {
-    readAnalytics(context).onboardingImportCompleted();
-    try {
-      await context.read<OnboardingService>().selectDailyGoal(
-        DailyGoal.recommended,
-      );
-      if (!mounted) return;
-      await context.read<HomeController>().load(showLoading: false);
-    } catch (_) {
-      if (!mounted) return;
-      _apply(await _advance(OnboardingStage.placementCompleted));
-      return;
-    }
+    await _settleFreeLimit();
     if (!mounted) return;
-    _apply(OnboardingStage.dailyGoalSelected);
+    _apply(await _advance(OnboardingStage.aboutYou));
+  }
+
+  /// The number of free kanji is part of what a new learner is told, so it is
+  /// fixed before the first screen that mentions it.
+  Future<void> _settleFreeLimit() async {
+    final experiments = readExperiments(context);
+    final access = context.read<CurriculumAccess?>();
+    if (access == null) return;
+    try {
+      await experiments.ready();
+      await access.adoptFreeLimit(experiments.freeKanjiLimit ?? freeKanjiLimit);
+    } catch (_) {
+      // The usual number applies.
+    }
+  }
+
+  Future<void> _finishAboutYou() async {
+    final needsPlacement = await context.read<PlacementService>().isRequired();
+    await _enter(
+      needsPlacement
+          ? OnboardingStage.placementInProgress
+          : OnboardingStage.placementCompleted,
+    );
+  }
+
+  Future<void> _finishPlacement() => _enter(OnboardingStage.placementCompleted);
+
+  Future<void> _enter(OnboardingStage next) async {
+    final stage = await _advance(next);
+    if (!mounted) return;
+    _reportStep(stage);
+    _apply(stage);
+  }
+
+  /// A confirmed import has already stored schedules, so there is no level
+  /// left to find. How much of it to review a day is still theirs to choose.
+  Future<void> _finishImport() async {
+    readAnalytics(context).onboardingImportCompleted();
+    final starting = await context.read<OnboardingService>().startingKanji();
+    if (!mounted) return;
+    _importedCount = starting.imported;
+    await _enter(OnboardingStage.placementCompleted);
   }
 
   Future<void> _selectGoal(DailyGoal goal) async {
-    await context.read<OnboardingService>().selectDailyGoal(goal);
+    final onboarding = context.read<OnboardingService>();
+    await onboarding.selectDailyGoal(goal);
     if (!mounted) return;
-    readAnalytics(
-      context,
-    ).onboardingGoalSelected(dailyGoalMinutes: goal.minutes);
+    final analytics = readAnalytics(context);
+    analytics.onboardingGoalSelected(dailyGoalMinutes: goal.minutes);
     _refreshHome();
+
+    final reason = await _reason();
+    final starting = await onboarding.startingKanji();
+    if (!mounted) return;
+    final access = context.read<CurriculumAccess?>();
+    analytics.onboardingStepViewed(step: 'plan');
+    setState(() {
+      _plan = StudyPlanScreen(
+        minutes: goal.minutes,
+        newPerDay: onboarding.newKanjiPerDayFor(goal),
+        reason: reason,
+        knownCount: starting.known,
+        freeKanji: access == null || access.unlocked ? null : access.freeLimit,
+        onBegin: _begin,
+      );
+    });
+  }
+
+  void _begin() {
+    if (_plan == null) return;
+    _plan = null;
     _apply(OnboardingStage.dailyGoalSelected);
+  }
+
+  Future<LearningReason?> _reason() async {
+    try {
+      return (await context.read<OnboardingService>().progress()).reason;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Today's workload has changed. Deliberately not awaited: a reload also
@@ -220,7 +299,16 @@ class _OnboardingGateState extends State<OnboardingGate> {
   Future<void> _offerFullVersion() async {
     final access = context.read<CurriculumAccess>();
     if (!access.isLoaded || access.unlocked || !access.priceLoaded) return;
-    await openPaywall(context, PaywallPlacement.dayOne);
+    if (!readExperiments(context).dayOneOffer) return;
+    final onboarding = context.read<OnboardingService>();
+    final reason = await _reason();
+    final starting = await onboarding.startingKanji();
+    if (!mounted) return;
+    await openPaywall(
+      context,
+      PaywallPlacement.dayOne,
+      learner: PaywallLearner(reason: reason, importedCount: starting.imported),
+    );
     if (mounted) _refreshHome();
   }
 
@@ -280,15 +368,19 @@ class _OnboardingGateState extends State<OnboardingGate> {
       );
     }
 
+    if (_plan case final plan?) return plan;
+
     return switch (stage) {
       OnboardingStage.notStarted => WelcomeScreen(onGetStarted: _getStarted),
+      OnboardingStage.aboutYou => AboutYouScreen(onDone: _finishAboutYou),
       OnboardingStage.placementInProgress => PlacementScreen(
         onFinished: _finishPlacement,
         skipResultsForNewLearner: true,
-        onImported: _enterFirstLessonAfterImport,
+        onImported: _finishImport,
       ),
       OnboardingStage.placementCompleted => DailyGoalScreen(
         onSelected: _selectGoal,
+        importedCount: _importedCount,
       ),
       OnboardingStage.dailyGoalSelected ||
       OnboardingStage.firstSessionCompleted ||

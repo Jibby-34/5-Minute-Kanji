@@ -302,95 +302,115 @@ void main() {
     expect(find.textContaining("didn't accept that token"), findsOneWidget);
   });
 
-  testWidgets('a confirmed import opens the first lesson', (tester) async {
-    usePhone(tester);
-    final progress = MemoryProgressRepository();
-    await startPlacementStep(progress);
-    final kanji = FakeKanjiRepository([
-      testCard('sun', character: '日', keyword: 'sun', difficulty: 40),
-      testCard('moon', character: '月', keyword: 'moon', difficulty: 10),
-    ]);
+  testWidgets(
+    'a confirmed import leads to the goal, the plan and the first lesson',
+    (tester) async {
+      usePhone(tester);
+      final progress = MemoryProgressRepository();
+      await startPlacementStep(progress);
+      final kanji = FakeKanjiRepository([
+        testCard('sun', character: '日', keyword: 'sun', difficulty: 40),
+        testCard('moon', character: '月', keyword: 'moon', difficulty: 10),
+      ]);
 
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          Provider<KanjiRepository>.value(value: kanji),
-          Provider<ProgressRepository>.value(value: progress),
-          Provider<SrsScheduler>.value(value: const SrsEngine()),
-          Provider(
-            create: (_) => ImportService(
-              kanjiRepository: kanji,
-              progressRepository: progress,
-              importers: [
-                WaniKaniImporter(
-                  api: WaniKaniApi(
-                    transport: _Pages({
-                      '/v2/assignments': [_futureAssignment],
-                      '/v2/subjects': [_subject],
-                      '/v2/review_statistics': const <Object?>[],
-                    }),
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<KanjiRepository>.value(value: kanji),
+            Provider<ProgressRepository>.value(value: progress),
+            Provider<SrsScheduler>.value(value: const SrsEngine()),
+            Provider(
+              create: (_) => ImportService(
+                kanjiRepository: kanji,
+                progressRepository: progress,
+                importers: [
+                  WaniKaniImporter(
+                    api: WaniKaniApi(
+                      transport: _Pages({
+                        '/v2/assignments': [_futureAssignment],
+                        '/v2/subjects': [_subject],
+                        '/v2/review_statistics': const <Object?>[],
+                      }),
+                    ),
                   ),
-                ),
-                const AnkiImporter(),
-              ],
+                  const AnkiImporter(),
+                ],
+              ),
             ),
-          ),
-          Provider(
-            create: (context) => MarkAsKnownService(
-              progressRepository: progress,
-              srsEngine: context.read<SrsScheduler>(),
-              kanjiRepository: kanji,
+            Provider(
+              create: (context) => MarkAsKnownService(
+                progressRepository: progress,
+                srsEngine: context.read<SrsScheduler>(),
+                kanjiRepository: kanji,
+              ),
             ),
-          ),
-          Provider(
-            create: (context) => PlacementService(
-              kanjiRepository: kanji,
-              progressRepository: progress,
-              markAsKnown: context.read<MarkAsKnownService>(),
+            Provider(
+              create: (context) => PlacementService(
+                kanjiRepository: kanji,
+                progressRepository: progress,
+                markAsKnown: context.read<MarkAsKnownService>(),
+              ),
             ),
+            Provider(
+              create: (_) => OnboardingService(progressRepository: progress),
+            ),
+            ChangeNotifierProvider(
+              create: (_) => HomeController(
+                kanjiRepository: kanji,
+                progressRepository: progress,
+              )..load(),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const OnboardingGate(),
           ),
-          Provider(
-            create: (_) => OnboardingService(progressRepository: progress),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => HomeController(
-              kanjiRepository: kanji,
-              progressRepository: progress,
-            )..load(),
-          ),
-        ],
-        child: MaterialApp(theme: AppTheme.light, home: const OnboardingGate()),
-      ),
-    );
-    await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await openWaniKani(tester);
-    await tester.enterText(
-      find.byKey(ImportDetailsStep.tokenFieldKey),
-      'test-token-123456',
-    );
-    await tester.pump();
-    await tester.tap(find.text('Review import'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Import'));
-    await tester.pumpAndSettle();
+      await openWaniKani(tester);
+      await tester.enterText(
+        find.byKey(ImportDetailsStep.tokenFieldKey),
+        'test-token-123456',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Review import'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Import'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Practice Writing'), findsOneWidget);
-    expect(find.text('moon'), findsOneWidget);
-    expect(find.text('Imported 1 kanji.'), findsNothing);
-    expect(find.text('How long each day?'), findsNothing);
-    expect(find.text(ImportScreen.title), findsNothing);
-    expect((await progress.getSettings()).dailyStudyMinutes, 5);
-    expect((await progress.getSchedule('sun'))!.imported, isTrue);
+      // The time is theirs to choose, and the plan says what came along.
+      expect(
+        find.text('Bring your progress, not your backlog.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('1 kanji came over.'), findsOneWidget);
+      await tester.tap(find.text('10 minutes'));
+      await tester.pump();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 kanji you already know'), findsOneWidget);
+      await tester.tap(find.text('Begin'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
+      expect(find.text('Practice Writing'), findsOneWidget);
+      expect(find.text('moon'), findsOneWidget);
+      expect(find.text('Imported 1 kanji.'), findsNothing);
+      expect(find.text('How long each day?'), findsNothing);
+      expect(find.text(ImportScreen.title), findsNothing);
+      expect((await progress.getSettings()).dailyStudyMinutes, 10);
+      expect((await progress.getSchedule('sun'))!.imported, isTrue);
 
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text(ImportScreen.title), findsNothing);
-    expect(find.text('Review import'), findsNothing);
-    expect(find.byKey(ImportDetailsStep.tokenFieldKey), findsNothing);
-  });
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text(ImportScreen.title), findsNothing);
+      expect(find.text('Review import'), findsNothing);
+      expect(find.byKey(ImportDetailsStep.tokenFieldKey), findsNothing);
+    },
+  );
 }
 
 class _Flow extends StatefulWidget {

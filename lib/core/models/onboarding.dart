@@ -4,6 +4,9 @@
 /// mid-onboarding resumes instead of starting over.
 enum OnboardingStage {
   notStarted,
+
+  /// Why they are learning, and what got in the way before.
+  aboutYou,
   placementInProgress,
   placementCompleted,
   dailyGoalSelected,
@@ -18,6 +21,38 @@ enum OnboardingStage {
   }
 
   bool isAtLeast(OnboardingStage other) => index >= other.index;
+}
+
+/// Why someone is learning kanji. Shapes a few words, never the curriculum.
+enum LearningReason {
+  travel("I'm going to Japan"),
+  jlpt("I'm taking the JLPT"),
+  reading('I want to read manga or books'),
+  living('I live in Japan'),
+  curious('I just like kanji');
+
+  const LearningReason(this.label);
+
+  final String label;
+
+  static LearningReason? fromName(Object? name) =>
+      values.where((reason) => reason.name == name).firstOrNull;
+}
+
+/// What made kanji hard before.
+enum StudyObstacle {
+  pileUp('My reviews piled up'),
+  forgetting('I kept forgetting them'),
+  writing('I could read them, not write them'),
+  time("I couldn't find the time"),
+  starting("Nothing yet, I'm just starting");
+
+  const StudyObstacle(this.label);
+
+  final String label;
+
+  static StudyObstacle? fromName(Object? name) =>
+      values.where((obstacle) => obstacle.name == name).firstOrNull;
 }
 
 /// One-time pointers shown inside the real learning screen.
@@ -48,12 +83,16 @@ class OnboardingProgress {
   const OnboardingProgress({
     this.stage = OnboardingStage.notStarted,
     this.seenHints = const {},
+    this.reason,
+    this.obstacle,
   });
 
   static const empty = OnboardingProgress();
 
   final OnboardingStage stage;
   final Set<OnboardingHint> seenHints;
+  final LearningReason? reason;
+  final StudyObstacle? obstacle;
 
   bool get isComplete => stage == OnboardingStage.completed;
 
@@ -62,10 +101,14 @@ class OnboardingProgress {
   OnboardingProgress copyWith({
     OnboardingStage? stage,
     Set<OnboardingHint>? seenHints,
+    LearningReason? reason,
+    StudyObstacle? obstacle,
   }) {
     return OnboardingProgress(
       stage: stage ?? this.stage,
       seenHints: seenHints ?? this.seenHints,
+      reason: reason ?? this.reason,
+      obstacle: obstacle ?? this.obstacle,
     );
   }
 
@@ -83,6 +126,8 @@ class OnboardingProgress {
     return {
       'stage': stage.name,
       'seenHints': [for (final hint in seenHints) hint.name],
+      if (reason != null) 'reason': reason!.name,
+      if (obstacle != null) 'obstacle': obstacle!.name,
     };
   }
 
@@ -100,6 +145,8 @@ class OnboardingProgress {
       return OnboardingProgress(
         stage: OnboardingStage.fromName(json['stage'] as String?),
         seenHints: hints,
+        reason: LearningReason.fromName(json['reason']),
+        obstacle: StudyObstacle.fromName(json['obstacle']),
       );
     } catch (_) {
       return empty;

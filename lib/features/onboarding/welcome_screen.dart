@@ -11,9 +11,9 @@ class WelcomeScreen extends StatelessWidget {
 
   final VoidCallback onGetStarted;
 
-  static const title = 'Kanji study that fits your day.';
+  static const title = 'Kanji reviews pile up. Yours will fit in 5 minutes.';
   static const subtitle =
-      "Make the most of your time. We'll prioritize your reviews to fit the time you have.";
+      'The kanji you need most come first. The rest can wait.';
 
   /// Space between the example card and the headline.
   static const double _cardGap = 20;

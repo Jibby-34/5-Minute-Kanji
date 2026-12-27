@@ -118,8 +118,8 @@ String purchaseTransactionKey({
 
 /// `lifetime` or `subscription` for the products this app already sells.
 String purchaseTypeFor(String productId) {
-  if (productId == fullCurriculumMonthly) return 'subscription';
-  if (productId == fullCurriculumUnlock) return 'lifetime';
+  if (subscriptionProductIds.contains(productId)) return 'subscription';
+  if (lifetimeProductIds.contains(productId)) return 'lifetime';
   return 'unknown';
 }
 

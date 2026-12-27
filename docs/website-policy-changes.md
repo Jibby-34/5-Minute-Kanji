@@ -1,6 +1,6 @@
 # Website policy changes to publish
 
-The app now has a **Settings → Privacy → Share usage data** switch, on by default, that turns off Firebase Analytics and Crashlytics together. The website needs the matching edits below. `docs/legal/privacy.html` in this repo already has them. The Terms of Use do not change.
+The app now has a **Settings → Privacy → Share usage data** switch, on by default, that turns off Firebase Analytics and Crashlytics together. The website needs the matching edits below. `docs/legal/privacy.html` in this repo already has them. A second round of edits, further down, also changes the Terms of Use.
 
 Publish these when the version with the switch goes live, not before: the text describes a setting older versions do not have. Don't copy the whole file across, because the website's copy also covers the waitlist, Google Fonts and a different contact email.
 
@@ -106,6 +106,118 @@ Replace with:
 <li>You can stop analytics and crash reports by turning off Share usage data in the app's Settings, or by deleting the app. Turning it off does not delete data already sent, which is removed on the schedule in section 9.</li>
 ```
 
+## Second round: yearly plan, setup questions and A/B tests
+
+Publish these **before or together with** the version that has the yearly plan, the setup questions and Remote Config. If the edits above are not published yet, make those first. Use the publishing day as the date on both pages.
+
+The texts to find come from the copies in this repo. If the website words a line differently, keep its wording and add the new part.
+
+**`legal/privacy.html`**
+
+### 1. Section 1, second bullet
+
+Find:
+
+```html
+  <li>Your settings: daily goal, reminder time, start of day, placement test results and similar preferences.</li>
+```
+
+Replace with:
+
+```html
+  <li>Your settings: daily goal, reminder time, start of day, placement test results and similar preferences.</li>
+  <li>Your answers during setup: why you are learning kanji and what got in the way before. The option you pick is also sent as a usage event, as described in section 2.</li>
+  <li>Which version of a screen or offer this install was given, if we are comparing two.</li>
+```
+
+### 2. Section 2, end of the first paragraph
+
+Find:
+
+```html
+opening the purchase screen, and whether a purchase started, completed, failed or was restored.</p>
+```
+
+Replace with:
+
+```html
+which options you pick during setup, opening or closing the purchase screen, and whether a purchase started, completed, was cancelled, failed or was restored, with the product and its price.</p>
+<p>We sometimes compare two versions of a screen, an offer or a price using Google Firebase Remote Config and Firebase A/B Testing. When the app starts it asks Google which version to show, using a Firebase installation identifier, and sends a usage event saying which version was used. Versions are assigned at random, not based on who you are.</p>
+```
+
+### 3. Section 2, last paragraph
+
+Find:
+
+```html
+The app then stops sending usage events, and the app-instance identifier on your device is reset.</p>
+```
+
+Replace with:
+
+```html
+The app then stops sending usage events and stops asking which version to show, and the app-instance identifier on your device is reset.</p>
+```
+
+### 4. Section 8, new row under Firebase Analytics
+
+Find:
+
+```html
+<td>Understand and improve the app</td></tr>
+```
+
+Replace with:
+
+```html
+<td>Understand and improve the app</td></tr>
+  <tr><td>Google (Firebase Remote Config and A/B Testing)</td><td>A Firebase installation identifier and basic app and device details</td><td>Compare versions of a screen, offer or price</td></tr>
+```
+
+**`legal/terms.html`**
+
+### 1. Section 2, first paragraph
+
+Find:
+
+```html
+You can learn the first 40 kanji in the app's curriculum for free.
+```
+
+Replace with:
+
+```html
+You can learn a limited number of kanji in the app's curriculum for free. The app shows you the number when you start.
+```
+
+### 2. Section 2, second bullet
+
+Find:
+
+```html
+  <li><strong>Monthly subscription:</strong> an auto-renewing subscription that unlocks the full curriculum while it is active.</li>
+```
+
+Replace with:
+
+```html
+  <li><strong>Monthly or yearly subscription:</strong> an auto-renewing subscription that unlocks the full curriculum while it is active.</li>
+```
+
+### 3. Section 3, first bullet
+
+Find:
+
+```html
+The monthly subscription renews automatically each month at the then-current price unless
+```
+
+Replace with:
+
+```html
+The subscription renews automatically each month or year, depending on the plan you chose, at the then-current price unless
+```
+
 ## `support/index.html` in `5-Minute-Kanji-Site` (optional)
 
 Find:
@@ -123,6 +235,7 @@ Never your name, email or what you study. You can turn this off in Settings, und
 ## Store forms
 
 - **Google Play → Data safety:** for app interactions, crash logs, diagnostics, device IDs, approximate location and purchase history, answer that users **can choose** whether this data is collected.
+- **Purchase history** now includes the price and cancelled purchases. It is the same category in both forms.
 - **App Store → App Privacy:** no change. Data a user can opt out of still has to be listed.
 
 ## Consent in the EU and UK

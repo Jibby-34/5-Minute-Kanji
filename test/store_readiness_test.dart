@@ -9,6 +9,7 @@ import 'package:fiveminutekanji/core/theme/app_theme.dart';
 import 'package:fiveminutekanji/core/theme/app_typography.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_access.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_billing.dart';
+import 'package:fiveminutekanji/services/curriculum/curriculum_products.dart';
 import 'package:fiveminutekanji/services/curriculum/curriculum_repository.dart';
 
 import 'support/fakes.dart';
@@ -25,7 +26,7 @@ void main() {
         progressRepository: MemoryProgressRepository(),
         repository: MemoryCurriculumRepository(),
         billing: const UnavailableCurriculumBilling(),
-      ).monthlyDisclosure;
+      ).subscriptionDisclosure(const [CurriculumPlan.monthly]);
     }
 
     test('names only the App Store on iOS', () {
