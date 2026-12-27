@@ -93,6 +93,14 @@ class FirebaseAnalyticsClient extends AnalyticsClient {
     );
   }
 
+  /// Firebase does not see StoreKit 2 purchases by itself. It logs its own
+  /// `in_app_purchase` event from the transaction, price included.
+  @override
+  Future<void> logStoreTransaction(String transactionId) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    await _analytics.logTransaction(transactionId);
+  }
+
   /// Covers Crashlytics too: the app has one switch for both.
   ///
   /// Crashlytics keeps recording on the device while collection is off, so

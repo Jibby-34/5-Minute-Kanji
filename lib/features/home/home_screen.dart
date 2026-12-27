@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +12,7 @@ import '../../services/analytics/analytics_scope.dart';
 import '../../services/curriculum/curriculum_products.dart';
 import '../kanji_list/kanji_list_screen.dart';
 import '../onboarding/reminder_prompt_screen.dart';
+import '../purchase/unlock_curriculum_screen.dart';
 import '../review/review_screen.dart';
 import '../settings/settings_screen.dart';
 import 'home_controller.dart';
@@ -28,8 +31,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  /// A sitting has ended since the reminder question was last considered.
-  bool _reminderCheckDue = false;
+  /// A sitting has ended and nothing has been asked about it yet.
+  bool _sittingEnded = false;
 
   @override
   void initState() {
@@ -79,19 +82,32 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     if (!mounted) return;
     await home.load(showLoading: false);
-    _reminderCheckDue = true;
-    _checkReminderQuestion();
+    _sittingEnded = true;
+    unawaited(_followUpSitting());
   }
 
   /// Runs once Home is the screen in front.
   ///
   /// A finished sitting swaps itself for its summary, which ends the wait in
   /// [_startReview] while that summary is still showing.
-  void _checkReminderQuestion() {
-    if (!_reminderCheckDue || !mounted) return;
+  ///
+  /// Finishing the free kanji is asked about first. One question a sitting:
+  /// the reminder can wait for the next.
+  Future<void> _followUpSitting() async {
+    if (!_sittingEnded || !mounted) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-    _reminderCheckDue = false;
-    maybeAskAboutRemindersAgain(
+    _sittingEnded = false;
+    final access = context.read<HomeController>().curriculumAccess;
+    if (access != null && access.limitOfferDue) {
+      try {
+        await access.markLimitOfferShown();
+      } catch (_) {
+        // Shown again after the next sitting, which beats never.
+      }
+      if (mounted) await _openPaywall(PaywallPlacement.freeLimit);
+      return;
+    }
+    await maybeAskAboutRemindersAgain(
       context,
       daysStudied: context.read<HomeController>().streak,
     );
@@ -102,10 +118,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.didChangeDependencies();
     // Subscribes to this route coming back to the front.
     ModalRoute.isCurrentOf(context);
-    if (_reminderCheckDue) {
+    if (_sittingEnded) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _checkReminderQuestion(),
+        (_) => unawaited(_followUpSitting()),
       );
+    }
+  }
+
+  Future<void> _openPaywall(PaywallPlacement placement) async {
+    await openPaywall(context, placement);
+    if (mounted) {
+      await context.read<HomeController>().load(showLoading: false);
     }
   }
 
@@ -150,6 +173,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       _startReview(studyAnyway: home.studyAnywayAvailable),
                   onLearnMore: () =>
                       _startReview(studyAnyway: false, learnMore: true),
+                  onOpenPaywall: () => _openPaywall(PaywallPlacement.home),
                   onRetry: () => home.load(),
                 ),
               ),
@@ -166,6 +190,7 @@ class _HomeBody extends StatelessWidget {
     required this.onOpenKanjiList,
     required this.onStart,
     required this.onLearnMore,
+    required this.onOpenPaywall,
     required this.onRetry,
   });
 
@@ -175,6 +200,7 @@ class _HomeBody extends StatelessWidget {
   final VoidCallback onOpenKanjiList;
   final VoidCallback onStart;
   final VoidCallback onLearnMore;
+  final VoidCallback onOpenPaywall;
   final VoidCallback onRetry;
 
   @override
@@ -197,12 +223,16 @@ class _HomeBody extends StatelessWidget {
         Expanded(
           child: home.loadFailed
               ? const _LoadFailedNotice()
-              : _HomeMiddle(home: home, now: now),
+              : _HomeMiddle(home: home, now: now, onOpenPaywall: onOpenPaywall),
         ),
         if (home.loadFailed)
           _StartButton(label: 'Try Again', onPressed: onRetry)
         else if (done && freeLearned != null)
-          _FreeKanjiBar(learned: freeLearned, limit: freeKanjiLimit),
+          _FreeKanjiBar(
+            learned: freeLearned,
+            limit: freeKanjiLimit,
+            onTap: onOpenPaywall,
+          ),
         if (action != null)
           _StartButton(label: action, onPressed: onStart)
         else if (home.extraNewCount > 0)
@@ -407,10 +437,15 @@ class _KanjiListIconPainter extends CustomPainter {
 /// The page stays locked when everything fits. Short screens can still
 /// scroll instead of overflowing.
 class _HomeMiddle extends StatelessWidget {
-  const _HomeMiddle({required this.home, required this.now});
+  const _HomeMiddle({
+    required this.home,
+    required this.now,
+    required this.onOpenPaywall,
+  });
 
   final HomeController home;
   final DateTime now;
+  final VoidCallback onOpenPaywall;
 
   @override
   Widget build(BuildContext context) {
@@ -456,6 +491,7 @@ class _HomeMiddle extends StatelessWidget {
                         allocation: home.studyAllocation,
                         dayType: home.studyDayType,
                         trial: home.trialProgressLabel,
+                        onTrialTap: onOpenPaywall,
                       ),
                     ],
                   ],
@@ -565,11 +601,17 @@ class _CountBubble extends StatelessWidget {
 }
 
 /// How much of the free trial is used, sitting with the button that spends it.
+/// Opens the paywall.
 class _FreeKanjiBar extends StatelessWidget {
-  const _FreeKanjiBar({required this.learned, required this.limit});
+  const _FreeKanjiBar({
+    required this.learned,
+    required this.limit,
+    required this.onTap,
+  });
 
   final int learned;
   final int limit;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -577,26 +619,43 @@ class _FreeKanjiBar extends StatelessWidget {
     final shown = learned.clamp(0, limit);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: limit == 0 ? 0 : shown / limit,
-              minHeight: 5,
-              backgroundColor: _line,
-              color: AppColors.shu,
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+            child: Column(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: limit == 0 ? 0 : shown / limit,
+                    minHeight: 5,
+                    backgroundColor: _line,
+                    color: AppColors.shu,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        shown >= limit ? 'Unlock more kanji' : 'Free kanji',
+                        style: style,
+                      ),
+                    ),
+                    Text('$shown / $limit', style: style),
+                    const SizedBox(width: 2),
+                    const Icon(Icons.chevron_right, size: 18, color: _muted),
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(child: Text('Free kanji', style: style)),
-              Text('$shown / $limit', style: style),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

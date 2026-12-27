@@ -11,6 +11,7 @@ class CurriculumRecord {
     this.unlocked = false,
     this.subscription = MonthlySubscriptionState.none,
     this.subscriptionExpiresAt,
+    this.limitOfferShown = false,
   });
 
   final Set<String> studiedIds;
@@ -26,6 +27,9 @@ class CurriculumRecord {
   /// Paid-through date last reported for the monthly subscription.
   final DateTime? subscriptionExpiresAt;
 
+  /// The offer for finishing the free kanji has been shown. It is shown once.
+  final bool limitOfferShown;
+
   CurriculumRecord copyWith({
     Set<String>? studiedIds,
     bool? backfillCompleted,
@@ -33,6 +37,7 @@ class CurriculumRecord {
     MonthlySubscriptionState? subscription,
     DateTime? subscriptionExpiresAt,
     bool clearSubscriptionExpiry = false,
+    bool? limitOfferShown,
   }) {
     return CurriculumRecord(
       studiedIds: studiedIds ?? this.studiedIds,
@@ -42,6 +47,7 @@ class CurriculumRecord {
       subscriptionExpiresAt: clearSubscriptionExpiry
           ? null
           : subscriptionExpiresAt ?? this.subscriptionExpiresAt,
+      limitOfferShown: limitOfferShown ?? this.limitOfferShown,
     );
   }
 }

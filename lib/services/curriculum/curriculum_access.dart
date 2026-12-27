@@ -76,6 +76,9 @@ class CurriculumAccess extends ChangeNotifier {
   int _entitlementEpoch = 0;
   String? _checkoutProductId;
 
+  /// The paywall that opened the checkout in [_checkoutProductId].
+  String? _checkoutPlacement;
+
   bool get isLoaded => _loaded;
 
   /// Lifetime purchase. This stays true after a monthly subscription ends.
@@ -113,6 +116,9 @@ class CurriculumAccess extends ChangeNotifier {
 
   bool get trialLimitReached =>
       _loaded && !unlocked && studiedCount >= freeKanjiLimit;
+
+  /// The free kanji are used up and the one-time offer has not been shown.
+  bool get limitOfferDue => trialLimitReached && !_record.limitOfferShown;
 
   bool canIntroduce(String cardId) {
     if (!_loaded || cardId.isEmpty) return false;
@@ -213,6 +219,9 @@ class CurriculumAccess extends ChangeNotifier {
       );
       await repository.write(next);
       _record = next;
+      if (!unlocked && studiedCount == freeKanjiLimit) {
+        analytics.freeLimitReached();
+      }
       _notify();
       return const StudyRecordResult(allowed: true, newlyRecorded: true);
     });
@@ -233,13 +242,26 @@ class CurriculumAccess extends ChangeNotifier {
     });
   }
 
+  /// Remembers that the offer behind [limitOfferDue] was shown.
+  Future<void> markLimitOfferShown() async {
+    await ensureLoaded();
+    await _lock.run(() async {
+      if (_record.limitOfferShown) return;
+      final next = _record.copyWith(limitOfferShown: true);
+      await repository.write(next);
+      _record = next;
+    });
+  }
+
   /// Opens the native purchase sheet. [unlocked] stays false until the store
-  /// reports a verified purchase.
-  Future<void> buy() => _buy(fullCurriculumUnlock);
+  /// reports a verified purchase. [placement] names the paywall for analytics.
+  Future<void> buy({String? placement}) =>
+      _buy(fullCurriculumUnlock, placement);
 
-  Future<void> buyMonthly() => _buy(fullCurriculumMonthly);
+  Future<void> buyMonthly({String? placement}) =>
+      _buy(fullCurriculumMonthly, placement);
 
-  Future<void> _buy(String productId) async {
+  Future<void> _buy(String productId, String? placement) async {
     if (_disposed || purchaseInProgress) return;
     if (productId == fullCurriculumUnlock && lifetimeOwned) return;
     if (productId == fullCurriculumMonthly &&
@@ -248,7 +270,12 @@ class CurriculumAccess extends ChangeNotifier {
     }
     await ensureLoaded();
     _checkoutProductId = productId;
-    analytics.purchaseStarted(productId);
+    _checkoutPlacement = placement;
+    analytics.purchaseStarted(
+      productId,
+      product: _cachedProduct(productId),
+      placement: placement,
+    );
     _activity = CurriculumActivity.purchasing;
     _notice = CurriculumNotice.none;
     _purchaseMessage = null;
@@ -440,7 +467,8 @@ class CurriculumAccess extends ChangeNotifier {
   Future<void> _onPurchaseUpdates(
     List<CurriculumPurchaseUpdate> updates,
   ) async {
-    for (final update in updates) {
+    for (final reported in updates) {
+      final update = _named(reported);
       if (!update.isFullCurriculum && !update.isMonthly) continue;
       if (update.grantsEntitlement) {
         await _grantLifetime(update);
@@ -462,7 +490,10 @@ class CurriculumAccess extends ChangeNotifier {
         continue;
       }
       if (update.isCancellation) {
-        analytics.purchaseCancelled(update.productId);
+        analytics.purchaseCancelled(
+          update.productId,
+          placement: _placementFor(update.productId),
+        );
         _checkoutProductId = null;
         _activity = CurriculumActivity.idle;
         _notice = CurriculumNotice.cancelled;
@@ -490,6 +521,30 @@ class CurriculumAccess extends ChangeNotifier {
       }
     }
   }
+
+  /// Google Play leaves the product out when a checkout is cancelled or fails.
+  /// It can only be the checkout this app has open.
+  CurriculumPurchaseUpdate _named(CurriculumPurchaseUpdate update) {
+    final checkout = _checkoutProductId;
+    final unfinished =
+        update.status == CurriculumPurchaseStatus.canceled ||
+        update.status == CurriculumPurchaseStatus.error;
+    if (update.productId.isNotEmpty || checkout == null || !unfinished) {
+      return update;
+    }
+    return CurriculumPurchaseUpdate(
+      productId: checkout,
+      status: update.status,
+      purchaseId: update.purchaseId,
+      pendingComplete: update.pendingComplete,
+      errorCode: update.errorCode,
+      errorMessage: update.errorMessage,
+      raw: update.raw,
+    );
+  }
+
+  String? _placementFor(String productId) =>
+      productId == _checkoutProductId ? _checkoutPlacement : null;
 
   bool _isSubscriptionLapse(CurriculumPurchaseUpdate update) {
     if (update.status != CurriculumPurchaseStatus.purchased &&
@@ -595,10 +650,14 @@ class CurriculumAccess extends ChangeNotifier {
     _notify();
   }
 
-  Future<CurriculumProduct?> _productOrLoad(String productId) async {
-    final existing = productId == fullCurriculumMonthly
+  CurriculumProduct? _cachedProduct(String productId) {
+    return productId == fullCurriculumMonthly
         ? _monthlyProduct
         : _lifetimeProduct;
+  }
+
+  Future<CurriculumProduct?> _productOrLoad(String productId) async {
+    final existing = _cachedProduct(productId);
     if (existing != null) return existing;
     try {
       final catalog = await billing.loadCatalog();
@@ -606,9 +665,7 @@ class CurriculumAccess extends ChangeNotifier {
       _monthlyProduct = catalog.monthly ?? _monthlyProduct;
       _productsFailed = catalog.isEmpty;
       _notify();
-      return productId == fullCurriculumMonthly
-          ? _monthlyProduct
-          : _lifetimeProduct;
+      return _cachedProduct(productId);
     } catch (_) {
       _store = StoreReachability.unavailable;
       return null;
@@ -616,6 +673,7 @@ class CurriculumAccess extends ChangeNotifier {
   }
 
   void _reportVerified(CurriculumPurchaseUpdate update) {
+    final placement = _placementFor(update.productId);
     _checkoutProductId = null;
     final key = purchaseTransactionKey(
       productId: update.productId,
@@ -626,7 +684,13 @@ class CurriculumAccess extends ChangeNotifier {
       analytics.purchaseRestored(update.productId, transactionKey: key);
       return;
     }
-    analytics.purchaseSucceeded(update.productId, transactionKey: key);
+    analytics.purchaseSucceeded(
+      update.productId,
+      transactionKey: key,
+      storeTransactionId: update.purchaseId,
+      product: _cachedProduct(update.productId),
+      placement: placement,
+    );
   }
 
   void _fail(

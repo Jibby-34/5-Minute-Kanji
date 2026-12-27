@@ -60,6 +60,8 @@ class StoreCurriculumBilling implements CurriculumBilling {
           id: details.id,
           price: details.price,
           raw: details,
+          amount: details.rawPrice,
+          currency: details.currencyCode,
         );
         break;
       }
@@ -333,6 +335,8 @@ class StoreCurriculumBilling implements CurriculumBilling {
           price: details.price,
           raw: details,
           billingPeriod: 'P1M',
+          amount: details.rawPrice,
+          currency: details.currencyCode,
         );
       }
       final offer = _offer(details);
@@ -350,11 +354,16 @@ class StoreCurriculumBilling implements CurriculumBilling {
     if (chosen == null) return null;
     final offer = _offer(chosen);
     final period = offer == null ? 'P1M' : _recurringPeriod(offer);
+    final phase = _recurringPhase(chosen);
     return CurriculumProduct(
       id: chosen.id,
-      price: _recurringPrice(chosen) ?? chosen.price,
+      price: phase?.formattedPrice ?? chosen.price,
       raw: chosen,
       billingPeriod: period,
+      amount: phase == null
+          ? chosen.rawPrice
+          : phase.priceAmountMicros / 1000000,
+      currency: phase?.priceCurrencyCode ?? chosen.currencyCode,
     );
   }
 
@@ -375,12 +384,12 @@ class StoreCurriculumBilling implements CurriculumBilling {
     return offer.pricingPhases.last.billingPeriod;
   }
 
-  String? _recurringPrice(GooglePlayProductDetails details) {
+  PricingPhaseWrapper? _recurringPhase(GooglePlayProductDetails details) {
     final offer = _offer(details);
     if (offer == null) return null;
     for (final phase in offer.pricingPhases.reversed) {
       if (phase.recurrenceMode == RecurrenceMode.infiniteRecurring) {
-        return phase.formattedPrice;
+        return phase;
       }
     }
     return null;

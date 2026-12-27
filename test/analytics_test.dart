@@ -492,12 +492,16 @@ void main() {
           id: fullCurriculumUnlock,
           price: r'$79.99',
           raw: Object(),
+          amount: 79.99,
+          currency: 'USD',
         ),
         monthly: const CurriculumProduct(
           id: fullCurriculumMonthly,
           price: r'$8.99',
           raw: Object(),
           billingPeriod: 'P1M',
+          amount: 8.99,
+          currency: 'USD',
         ),
       );
       final access = CurriculumAccess(
@@ -512,12 +516,15 @@ void main() {
         clock: () => now,
       );
       await access.ensureLoaded();
-      await access.buyMonthly();
+      await access.buyMonthly(placement: 'day_one');
       await _settle();
       expect(
         client.named('purchase_started').single['purchase_type'],
         'subscription',
       );
+      expect(client.named('purchase_started').single['value'], 8.99);
+      expect(client.named('purchase_started').single['currency'], 'USD');
+      expect(client.named('purchase_started').single['placement'], 'day_one');
       expect(client.named('purchase_completed'), isEmpty);
 
       billing.emit(
@@ -530,12 +537,21 @@ void main() {
       await _settle();
       expect(client.named('purchase_completed'), isEmpty);
 
+      // Google Play names no product when the checkout is cancelled.
       billing.emit(
         const CurriculumPurchaseUpdate(
-          productId: fullCurriculumMonthly,
+          productId: '',
           status: CurriculumPurchaseStatus.canceled,
         ),
       );
+      await _settle();
+      expect(client.named('purchase_cancelled').single, {
+        'product_id': fullCurriculumMonthly,
+        'purchase_type': 'subscription',
+        'placement': 'day_one',
+      });
+      expect(access.notice, CurriculumNotice.cancelled);
+      await access.buyMonthly(placement: 'home');
       await _settle();
       expect(client.named('purchase_failed'), isEmpty);
       expect(client.named('purchase_completed'), isEmpty);
@@ -551,7 +567,14 @@ void main() {
       billing.emit(purchased);
       billing.emit(purchased);
       await _settle();
-      expect(client.named('purchase_completed'), hasLength(1));
+      expect(client.named('purchase_completed').single, {
+        'product_id': fullCurriculumMonthly,
+        'purchase_type': 'subscription',
+        'value': 8.99,
+        'currency': 'USD',
+        'placement': 'home',
+      });
+      expect(client.transactions, ['tx-monthly']);
       expect(client.named('purchase_restored'), isEmpty);
 
       billing.emit(
@@ -603,6 +626,34 @@ void main() {
       );
     });
 
+    test(
+      'a price goes with its currency, and sharing off sends nothing',
+      () async {
+        final client = _RecordingClient();
+        final analytics = AnalyticsService(client: client);
+        analytics.purchaseCompleted(
+          productId: fullCurriculumUnlock,
+          purchaseType: 'lifetime',
+          value: 59.99,
+        );
+        await _settle();
+        expect(
+          client.named('purchase_completed').single.containsKey('value'),
+          isFalse,
+        );
+
+        await analytics.setSharingEnabled(false);
+        analytics.purchaseCompleted(
+          productId: fullCurriculumUnlock,
+          purchaseType: 'lifetime',
+          storeTransactionId: 'tx',
+        );
+        await _settle();
+        expect(client.named('purchase_completed'), hasLength(1));
+        expect(client.transactions, isEmpty);
+      },
+    );
+
     test('a verified restore grants purchase_restored once', () async {
       final client = _RecordingClient();
       final billing = _Billing();
@@ -628,6 +679,7 @@ void main() {
       billing.emit(restored);
       await _settle();
       expect(client.named('purchase_completed'), isEmpty);
+      expect(client.transactions, isEmpty);
       expect(client.named('purchase_restored'), hasLength(1));
       expect(
         client.named('purchase_restored').single['purchase_type'],
@@ -834,6 +886,12 @@ class _FixedRecall extends RecallEstimator {
 
 class _RecordingClient extends AnalyticsClient {
   final events = <_LoggedEvent>[];
+  final transactions = <String>[];
+
+  @override
+  Future<void> logStoreTransaction(String transactionId) async {
+    transactions.add(transactionId);
+  }
 
   List<Map<String, Object>> named(String name) {
     return [

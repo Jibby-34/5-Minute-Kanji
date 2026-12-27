@@ -351,11 +351,20 @@ class _RecordingAnalytics extends CurriculumAnalytics {
   final succeeded = <String>[];
 
   @override
-  void purchaseStarted(String productId) => started.add(productId);
+  void purchaseStarted(
+    String productId, {
+    CurriculumProduct? product,
+    String? placement,
+  }) => started.add(productId);
 
   @override
-  void purchaseSucceeded(String productId, {String? transactionKey}) =>
-      succeeded.add(productId);
+  void purchaseSucceeded(
+    String productId, {
+    String? transactionKey,
+    String? storeTransactionId,
+    CurriculumProduct? product,
+    String? placement,
+  }) => succeeded.add(productId);
 }
 
 class _Billing implements CurriculumBilling {

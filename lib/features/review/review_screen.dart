@@ -31,7 +31,6 @@ import '../../widgets/writing_sheet_layout.dart';
 import '../learn/learn_kanji_body.dart';
 import '../learn/practice_writing_body.dart';
 import '../onboarding/widgets/onboarding_hint_text.dart';
-import '../purchase/review_limit_prompt.dart';
 import '../session_complete/session_complete_screen.dart';
 import 'compare_body.dart';
 import 'review_controller.dart';
@@ -136,7 +135,6 @@ class ReviewScreen extends StatelessWidget {
         return controller;
       },
       child: _ReviewHost(
-        isPractice: isPractice,
         onSessionComplete: onSessionComplete,
         shakeEvents: shakeEvents,
       ),
@@ -147,13 +145,8 @@ class ReviewScreen extends StatelessWidget {
 /// Keeps today's review clock in step with the app lifecycle. Background time
 /// is paused and written out so a later sitting continues the same day.
 class _ReviewHost extends StatefulWidget {
-  const _ReviewHost({
-    required this.isPractice,
-    this.onSessionComplete,
-    this.shakeEvents,
-  });
+  const _ReviewHost({this.onSessionComplete, this.shakeEvents});
 
-  final bool isPractice;
   final SessionCompleteBuilder? onSessionComplete;
   final ShakeEvents? shakeEvents;
 
@@ -163,27 +156,11 @@ class _ReviewHost extends StatefulWidget {
 
 class _ReviewHostState extends State<_ReviewHost> with WidgetsBindingObserver {
   ReviewController? _controller;
-  bool _limitPromptRequested = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (!widget.isPractice) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_maybeShowLimitPrompt());
-      });
-    }
-  }
-
-  Future<void> _maybeShowLimitPrompt() async {
-    if (_limitPromptRequested || !mounted) return;
-    final access = _curriculumAccess(context);
-    if (access == null) return;
-    _limitPromptRequested = true;
-    await access.ensureLoaded();
-    if (!mounted || !access.trialLimitReached) return;
-    await showReviewLimitPrompt(context, access);
   }
 
   @override

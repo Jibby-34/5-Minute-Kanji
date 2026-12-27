@@ -51,7 +51,7 @@ The older copies in `docs/legal/` stay up on GitHub Pages because earlier builds
   - Location → Coarse Location *(check: Firebase derives country from IP)*
   - Purchases → Purchase History *(check: the purchase events in Analytics)*
 - [ ] Attach **both** in-app products to the version on the version page ("In-App Purchases and Subscriptions" section). First-time products are only reviewed with a binary.
-- [ ] Review notes: no sign-in needed; 40 kanji are free; how to reach the paywall (Settings, or learning past 40); Restore Purchases is on the paywall.
+- [ ] Review notes: no sign-in needed; 40 kanji are free; how to reach the paywall (the free-kanji count on Home, or Settings); Restore Purchases is on the paywall.
 - [ ] Sandbox: buy both products with a Sandbox Apple ID, then delete and reinstall and use Restore Purchases.
 - [ ] First Mac Release build: confirm the `Crashlytics Upload Symbols` phase ran (see `docs/firebase_setup.md`).
 

@@ -30,11 +30,15 @@ class StudyPlanCard extends StatelessWidget {
     required this.allocation,
     required this.dayType,
     this.trial,
+    this.onTrialTap,
   });
 
   final StudyAllocation allocation;
   final StudyDayType dayType;
   final String? trial;
+
+  /// Opens the paywall from the free-kanji row.
+  final VoidCallback? onTrialTap;
 
   @override
   Widget build(BuildContext context) {
@@ -105,8 +109,8 @@ class StudyPlanCard extends StatelessWidget {
           if (trial != null) ...[
             const SizedBox(height: 20),
             const Divider(height: 1, thickness: 1, color: _line),
-            const SizedBox(height: 18),
-            _TrialProgress(label: trial!),
+            const SizedBox(height: 6),
+            _TrialProgress(label: trial!, onTap: onTrialTap),
           ],
         ],
       ),
@@ -285,9 +289,10 @@ class _PlanCategory extends StatelessWidget {
 /// The stored trial line is `0 / 40 free kanji learned`. The plan shows the
 /// words and the fraction on one row. An unexpected string stays intact.
 class _TrialProgress extends StatelessWidget {
-  const _TrialProgress({required this.label});
+  const _TrialProgress({required this.label, this.onTap});
 
   final String label;
+  final VoidCallback? onTap;
 
   static final _count = RegExp(r'^(\d+ / \d+) free kanji learned$');
 
@@ -297,17 +302,34 @@ class _TrialProgress extends StatelessWidget {
     final match = _count.firstMatch(label);
     final style = _trialStyle(theme);
     if (match == null) {
-      return Text(label, style: style);
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Text(label, style: style),
+      );
     }
 
-    return Row(
-      children: [
-        Icon(Icons.emoji_events_outlined, size: 22, color: _ink),
-        const SizedBox(width: 12),
-        Expanded(child: Text('Free kanji', style: style)),
-        const SizedBox(width: 8),
-        Text(match.group(1)!, maxLines: 1, softWrap: false, style: style),
-      ],
+    return Semantics(
+      button: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              Icon(Icons.emoji_events_outlined, size: 22, color: _ink),
+              const SizedBox(width: 12),
+              Expanded(child: Text('Free kanji', style: style)),
+              const SizedBox(width: 8),
+              Text(match.group(1)!, maxLines: 1, softWrap: false, style: style),
+              if (onTap != null) ...[
+                const SizedBox(width: 2),
+                const Icon(Icons.chevron_right, size: 20, color: _muted),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -8,105 +8,47 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/curriculum/curriculum_access.dart';
 import '../../services/curriculum/curriculum_links.dart';
-import '../../widgets/primary_button.dart';
+import '../../services/curriculum/curriculum_products.dart';
 
-/// Shown once at the start of a review session after the free trial is used.
-Future<void> showReviewLimitPrompt(
-  BuildContext context,
-  CurriculumAccess access,
-) {
-  access.analytics.paywallViewed(placement: 'review_limit_prompt');
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: true,
-    builder: (dialogContext) {
-      return _ReviewLimitDialog(access: access);
-    },
+/// Where a paywall was opened from. The words at the top depend on it.
+enum PaywallPlacement {
+  settings('settings'),
+
+  /// The free-kanji count on Home.
+  home('home'),
+
+  /// Once, on the way back to Home after the last free kanji was learned.
+  freeLimit('free_limit'),
+
+  /// Once, after the first lesson.
+  dayOne('day_one');
+
+  const PaywallPlacement(this.analyticsName);
+
+  final String analyticsName;
+
+  /// Offers the learner did not ask for. They get a worded way out as well
+  /// as the close button.
+  bool get isOffer => this == freeLimit || this == dayOne;
+}
+
+/// Opens the paywall and waits for it to close.
+Future<void> openPaywall(BuildContext context, PaywallPlacement placement) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => UnlockCurriculumScreen(placement: placement),
+    ),
   );
 }
 
-class _ReviewLimitDialog extends StatefulWidget {
-  const _ReviewLimitDialog({required this.access});
-
-  final CurriculumAccess access;
-
-  @override
-  State<_ReviewLimitDialog> createState() => _ReviewLimitDialogState();
-}
-
-class _ReviewLimitDialogState extends State<_ReviewLimitDialog> {
-  @override
-  void initState() {
-    super.initState();
-    widget.access.addListener(_onAccess);
-  }
-
-  @override
-  void dispose() {
-    widget.access.removeListener(_onAccess);
-    super.dispose();
-  }
-
-  void _onAccess() {
-    if (!mounted) return;
-    final access = widget.access;
-    if (access.unlocked && !access.promptCancelMonthly) {
-      Navigator.of(context).maybePop();
-    }
-  }
-
-  void _openPurchaseScreen() {
-    final navigator = Navigator.of(context);
-    navigator.pop();
-    navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const UnlockCurriculumScreen(placement: 'review_limit'),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return AlertDialog(
-      title: Text(
-        "You've learned your first 40 kanji",
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          height: 1.15,
-        ),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Reviews stay free. New kanji are in the full curriculum.',
-            style: theme.textTheme.bodyLarge?.copyWith(height: 1.35),
-          ),
-          const SizedBox(height: 20),
-          PrimaryButton(
-            label: 'Go to purchase screen',
-            onPressed: _openPurchaseScreen,
-          ),
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: const Text('Keep reviewing'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Purchase screen opened from Settings.
+/// The one purchase screen. [placement] says how the learner got here.
 class UnlockCurriculumScreen extends StatefulWidget {
-  const UnlockCurriculumScreen({super.key, this.placement = 'settings'});
+  const UnlockCurriculumScreen({
+    super.key,
+    this.placement = PaywallPlacement.settings,
+  });
 
-  /// Where this paywall was opened from, such as `settings` or `review_limit`.
-  final String placement;
+  final PaywallPlacement placement;
 
   @override
   State<UnlockCurriculumScreen> createState() => _UnlockCurriculumScreenState();
@@ -115,6 +57,8 @@ class UnlockCurriculumScreen extends StatefulWidget {
 class _UnlockCurriculumScreenState extends State<UnlockCurriculumScreen> {
   CurriculumAccess? _access;
   CurriculumNotice? _seenNotice;
+  bool _ownedLifetime = false;
+  bool _subscribed = false;
 
   @override
   void initState() {
@@ -122,9 +66,21 @@ class _UnlockCurriculumScreenState extends State<UnlockCurriculumScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<CurriculumAccess>().analytics.paywallViewed(
-        placement: widget.placement,
+        placement: widget.placement.analyticsName,
       );
     });
+  }
+
+  void _reportDismissed() {
+    final access = _access;
+    if (access == null) return;
+    final bought =
+        access.lifetimeOwned != _ownedLifetime ||
+        access.subscriptionActive != _subscribed;
+    if (bought) return;
+    access.analytics.paywallDismissed(
+      placement: widget.placement.analyticsName,
+    );
   }
 
   @override
@@ -135,6 +91,8 @@ class _UnlockCurriculumScreenState extends State<UnlockCurriculumScreen> {
     _access?.removeListener(_onAccess);
     _access = access;
     _seenNotice = access.notice;
+    _ownedLifetime = access.lifetimeOwned;
+    _subscribed = access.subscriptionActive;
     access.addListener(_onAccess);
     if (access.lifetimeOwned && !access.promptCancelMonthly) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -171,23 +129,32 @@ class _UnlockCurriculumScreenState extends State<UnlockCurriculumScreen> {
   Widget build(BuildContext context) {
     final access = context.watch<CurriculumAccess>();
 
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final tight = constraints.maxHeight < 700;
-            return CustomScrollView(
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(24, 0, 24, tight ? 4 : 8),
-                    child: _PaywallColumn(access: access, tight: tight),
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _reportDismissed();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final tight = constraints.maxHeight < 700;
+              return CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(24, 0, 24, tight ? 4 : 8),
+                      child: _PaywallColumn(
+                        access: access,
+                        placement: widget.placement,
+                        tight: tight,
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -195,9 +162,14 @@ class _UnlockCurriculumScreenState extends State<UnlockCurriculumScreen> {
 }
 
 class _PaywallColumn extends StatelessWidget {
-  const _PaywallColumn({required this.access, required this.tight});
+  const _PaywallColumn({
+    required this.access,
+    required this.placement,
+    required this.tight,
+  });
 
   final CurriculumAccess access;
+  final PaywallPlacement placement;
   final bool tight;
 
   @override
@@ -218,7 +190,7 @@ class _PaywallColumn extends StatelessWidget {
           ),
         ),
         Text(
-          'Unlock the full curriculum',
+          _title(access, placement),
           style: theme.textTheme.headlineMedium?.copyWith(
             fontSize: 32,
             fontWeight: FontWeight.w700,
@@ -229,7 +201,7 @@ class _PaywallColumn extends StatelessWidget {
         ),
         SizedBox(height: tight ? 6 : 8),
         Text(
-          'Keep going past your first 40 kanji.',
+          _subtitle(access, placement),
           style: theme.textTheme.bodyLarge?.copyWith(
             fontSize: 17,
             height: 1.25,
@@ -240,9 +212,9 @@ class _PaywallColumn extends StatelessWidget {
         _BenefitList(gap: gap, compact: tight),
         SizedBox(height: tight ? 16 : 28),
         const Spacer(),
-        _LifetimeHero(access: access, tight: tight),
+        _LifetimeHero(access: access, placement: placement, tight: tight),
         SizedBox(height: tight ? 10 : 14),
-        _MonthlyRow(access: access),
+        _MonthlyRow(access: access, placement: placement),
         if (access.storeUnavailable) ...[
           const SizedBox(height: 12),
           Text(
@@ -293,6 +265,17 @@ class _PaywallColumn extends StatelessWidget {
             color: AppColors.muted,
           ),
         ),
+        if (placement.isOffer && !access.unlocked) ...[
+          SizedBox(height: tight ? 2 : 6),
+          TextButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            child: Text(
+              access.trialLimitReached
+                  ? 'Keep reviewing for free'
+                  : 'Continue with free kanji',
+            ),
+          ),
+        ],
         SizedBox(height: tight ? 4 : 8),
         _PaywallLinks(access: access),
       ],
@@ -306,10 +289,12 @@ class _BenefitList extends StatelessWidget {
   final double gap;
   final bool compact;
 
+  /// Only what the purchase adds. Reviews, and everything else about the
+  /// free kanji, stay free.
   static const _items = [
-    'Every kanji, start anywhere',
-    'Smart 5-minute daily reviews',
-    'Writing practice and mnemonics',
+    'All $curriculumKanjiCountLabel kanji, not just your first $freeKanjiLimit',
+    'New kanji keep joining your daily plan',
+    'A mnemonic and writing practice for each one',
   ];
 
   @override
@@ -351,9 +336,14 @@ class _BenefitList extends StatelessWidget {
 }
 
 class _LifetimeHero extends StatelessWidget {
-  const _LifetimeHero({required this.access, required this.tight});
+  const _LifetimeHero({
+    required this.access,
+    required this.placement,
+    required this.tight,
+  });
 
   final CurriculumAccess access;
+  final PaywallPlacement placement;
   final bool tight;
 
   @override
@@ -437,7 +427,7 @@ class _LifetimeHero extends StatelessWidget {
                   FilledButton(
                     onPressed: access.purchaseInProgress || access.lifetimeOwned
                         ? null
-                        : access.buy,
+                        : () => access.buy(placement: placement.analyticsName),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.indigo,
                       foregroundColor: theme.colorScheme.onPrimary,
@@ -499,9 +489,10 @@ class _LifetimeHero extends StatelessWidget {
 }
 
 class _MonthlyRow extends StatelessWidget {
-  const _MonthlyRow({required this.access});
+  const _MonthlyRow({required this.access, required this.placement});
 
   final CurriculumAccess access;
+  final PaywallPlacement placement;
 
   @override
   Widget build(BuildContext context) {
@@ -546,7 +537,9 @@ class _MonthlyRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             OutlinedButton(
-              onPressed: access.purchaseInProgress ? null : access.buyMonthly,
+              onPressed: access.purchaseInProgress
+                  ? null
+                  : () => access.buyMonthly(placement: placement.analyticsName),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.indigo,
                 backgroundColor: Colors.transparent,
@@ -657,6 +650,31 @@ class _ManageSubscriptionButton extends StatelessWidget {
       child: const Text('Manage subscription'),
     );
   }
+}
+
+String _title(CurriculumAccess access, PaywallPlacement placement) {
+  final learned = access.studiedCount;
+  // Someone whose subscription ended can be well past the free kanji.
+  if (placement == PaywallPlacement.freeLimit && learned <= freeKanjiLimit) {
+    return "You've learned your first $freeKanjiLimit kanji";
+  }
+  if (placement == PaywallPlacement.dayOne && learned > 0) {
+    return "You've learned your first $learned kanji";
+  }
+  return 'Unlock the full curriculum';
+}
+
+String _subtitle(CurriculumAccess access, PaywallPlacement placement) {
+  final left = access.newKanjiLeft;
+  if (left == null) return 'You have the full curriculum.';
+  if (left == 0) {
+    return 'Unlock the full curriculum to learn more. Reviews stay free.';
+  }
+  if (placement == PaywallPlacement.dayOne) {
+    return 'You have $left more free. Unlock the rest now, or keep going '
+        'and decide later.';
+  }
+  return 'You have $left free kanji left. Reviews always stay free.';
 }
 
 const _cancelMonthlyCopy =

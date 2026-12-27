@@ -24,7 +24,7 @@ Open the [Firebase console](https://console.firebase.google.com/) and select `fi
 2. **Project settings → General**: confirm both apps above are listed. You do not need to download the config files again unless you change something.
 3. **Crashlytics**: open the page once for each app. It shows a waiting state until the first report arrives.
 4. **Analytics → Custom definitions**: register the event parameters you want to see in reports. Unregistered parameters show in DebugView but not in standard reports, and registration is not retroactive, so do this before release.
-   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`, `second_ask`, `accepted`, `permission_granted`
+   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `currency`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`, `second_ask`, `accepted`, `permission_granted`
    - Metrics: `duration_seconds`, `cards_reviewed`, `new_cards_learned`, `available_cards`, `questions_answered`, `estimated_level`, `daily_goal_minutes`
 5. **Analytics → Events**: mark `purchase_completed` and `onboarding_completed` as key events.
 6. **Analytics → Data retention**: change event data retention from 2 months to 14 months.
@@ -124,9 +124,12 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 | `study_session_completed` | `duration_seconds`, `cards_reviewed`, `new_cards_learned`, `goal_completed`, `session_type` |
 | `study_session_abandoned` | `duration_seconds`, `cards_reviewed`, `session_type` |
 | `reinforcement_day_started` | `day_type` (`reinforcement`), `trigger_category` (`average_recall` or `low_recall_fraction`) |
-| `paywall_viewed` | `placement` (`settings`, `review_limit`, `review_limit_prompt`) |
-| `purchase_started` | `product_id`, `purchase_type` (`lifetime` or `subscription`) |
-| `purchase_completed` | `product_id`, `purchase_type` |
+| `free_limit_reached` | none. The 40th free kanji was learned |
+| `paywall_viewed` | `placement` (`settings`, `home`, `free_limit`, `day_one`) |
+| `paywall_dismissed` | `placement`. Closed without buying |
+| `purchase_started` | `product_id`, `purchase_type` (`lifetime` or `subscription`), `value`, `currency`, `placement` |
+| `purchase_completed` | `product_id`, `purchase_type`, `value`, `currency`, `placement` |
+| `purchase_cancelled` | `product_id`, `purchase_type`, `placement` |
 | `purchase_failed` | `product_id`, `purchase_type`, `error_category` |
 | `purchase_restored` | `product_id`, `purchase_type` |
 | `daily_goal_changed` | `daily_goal_minutes` |
@@ -151,7 +154,10 @@ Names and parameters stay within Analytics limits (40-character names, 100-chara
 - Killing the process mid-sitting sends nothing for that sitting. Pending reviews that had not been flushed are dropped. A kill while the continue prompt is up can leave `kanji_reviewed` events (the undo window already closed) without `study_session_completed`.
 - `review_category` `early` is implemented for a card that is neither new nor due today. Today's queues only contain new and due cards, so production sessions should not emit `early`.
 - `reinforcement_day_started` fires when a new daily plan is saved as a reinforcement day, not when an existing plan is read again. Home and the reminder share storage, so they do not double-count.
-- `purchase_completed` fires only after a verified `purchased` update newly grants lifetime or subscription access. Opening the paywall, tapping buy, a pending purchase, and a user cancel do not complete a purchase. Cancel is not `purchase_failed`.
+- `purchase_completed` fires only after a verified `purchased` update newly grants lifetime or subscription access. Opening the paywall, tapping buy, a pending purchase, and a user cancel do not complete a purchase. Cancel is `purchase_cancelled`, not `purchase_failed`.
+- `value` is the store's local price in `currency`, before the store's cut and any refund. It is left out when the store has not sent a price yet. `placement` is left out when a purchase finishes later than the checkout that started it, such as after a pending payment.
+- Store revenue comes from Firebase's own `in_app_purchase` event, not from `purchase_completed`. Android sends it by itself once the app is linked to Google Play. On iOS the app hands each verified new purchase to `logTransaction`, because Firebase does not see StoreKit 2 purchases. Use `in_app_purchase` for revenue and `purchase_completed` for which paywall sold it. Do not add the two together.
+- `paywall_viewed` is sent once per paywall opened. `free_limit` and `day_one` are each shown at most once per install.
 - The same store transaction id is stored in SharedPreferences (`analytics_reported_transactions_v1`, last 40 ids) and is not sent again. A `purchased` update followed by a `restored` replay of that id does not also emit `purchase_restored`.
 - `purchase_restored` fires when a verified restore newly grants access. Restoring an entitlement the app already has does not emit. Tapping Restore with nothing to restore does not emit.
 - A silent store query on launch does not emit purchase events.

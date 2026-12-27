@@ -16,6 +16,10 @@ const String androidApplicationId = 'com.blinklabsapps.fiveminutekanji';
 /// Unique kanji that can be learned before the full curriculum is purchased.
 const int freeKanjiLimit = 40;
 
+/// How many kanji the full curriculum has, as shown on the paywall. A test
+/// keeps it true to the deck.
+const String curriculumKanjiCountLabel = '2,220';
+
 const String appleSubscriptionManagementUrl =
     'https://apps.apple.com/account/subscriptions';
 

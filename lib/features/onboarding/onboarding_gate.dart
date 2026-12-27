@@ -8,6 +8,7 @@ import '../../core/navigation/app_routes.dart';
 import '../../repositories/progress_repository.dart';
 import '../../services/analytics/analytics_scope.dart';
 import '../../services/analytics/onboarding_completion.dart';
+import '../../services/curriculum/curriculum_access.dart';
 import '../../services/notification_gateway.dart';
 import '../../services/onboarding_service.dart';
 import '../../services/placement_service.dart';
@@ -15,6 +16,7 @@ import '../../services/reminder_scheduler.dart';
 import '../home/home_controller.dart';
 import '../home/home_screen.dart';
 import '../placement/placement_screen.dart';
+import '../purchase/unlock_curriculum_screen.dart';
 import '../review/review_screen.dart';
 import 'daily_goal_screen.dart';
 import 'first_session_complete_screen.dart';
@@ -199,7 +201,8 @@ class _OnboardingGateState extends State<OnboardingGate> {
     if (mounted) _refreshHome();
   }
 
-  /// Leaves the completion screen, then asks about reminders.
+  /// Leaves the completion screen, asks about reminders, then makes the one
+  /// day-one offer.
   Future<void> _afterFirstSession() async {
     readAnalytics(context).firstLessonCompleted();
     Navigator.of(context).popUntil((route) => route.isFirst);
@@ -207,6 +210,18 @@ class _OnboardingGateState extends State<OnboardingGate> {
     _apply(await _advance(OnboardingStage.firstSessionCompleted));
     if (!mounted) return;
     await _finishOnboarding();
+    if (!mounted) return;
+    await _offerFullVersion();
+  }
+
+  /// Skippable, and only straight after the first lesson: onboarding is
+  /// already recorded as finished, so a later launch never opens on it.
+  /// Without a price from the store there is nothing to offer.
+  Future<void> _offerFullVersion() async {
+    final access = context.read<CurriculumAccess>();
+    if (!access.isLoaded || access.unlocked || !access.priceLoaded) return;
+    await openPaywall(context, PaywallPlacement.dayOne);
+    if (mounted) _refreshHome();
   }
 
   Future<void> _finishOnboarding() async {

@@ -18,7 +18,7 @@ import 'package:fiveminutekanji/features/onboarding/first_session_complete_scree
 import 'package:fiveminutekanji/features/onboarding/reminder_prompt_screen.dart';
 import 'package:fiveminutekanji/features/onboarding/welcome_screen.dart';
 import 'package:fiveminutekanji/features/placement/placement_screen.dart';
-import 'package:fiveminutekanji/features/purchase/review_limit_prompt.dart';
+import 'package:fiveminutekanji/features/purchase/unlock_curriculum_screen.dart';
 import 'package:fiveminutekanji/features/review/review_screen.dart';
 import 'package:fiveminutekanji/features/session_complete/keep_going_screen.dart';
 import 'package:fiveminutekanji/features/session_complete/session_complete_screen.dart';
@@ -133,7 +133,9 @@ void main() {
       await settle(t);
     },
     'placement': (t) => push(t, PlacementScreen(onFinished: () {})),
-    'unlock': (t) => push(t, const UnlockCurriculumScreen()),
+    for (final placement in PaywallPlacement.values)
+      'unlock_${placement.name}': (t) =>
+          push(t, UnlockCurriculumScreen(placement: placement)),
     'import': (t) => push(t, const ImportScreen()),
     'import_details': (t) async {
       await push(t, const ImportScreen());

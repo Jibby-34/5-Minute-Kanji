@@ -7,6 +7,10 @@ abstract class AnalyticsClient {
 
   Future<void> logEvent(String name, Map<String, Object> parameters);
 
+  /// Records a verified App Store purchase as store revenue. Google Play
+  /// purchases are picked up by the SDK, so other platforms do nothing.
+  Future<void> logStoreTransaction(String transactionId) async {}
+
   /// Turns everything the client collects on or off, including what it
   /// gathers without [logEvent].
   Future<void> setCollectionEnabled(bool enabled) async {}
@@ -247,24 +251,67 @@ class AnalyticsService {
     _emit('paywall_viewed', {'placement': placement});
   }
 
+  void paywallDismissed({required String placement}) {
+    _emit('paywall_dismissed', {'placement': placement});
+  }
+
+  void freeLimitReached() {
+    _emit('free_limit_reached', const {});
+  }
+
   void purchaseStarted({
     required String productId,
     required String purchaseType,
+    double? value,
+    String? currency,
+    String? placement,
   }) {
     _emit('purchase_started', {
       'product_id': productId,
       'purchase_type': purchaseType,
+      ..._price(value, currency),
+      'placement': placement,
     });
   }
 
   void purchaseCompleted({
     required String productId,
     required String purchaseType,
+    double? value,
+    String? currency,
+    String? placement,
+    String? storeTransactionId,
   }) {
     _emit('purchase_completed', {
       'product_id': productId,
       'purchase_type': purchaseType,
+      ..._price(value, currency),
+      'placement': placement,
     });
+    final transaction = storeTransactionId?.trim() ?? '';
+    if (_sharingEnabled && transaction.isNotEmpty) {
+      unawaited(_sendTransaction(transaction));
+    }
+  }
+
+  void purchaseCancelled({
+    required String productId,
+    required String purchaseType,
+    String? placement,
+  }) {
+    _emit('purchase_cancelled', {
+      'product_id': productId,
+      'purchase_type': purchaseType,
+      'placement': placement,
+    });
+  }
+
+  /// Analytics ignores a value without its currency, so neither goes alone.
+  Map<String, Object?> _price(double? value, String? currency) {
+    if (value == null || currency == null || currency.trim().isEmpty) {
+      return const {};
+    }
+    return {'value': value, 'currency': currency};
   }
 
   void purchaseFailed({
@@ -309,6 +356,12 @@ class AnalyticsService {
     if (!_sharingEnabled || !_validEventName(name)) return;
     final sanitized = sanitizeAnalyticsParameters(parameters);
     unawaited(_send(name, sanitized));
+  }
+
+  Future<void> _sendTransaction(String transactionId) async {
+    try {
+      await _client.logStoreTransaction(transactionId);
+    } catch (_) {}
   }
 
   Future<void> _send(String name, Map<String, Object> parameters) async {

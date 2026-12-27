@@ -32,6 +32,7 @@ class SharedPrefsCurriculumRepository implements CurriculumRepository {
         unlocked: decoded['unlocked'] as bool? ?? false,
         subscription: _subscription(decoded['subscription']),
         subscriptionExpiresAt: _expiry(decoded['subscriptionExpiresAt']),
+        limitOfferShown: decoded['limitOfferShown'] as bool? ?? false,
       );
     } catch (_) {
       return const CurriculumRecord();
@@ -50,6 +51,7 @@ class SharedPrefsCurriculumRepository implements CurriculumRepository {
         'subscriptionExpiresAt': record.subscriptionExpiresAt
             ?.toUtc()
             .toIso8601String(),
+        'limitOfferShown': record.limitOfferShown,
       }),
     );
     if (!saved) {

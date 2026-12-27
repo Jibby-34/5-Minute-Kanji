@@ -777,7 +777,9 @@ void main() {
     expect(knownReviewed.interval.inDays, greaterThanOrEqualTo(15));
   });
 
-  testWidgets('the review prompt is shown once per session', (tester) async {
+  testWidgets('a session past the limit starts without an offer', (
+    tester,
+  ) async {
     final progress = MemoryProgressRepository();
     await progress.saveSchedule(
       CardSchedule(
@@ -813,40 +815,11 @@ void main() {
     await tester.pumpWidget(
       _sessionApp(progress: progress, access: access, now: now),
     );
-    await _pumpUntil(tester, find.text("You've learned your first 40 kanji"));
-
-    expect(find.text("You've learned your first 40 kanji"), findsOneWidget);
-    expect(find.text('Go to purchase screen'), findsOneWidget);
-    expect(find.text('Keep reviewing'), findsOneWidget);
-    expect(find.text('Unlock full version · ¥8,800'), findsNothing);
-
-    await tester.tap(find.text('Go to purchase screen'));
-    await _pumpUntil(tester, find.text('Unlock the full curriculum'));
-    expect(billing.buyCalls, 0);
-    expect(access.unlocked, isFalse);
-
-    await tester.tap(
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Unlock the full curriculum'),
-          matching: find.byType(Scaffold),
-        ),
-        matching: find.byTooltip('Close'),
-      ),
-    );
     await _pumpUntil(tester, find.text('Submit'));
+    await _pumpFrames(tester);
+
     expect(find.text("You've learned your first 40 kanji"), findsNothing);
     expect(find.text('Submit'), findsOneWidget);
-
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text("You've learned your first 40 kanji"), findsNothing);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(
-      _sessionApp(progress: progress, access: access, now: now),
-    );
-    await _pumpUntil(tester, find.text("You've learned your first 40 kanji"));
-    expect(find.text("You've learned your first 40 kanji"), findsOneWidget);
   });
 
   testWidgets(

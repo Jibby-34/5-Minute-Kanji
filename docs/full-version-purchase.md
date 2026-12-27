@@ -60,6 +60,15 @@ That cache is not tamper-proof. A rooted device can edit local storage. A backen
 
 This repository does not include that server. Client-side store checks are what the app can do on its own.
 
+## Where the paywall appears
+
+There is one purchase screen, `UnlockCurriculumScreen`. Its heading depends on where it was opened from.
+
+- **Day one:** once, after the first lesson and the reminder question. It is skipped if the store has not sent a price, or the full version is already owned.
+- **Kanji 40:** once, after the summary of the sitting that used the last free kanji. Someone who used them all before this version sees it after their next sitting. Reviews are never interrupted.
+- **Home:** the free-kanji count opens it at any time.
+- **Settings → Unlock full version.**
+
 ## Trial count
 
 A kanji is counted when the Learn flow introduces it for the first time. Mark as Known, placement "already known", and placement confirmation cards do not count. The same kanji is not counted twice. The count is stored beside the rest of progress and is not cleared by a placement retake, a finished session, or a settings change.

@@ -8,6 +8,8 @@ class CurriculumProduct {
     required this.price,
     required this.raw,
     this.billingPeriod,
+    this.amount,
+    this.currency,
   });
 
   final String id;
@@ -18,6 +20,12 @@ class CurriculumProduct {
 
   /// ISO-8601 period for a subscription base plan, such as `P1M`.
   final String? billingPeriod;
+
+  /// [price] as a number, in [currency]. Analytics only; never shown.
+  final double? amount;
+
+  /// ISO 4217 code, such as `USD`.
+  final String? currency;
 }
 
 class CurriculumCatalog {

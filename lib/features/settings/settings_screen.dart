@@ -21,7 +21,7 @@ import '../../widgets/section_label.dart';
 import '../../widgets/soft_card.dart';
 import '../../widgets/time_wheel_sheet.dart';
 import '../placement/placement_screen.dart';
-import '../purchase/review_limit_prompt.dart';
+import '../purchase/unlock_curriculum_screen.dart';
 import 'auto_new_cards_debugger_screen.dart';
 import 'open_source_licenses_screen.dart';
 import 'reinforcement_day_debugger_screen.dart';
@@ -272,11 +272,7 @@ class _FullVersionSection extends StatelessWidget {
                     : access.trialProgressLabel,
                 showChevron: true,
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const UnlockCurriculumScreen(),
-                    ),
-                  );
+                  unawaited(openPaywall(context, PaywallPlacement.settings));
                 },
               ),
             if (showUpgrade && showManage) const _CardDivider(),
