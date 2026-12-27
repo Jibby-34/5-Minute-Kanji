@@ -156,6 +156,11 @@ class DailyWorkloadService {
   /// as reviews, so an eager first evening must not bury the following days.
   static const maxExtraNewPerDay = 4;
 
+  /// Extras are offered only on a learner's first study days. They exist to
+  /// fill the short, review-free first sessions; later, every extra kanji
+  /// only adds reviews to days that already have them.
+  static const extraNewStudyDays = 3;
+
   final KanjiRepository kanjiRepository;
   final ProgressRepository progressRepository;
   final DueCardSelector selector;
@@ -365,7 +370,9 @@ class DailyWorkloadService {
         day.dayType == StudyDayType.normal &&
         allowNew &&
         newCardTarget > 0 &&
-        (settings.autoNewKanji || newCardTarget >= settings.newKanjiPerDay)) {
+        (settings.autoNewKanji || newCardTarget >= settings.newKanjiPerDay) &&
+        (await progressRepository.getStreak()).studyDays <=
+            extraNewStudyDays) {
       final extraLeft = newCardTarget + maxExtraNewPerDay - daily.count;
       final take = [extraNewPerSitting, extraLeft, freeLeft].reduce(math.min);
       if (take > 0) {

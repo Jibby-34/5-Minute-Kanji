@@ -34,10 +34,16 @@ void main() {
     Future<DailyWorkload> finishedDay({
       int learned = 3,
       int perDay = 3,
+      int studyDays = 1,
       CurriculumAccess? access,
     }) async {
       final progress = MemoryProgressRepository(
         settings: AppSettings(newKanjiPerDay: perDay),
+      );
+      progress.streak = StreakInfo(
+        current: studyDays,
+        lastStudyDate: DateTime(2026, 9, 21),
+        studyDays: studyDays,
       );
       final service = DailyWorkloadService(
         kanjiRepository: FakeKanjiRepository(cards),
@@ -96,6 +102,15 @@ void main() {
       expect((await finishedDay(learned: 5)).extraNewCards, hasLength(2));
       expect((await finishedDay(learned: 6)).extraNewCards, hasLength(1));
       expect((await finishedDay(learned: 7)).extraNewCards, isEmpty);
+    });
+
+    test('the offer ends after the first three study days', () async {
+      expect((await finishedDay(studyDays: 3)).extraNewCards, hasLength(2));
+      final later = await finishedDay(studyDays: 4);
+      expect(later.extraNewCards, isEmpty);
+      // The preview of tomorrow stays.
+      expect(later.tomorrowReviews, 3);
+      expect(later.tomorrowNew, 3);
     });
 
     test('someone who turned new kanji off is not offered any', () async {
