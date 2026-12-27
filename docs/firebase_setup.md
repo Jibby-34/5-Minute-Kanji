@@ -24,8 +24,9 @@ Open the [Firebase console](https://console.firebase.google.com/) and select `fi
 2. **Project settings → General**: confirm both apps above are listed. You do not need to download the config files again unless you change something.
 3. **Crashlytics**: open the page once for each app. It shows a waiting state until the first report arrives.
 4. **Analytics → Custom definitions**: register the event parameters you want to see in reports. Unregistered parameters show in DebugView but not in standard reports, and registration is not retroactive, so do this before release.
-   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `currency`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`, `second_ask`, `accepted`, `permission_granted`, `step`, `reason`, `obstacle`, `variant`
+   - Dimensions (event scope): `session_type`, `result`, `is_new`, `review_category`, `goal_completed`, `starting_level`, `starting_method`, `placement`, `product_id`, `purchase_type`, `error_category`, `day_type`, `trigger_category`, `enabled`, `reminder_hour`, `reminder_minute`, `second_ask`, `accepted`, `permission_granted`, `step`, `reason`, `obstacle`, `variant`
    - Metrics: `duration_seconds`, `cards_reviewed`, `new_cards_learned`, `available_cards`, `questions_answered`, `estimated_level`, `daily_goal_minutes`
+   - Do not register `currency` or `value`. Analytics reserves `currency` and already has an "Event value" metric.
 5. **Analytics → Events**: mark `purchase_completed` and `onboarding_completed` as key events.
 6. **Analytics → Data retention**: change event data retention from 2 months to 14 months.
 

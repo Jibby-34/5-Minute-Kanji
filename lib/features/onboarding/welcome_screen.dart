@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../widgets/primary_button.dart';
+import 'widgets/onboarding_card.dart';
 import 'widgets/onboarding_scaffold.dart';
 
 /// First screen. Says that study is shaped around a few minutes, with an
@@ -11,21 +12,15 @@ class WelcomeScreen extends StatelessWidget {
 
   final VoidCallback onGetStarted;
 
-  static const title = 'Kanji reviews pile up. Yours will fit in 5 minutes.';
+  static const title = 'Kanji reviews pile up.\nYours fit in 5 minutes.';
   static const subtitle =
-      'The kanji you need most come first. The rest can wait.';
-
-  /// Space between the example card and the headline.
-  static const double _cardGap = 20;
-
-  /// Space between the headline and the supporting line.
-  static const double _titleGap = 16;
+      'The kanji you need most come first.\nThe rest can wait.';
 
   static TextStyle _titleStyle(ThemeData theme) {
     return (theme.textTheme.displaySmall ?? const TextStyle()).copyWith(
-      fontSize: 26,
+      fontSize: 28,
       fontWeight: FontWeight.w700,
-      height: 1.2,
+      height: 1.25,
     );
   }
 
@@ -47,7 +42,7 @@ class WelcomeScreen extends StatelessWidget {
     return OnboardingScaffold(
       step: 1,
       action: PrimaryButton(label: 'Get Started', onPressed: onGetStarted),
-      content: (context, _) {
+      content: (context, height) {
         // The scaffold gives this column the space between the dots and the
         // button, and scrolls it only when the column is taller than that.
         return Column(
@@ -55,9 +50,9 @@ class WelcomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _PlanCard(),
-            const SizedBox(height: _cardGap),
+            SizedBox(height: (height * 0.065).clamp(20.0, 44.0)),
             Text(title, textAlign: TextAlign.center, style: titleStyle),
-            const SizedBox(height: _titleGap),
+            SizedBox(height: (height * 0.028).clamp(12.0, 20.0)),
             Text(subtitle, textAlign: TextAlign.center, style: subtitleStyle),
           ],
         );
@@ -74,7 +69,6 @@ class _PlanCard extends StatelessWidget {
   static const _semanticsLabel =
       'Example plan: 5 minutes. Priority reviews 3 minutes 10 seconds. New kanji 1 minute 50 seconds.';
 
-  static const _heading = 'Your 5-minute plan';
   static const _caption = 'Example plan';
   static const _total = '5 min';
 
@@ -83,30 +77,18 @@ class _PlanCard extends StatelessWidget {
   static const _newKanjiLabel = 'New kanji';
   static const _newKanjiTime = '1 min 50 sec';
 
-  /// A step lighter than the paper scaffold. No theme token for that.
-  static const _fill = Color(0xFFFBF9F5);
-
   /// "New kanji" share of the example. No theme token for this indigo.
   static const _newKanjiInk = Color(0xFF8E96C4);
 
   static const _reviewsShare = 190;
   static const _newKanjiShare = 110;
 
-  static TextStyle _headingStyle(ThemeData theme) {
+  static TextStyle _captionStyle(ThemeData theme) {
     return (theme.textTheme.labelLarge ?? const TextStyle()).copyWith(
       color: theme.mutedText,
       fontSize: 15,
       fontWeight: FontWeight.w600,
       height: 1.2,
-    );
-  }
-
-  static TextStyle _captionStyle(ThemeData theme) {
-    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
-      color: theme.mutedText,
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
-      height: 1.3,
     );
   }
 
@@ -128,30 +110,11 @@ class _PlanCard extends StatelessWidget {
       container: true,
       label: _semanticsLabel,
       child: ExcludeSemantics(
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 18),
-          decoration: BoxDecoration(
-            color: _fill,
-            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-            border: Border.all(color: theme.hairline, width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: navy.withValues(alpha: 0.08),
-                offset: const Offset(0, 2),
-                blurRadius: 10,
-              ),
-            ],
-          ),
+        child: OnboardingCard(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                _heading,
-                textAlign: TextAlign.center,
-                style: _headingStyle(theme),
-              ),
-              const SizedBox(height: 4),
               Text(
                 _caption,
                 textAlign: TextAlign.center,
@@ -163,16 +126,16 @@ class _PlanCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: _totalStyle(theme),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 22),
               _ProportionBar(
                 reviews: navy,
                 newKanji: _newKanjiInk,
                 reviewsShare: _reviewsShare,
                 newKanjiShare: _newKanjiShare,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               _PlanRow(color: navy, label: _reviewsLabel, time: _reviewsTime),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               const _PlanRow(
                 color: _newKanjiInk,
                 label: _newKanjiLabel,
@@ -227,7 +190,7 @@ class _PlanRow extends StatelessWidget {
           child: Row(
             children: [
               _ShareDot(color: color),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Flexible(child: Text(label, style: _labelStyle(theme))),
             ],
           ),

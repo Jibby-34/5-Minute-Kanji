@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fiveminutekanji/app.dart';
 import 'package:fiveminutekanji/core/theme/app_theme.dart';
+import 'package:fiveminutekanji/features/onboarding/welcome_screen.dart';
 import 'package:fiveminutekanji/features/home/home_screen.dart';
 import 'package:fiveminutekanji/features/review/widgets/handwriting_pad.dart';
 import 'package:fiveminutekanji/core/models/daily_goal.dart';
@@ -296,15 +297,9 @@ void main() {
       await pumpApp(tester, progress);
 
       // 1. Welcome.
-      expect(
-        find.text('Kanji reviews pile up. Yours will fit in 5 minutes.'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('The kanji you need most come first. The rest can wait.'),
-        findsOneWidget,
-      );
-      expect(find.text('Your 5-minute plan'), findsOneWidget);
+      expect(find.text(WelcomeScreen.title), findsOneWidget);
+      expect(find.text(WelcomeScreen.subtitle), findsOneWidget);
+      expect(find.text('Your 5-minute plan'), findsNothing);
       expect(find.text('Example plan'), findsOneWidget);
       expect(find.text('5 min'), findsOneWidget);
       expect(find.text('Priority reviews'), findsOneWidget);
@@ -529,7 +524,7 @@ void main() {
       expect(find.text('Your JLPT plan'), findsOneWidget);
       expect(find.text('10 minutes a day'), findsOneWidget);
       expect(find.text('About 5 new kanji a day'), findsOneWidget);
-      expect(find.textContaining('you already know'), findsNothing);
+      expect(find.textContaining('kanji you know'), findsNothing);
       expect(
         find.textContaining('Your first 40 new kanji are free'),
         findsOneWidget,

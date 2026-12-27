@@ -56,15 +56,9 @@ void main() {
   }
 
   void expectWelcomeCopy(WidgetTester tester) {
-    expect(
-      find.text('Kanji reviews pile up. Yours will fit in 5 minutes.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('The kanji you need most come first. The rest can wait.'),
-      findsOneWidget,
-    );
-    expect(find.text('Your 5-minute plan'), findsOneWidget);
+    expect(find.text(WelcomeScreen.title), findsOneWidget);
+    expect(find.text(WelcomeScreen.subtitle), findsOneWidget);
+    expect(find.text('Your 5-minute plan'), findsNothing);
     expect(find.text('Example plan'), findsOneWidget);
     expect(find.text('5 min'), findsOneWidget);
     expect(find.text('Priority reviews'), findsOneWidget);

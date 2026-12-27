@@ -390,7 +390,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.text('1 kanji you already know'), findsOneWidget);
+      expect(find.text('1 kanji you know'), findsOneWidget);
       await tester.tap(find.text('Begin'));
       await tester.pumpAndSettle();
 

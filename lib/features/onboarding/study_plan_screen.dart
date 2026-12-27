@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/models/onboarding.dart' hide OnboardingProgress;
 import '../../core/theme/app_theme.dart';
 import '../../widgets/primary_button.dart';
+import 'widgets/onboarding_card.dart';
 import 'widgets/onboarding_scaffold.dart';
 
 /// What the answers add up to, right before the first lesson.
@@ -48,98 +49,114 @@ class StudyPlanScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           OnboardingHeadline(title: title),
-          SizedBox(height: (height * 0.06).clamp(24.0, 40.0)),
-          _PlanLine(
-            icon: Icons.schedule,
-            title: '$minutes minutes a day',
-            detail: 'Every lesson is planned to fit.',
+          SizedBox(height: (height * 0.07).clamp(24.0, 48.0)),
+          _PlanCard(
+            rowPadding: (height * 0.028).clamp(12.0, 18.0),
+            lines: [
+              (Icons.schedule, '$minutes minutes a day', 'Reviews included'),
+              (
+                Icons.add,
+                'About $newPerDay new kanji a day',
+                'Adjusts as reviews grow',
+              ),
+              if (knownCount > 0)
+                (
+                  Icons.check,
+                  '$knownCount kanji you know',
+                  'Back when they need review',
+                ),
+            ],
           ),
-          _PlanLine(
-            icon: Icons.add,
-            title: 'About $newPerDay new kanji a day',
-            detail: 'To start. It adjusts as your reviews grow.',
-          ),
-          if (knownCount > 0)
-            _PlanLine(
-              icon: Icons.check,
-              title: '$knownCount kanji you already know',
-              detail: 'They come back for review when they need it.',
+          if (freeKanji != null) ...[
+            SizedBox(height: (height * 0.045).clamp(16.0, 32.0)),
+            Text(
+              'Your first $freeKanji new kanji are free, and so are all your '
+              'reviews. No account needed.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.mutedText,
+                fontSize: 15,
+                height: 1.45,
+              ),
             ),
-          const SizedBox(height: 12),
-          Text(
-            freeKanji == null
-                ? 'You can change your daily time in Settings.'
-                : 'Your first $freeKanji new kanji are free, and so are all '
-                      'your reviews. No account needed.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.mutedText,
-              fontSize: 15,
-              height: 1.45,
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _PlanLine extends StatelessWidget {
-  const _PlanLine({
-    required this.icon,
-    required this.title,
-    required this.detail,
-  });
+/// The plan's lines, one per row, with a hairline between them.
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.lines, required this.rowPadding});
 
-  final IconData icon;
-  final String title;
-  final String detail;
+  final List<(IconData, String, String)> lines;
+
+  /// Space above and below each row.
+  final double rowPadding;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: theme.accentWash.withValues(alpha: 0.55),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 21, color: theme.colorScheme.primary),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
+    // Narrow phones give the space around the icon to the text.
+    final narrow = MediaQuery.sizeOf(context).width < 390;
+
+    return OnboardingCard(
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 16 : 20, vertical: 6),
+      child: Column(
+        children: [
+          for (final (index, (icon, title, detail)) in lines.indexed) ...[
+            if (index > 0)
+              Divider(height: 1, thickness: 1, color: theme.hairline),
+            MergeSemantics(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: rowPadding),
+                child: Row(
+                  children: [
+                    Container(
+                      width: narrow ? 38 : 44,
+                      height: narrow ? 38 : 44,
+                      decoration: BoxDecoration(
+                        color: theme.accentWash.withValues(alpha: 0.55),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        icon,
+                        size: narrow ? 20 : 22,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    detail,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.mutedText,
-                      fontSize: 15,
-                      height: 1.35,
+                    SizedBox(width: narrow ? 12 : 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            detail,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.mutedText,
+                              fontSize: 15,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
