@@ -15,8 +15,6 @@ class AdaptiveQueueConfig {
     this.timeBuffer = Duration.zero,
     this.minimumSwapSavings = const Duration(seconds: 5),
     this.priorityTolerance = 0.15,
-    this.maximumAdjustmentsPerSession = 20,
-    this.maximumAdditionsPerSession = 20,
   });
 
   /// Extra time above the goal before a long sitting is trimmed.
@@ -46,27 +44,12 @@ class AdaptiveQueueConfig {
   /// priority, so the longer one can leave first.
   final double priorityTolerance;
 
-  /// Remove or swap steps allowed in one sitting.
-  ///
-  /// High enough that an Again follow-up can drop several reviews instead
-  /// of stalling at the cap while the sitting is still over the goal.
-  final int maximumAdjustmentsPerSession;
-
-  /// Due reviews that may be appended when the sitting is short, whether
-  /// they were left out of the plan or trimmed earlier in the sitting.
-  ///
-  /// Separate from removals so a short sitting can fill toward the goal
-  /// without sharing the trim cap.
-  final int maximumAdditionsPerSession;
-
   AdaptiveQueueConfig copyWith({
     Duration? overrunThreshold,
     Duration? underrunThreshold,
     Duration? timeBuffer,
     Duration? minimumSwapSavings,
     double? priorityTolerance,
-    int? maximumAdjustmentsPerSession,
-    int? maximumAdditionsPerSession,
   }) {
     return AdaptiveQueueConfig(
       overrunThreshold: overrunThreshold ?? this.overrunThreshold,
@@ -74,10 +57,6 @@ class AdaptiveQueueConfig {
       timeBuffer: timeBuffer ?? this.timeBuffer,
       minimumSwapSavings: minimumSwapSavings ?? this.minimumSwapSavings,
       priorityTolerance: priorityTolerance ?? this.priorityTolerance,
-      maximumAdjustmentsPerSession:
-          maximumAdjustmentsPerSession ?? this.maximumAdjustmentsPerSession,
-      maximumAdditionsPerSession:
-          maximumAdditionsPerSession ?? this.maximumAdditionsPerSession,
     );
   }
 }
@@ -266,7 +245,9 @@ class AdaptiveQueueDecision {
 ///
 /// The caller supplies estimates from [CardTimeEstimator] and scores from
 /// the existing priority scorer. This class does not schedule, save, or
-/// choose the original sitting. Additions are due reviews that were not
+/// choose the original sitting. Steps are not capped: a long sitting of
+/// short cards is trimmed and refilled many times, and stopping either one
+/// early would leave it long or short. Additions are due reviews that were not
 /// in that sitting, or that an earlier pass trimmed from it — never new
 /// kanji.
 class AdaptiveSessionAdjuster {
@@ -284,18 +265,14 @@ class AdaptiveSessionAdjuster {
     required Duration elapsed,
     required Duration goal,
     required List<AdaptiveQueueCard> queue,
-    required int adjustmentsUsed,
-    int additionsUsed = 0,
     Duration? dayElapsed,
     Duration protectedExtension = Duration.zero,
   }) {
     final remaining = _remaining(queue);
     if (elapsed + remaining >
         goal + protectedExtension + config.overrunThreshold) {
-      if (adjustmentsUsed >= config.maximumAdjustmentsPerSession) return false;
       return queue.any((card) => card.canRemove);
     }
-    if (additionsUsed >= config.maximumAdditionsPerSession) return false;
     final fillElapsed = dayElapsed ?? elapsed;
     return fillElapsed < goal &&
         fillElapsed + remaining < _underrunFloor(goal + protectedExtension);
@@ -334,7 +311,6 @@ class AdaptiveSessionAdjuster {
         replacements: replacements,
         droppedIds: droppedIds,
         adjustmentsUsed: adjustmentsUsed,
-        additionsUsed: additionsUsed,
         maxQueueLength: maxQueueLength,
         remainingBefore: remainingBefore,
         projectedBefore: sittingProjected,
@@ -402,7 +378,6 @@ class AdaptiveSessionAdjuster {
     required List<AdaptiveQueueCard> replacements,
     required Set<String> droppedIds,
     required int adjustmentsUsed,
-    required int additionsUsed,
     required int maxQueueLength,
     required Duration remainingBefore,
     required Duration projectedBefore,
@@ -431,7 +406,7 @@ class AdaptiveSessionAdjuster {
     var used = adjustmentsUsed;
     var projected = projectedBefore;
 
-    while (projected > target && used < config.maximumAdjustmentsPerSession) {
+    while (projected > target) {
       final eligible = working
           .where((card) => card.canRemove && !dropped.contains(card.id))
           .toList();
@@ -444,8 +419,8 @@ class AdaptiveSessionAdjuster {
       }
 
       // A swap must land at or under the cap. A slightly shorter leftover
-      // after Again only saves a few seconds and used to burn the step
-      // budget without ever dropping the extra follow-up.
+      // after Again only saves a few seconds, which would not drop the extra
+      // follow-up.
       AdaptiveQueueCard? swap;
       if (working.length <= maxQueueLength) {
         final candidate = _chooseSwap(
@@ -503,7 +478,6 @@ class AdaptiveSessionAdjuster {
         steps: steps,
         elapsed: fillElapsed,
         ceiling: trimGoal,
-        used: additionsUsed,
       );
     }
 
@@ -535,21 +509,10 @@ class AdaptiveSessionAdjuster {
     required Duration projectedBefore,
     required int protectedCount,
   }) {
-    if (additionsUsed >= config.maximumAdditionsPerSession) {
-      return _unchanged(
-        elapsed: elapsed,
-        remainingBefore: remainingBefore,
-        projectedBefore: projectedBefore,
-        goal: goal,
-        protectedCount: protectedCount,
-        eligibleIds: const [],
-        adjustmentsUsed: additionsUsed,
-      );
-    }
     final working = List<AdaptiveQueueCard>.from(queue);
     final inQueue = working.map((card) => card.id).toSet();
     final steps = <AdaptiveQueueStep>[];
-    final used = _fillInto(
+    _fillInto(
       working: working,
       additions: additions,
       inQueue: inQueue,
@@ -557,7 +520,6 @@ class AdaptiveSessionAdjuster {
       steps: steps,
       elapsed: elapsed,
       ceiling: ceiling,
-      used: additionsUsed,
     );
 
     return _result(
@@ -572,7 +534,7 @@ class AdaptiveSessionAdjuster {
           if (step.isAddition) step.replacementId!,
       ],
       steps: steps,
-      used: used,
+      used: additionsUsed + steps.length,
     );
   }
 
@@ -583,7 +545,7 @@ class AdaptiveSessionAdjuster {
   ///
   /// [underrunThreshold] decides whether to start filling. Once filling,
   /// cards are added until the next one would pass [ceiling].
-  int _fillInto({
+  void _fillInto({
     required List<AdaptiveQueueCard> working,
     required List<AdaptiveQueueCard> additions,
     required Set<String> inQueue,
@@ -591,11 +553,9 @@ class AdaptiveSessionAdjuster {
     required List<AdaptiveQueueStep> steps,
     required Duration elapsed,
     required Duration ceiling,
-    required int used,
   }) {
     var projected = elapsed + _remaining(working);
-    var nextUsed = used;
-    while (nextUsed < config.maximumAdditionsPerSession) {
+    while (true) {
       final added = _chooseAddition(
         additions: additions,
         inQueue: inQueue,
@@ -607,10 +567,8 @@ class AdaptiveSessionAdjuster {
       working.add(added);
       inQueue.add(added.id);
       steps.add(AdaptiveQueueStep(replacement: added.card));
-      nextUsed++;
       projected = elapsed + _remaining(working);
     }
-    return nextUsed;
   }
 
   AdaptiveQueueDecision _result({

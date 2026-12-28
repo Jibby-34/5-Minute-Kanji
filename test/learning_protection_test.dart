@@ -444,7 +444,6 @@ void main() {
           elapsed: elapsed,
           goal: goal,
           queue: queue,
-          adjustmentsUsed: 0,
         ),
         isTrue,
       );
@@ -453,7 +452,6 @@ void main() {
           elapsed: elapsed,
           goal: goal,
           queue: queue,
-          adjustmentsUsed: 0,
           protectedExtension: const Duration(seconds: 20),
         ),
         isFalse,
@@ -478,7 +476,6 @@ void main() {
           elapsed: goal,
           goal: goal,
           queue: const [],
-          adjustmentsUsed: 0,
           protectedExtension: const Duration(seconds: 45),
         ),
         isFalse,

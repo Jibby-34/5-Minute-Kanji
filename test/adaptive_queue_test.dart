@@ -411,34 +411,20 @@ void main() {
       expect(swaps.single.removedId, 'long');
     });
 
-    test('adjustments stop at the configured cap', () {
-      final engine = AdaptiveSessionAdjuster(
-        config: const AdaptiveQueueConfig(maximumAdjustmentsPerSession: 2),
-      );
+    test('trimming continues however many cuts the sitting has made', () {
       final decision = decide(
-        engine: engine,
         elapsed: const Duration(seconds: 90),
+        adjustmentsUsed: 50,
         queue: [
           card('now', priority: 9, seconds: 10, current: true),
-          for (var i = 0; i < 6; i++)
-            card('r$i', priority: i.toDouble(), seconds: 30),
+          for (var i = 0; i < 30; i++)
+            card('r$i', priority: i.toDouble(), seconds: 10),
         ],
       );
 
-      expect(decision.steps, hasLength(2));
-      expect(decision.adjustmentsUsed, 2);
-      expect(decision.projectedAfter, greaterThan(goal));
-
-      final stopped = decide(
-        engine: engine,
-        elapsed: const Duration(seconds: 90),
-        adjustmentsUsed: 2,
-        queue: [
-          card('now', priority: 9, seconds: 10, current: true),
-          card('still', priority: 1, seconds: 30),
-        ],
-      );
-      expect(stopped.changed, isFalse);
+      expect(decision.steps, hasLength(30));
+      expect(decision.adjustmentsUsed, 80);
+      expect(decision.projectedAfter, lessThanOrEqualTo(goal));
     });
 
     test('a slightly lower priority can replace a card when it saves time', () {
@@ -573,21 +559,18 @@ void main() {
       expect(decision.projectedBefore, const Duration(seconds: 84));
     });
 
-    test('additions stop at the configured cap', () {
-      final engine = AdaptiveSessionAdjuster(
-        config: const AdaptiveQueueConfig(maximumAdditionsPerSession: 2),
-      );
+    test('refilling stops at the goal, not after a number of cards', () {
       final decision = decide(
-        engine: engine,
         elapsed: const Duration(seconds: 10),
         queue: [card('now', priority: 3, seconds: 10, current: true)],
         replacements: [
-          for (var i = 0; i < 6; i++) card('x$i', priority: 1, seconds: 10),
+          for (var i = 0; i < 60; i++) card('x$i', priority: 1, seconds: 2),
         ],
       );
 
-      expect(decision.steps, hasLength(2));
+      expect(decision.steps, hasLength(40));
       expect(decision.steps.every((step) => step.isAddition), isTrue);
+      expect(decision.projectedAfter, goal);
     });
   });
 

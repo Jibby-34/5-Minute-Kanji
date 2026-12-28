@@ -1036,8 +1036,6 @@ class ReviewController extends ChangeNotifier {
         elapsed: elapsed,
         goal: goal,
         queue: queue,
-        adjustmentsUsed: session.trimsMade,
-        additionsUsed: session.additionsMade,
         dayElapsed: dayElapsed,
         protectedExtension: extension,
       )) {
