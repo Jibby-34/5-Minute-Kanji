@@ -28,7 +28,6 @@ import '../../services/daily_workload.dart';
 import '../../services/due_card_selector.dart';
 import '../../services/kanji_status_resolver.dart';
 import '../../services/mark_as_known.dart';
-import '../../services/practice_offer_builder.dart';
 import '../../services/review_session.dart';
 import '../../services/session_planner.dart';
 import '../../services/srs_scheduler.dart';
@@ -107,7 +106,7 @@ class ReviewController extends ChangeNotifier {
   /// Null loads them from [workloadService].
   final List<KanjiCard>? extraDueReviews;
 
-  /// When set, reviews still due after a sitting are offered as practice.
+  /// When set, reviews left after a sitting can be offered as practice.
   final DailyWorkloadService? workloadService;
 
   /// When set, new kanji stop once the free trial is used up.
@@ -862,13 +861,14 @@ class ReviewController extends ChangeNotifier {
     return schedule == null || schedule.state == CardLearningState.newCard;
   }
 
-  /// The extra reviews to offer while any due review is left, whether or not
-  /// today's time goal has been reached.
+  /// The extra reviews to offer when overdue work would hold tomorrow below
+  /// its usual number of new kanji. Null on every other day, even with
+  /// reviews left.
   ///
   /// Holds up to one more goal's worth of cards, and is offered again after
-  /// those if reviews still remain. The cards are chosen here so the offer
-  /// describes exactly what practice will show. New kanji are never included,
-  /// so it does not spend the day's allowance.
+  /// those if tomorrow would still fall short. The cards are chosen here so
+  /// the offer describes exactly what practice will show. New kanji are never
+  /// included, so it does not spend the day's allowance.
   Future<PracticeOffer?> _buildPracticeOffer(DateTime now) async {
     final workload = workloadService;
     if (workload == null || isPractice || _disposed) return null;
@@ -886,22 +886,23 @@ class ReviewController extends ChangeNotifier {
     final estimator = timeEstimator.withModel(
       await progressRepository.getReviewDurationModel(),
     );
-    final streak = await progressRepository.getStreak();
+    final budget = Duration(minutes: settings.dailyStudyMinutes);
+    final cards = <KanjiCard>[];
+    var estimated = Duration.zero;
+    for (final card in ranked) {
+      if (estimated >= budget) break;
+      if (!_canContinueWith(card, now)) continue;
+      cards.add(card);
+      estimated += estimator.estimate(_schedules[card.id], isNew: false);
+    }
+    if (cards.isEmpty) return null;
 
-    return PracticeOfferBuilder(
-      scheduler: srsEngine,
-      recall: priorityScorer.recall,
-    ).build(
-      ranked: [
-        for (final card in ranked)
-          if (_canContinueWith(card, now)) card,
-      ],
-      schedules: _schedules,
-      budget: Duration(minutes: settings.dailyStudyMinutes),
-      now: now,
-      startOfDay: _startOfDay,
-      estimator: estimator,
-      studyDays: streak.studyDays,
+    final newKanji = await workload.newKanjiTomorrow(now: now, practice: cards);
+    if (newKanji == null || _disposed || !session.isComplete) return null;
+    return PracticeOffer(
+      cards: List.unmodifiable(cards),
+      estimated: estimated,
+      newKanji: newKanji,
     );
   }
 

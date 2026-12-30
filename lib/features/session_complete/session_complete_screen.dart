@@ -13,8 +13,8 @@ import 'keep_going_screen.dart';
 /// Counts are taken from [summary] as the session recorded them. This
 /// screen only arranges them.
 ///
-/// When reviews are still due, Done leads to [KeepGoingScreen] and the route
-/// pops with true if the learner takes the practice.
+/// When the summary holds a practice offer, Done leads to [KeepGoingScreen]
+/// and the route pops with true if the learner takes the practice.
 class SessionCompleteScreen extends StatefulWidget {
   const SessionCompleteScreen({
     super.key,

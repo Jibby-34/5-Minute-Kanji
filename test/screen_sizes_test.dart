@@ -172,8 +172,11 @@ void main() {
           offer: PracticeOffer(
             cards: deck.take(120).toList(),
             estimated: const Duration(minutes: 25),
-            recallIfStopped: 0.72,
-            recallIfPracticed: 0.91,
+            newKanji: const NewKanjiTomorrow(
+              usual: 16,
+              ifStopped: 10,
+              ifPracticed: 16,
+            ),
           ),
           onOfferPracticeChanged: (_) {},
         ),

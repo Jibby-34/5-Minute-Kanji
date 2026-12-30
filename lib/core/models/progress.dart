@@ -288,7 +288,8 @@ class AppSettings {
   /// How new kanji are ordered. Recommended until the learner chooses another.
   final CurriculumMode curriculumMode;
 
-  /// Whether "Keep going?" is asked after a session with reviews still due.
+  /// Whether "Keep going?" is asked after a session when more reviews would
+  /// help bring back the usual number of new kanji.
   final bool offerExtraPractice;
 
   AppSettings copyWith({

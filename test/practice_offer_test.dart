@@ -13,7 +13,7 @@ import 'package:fiveminutekanji/features/session_complete/keep_going_screen.dart
 import 'package:fiveminutekanji/features/session_complete/session_complete_screen.dart';
 import 'package:fiveminutekanji/services/card_time_estimator.dart';
 import 'package:fiveminutekanji/services/daily_workload.dart';
-import 'package:fiveminutekanji/services/recall_estimator.dart';
+import 'package:fiveminutekanji/services/auto_new_cards.dart';
 import 'package:fiveminutekanji/services/srs_engine.dart';
 import 'package:fiveminutekanji/widgets/primary_button.dart';
 
@@ -45,20 +45,30 @@ void main() {
     );
   }
 
-  Map<String, CardSchedule> schedulesFor() => {
+  /// The planned card and [count] more reviews left over.
+  Map<String, CardSchedule> leftover(int count, {int daysOverdue = 2}) => {
     'planned': review('planned'),
-    'a': review('a', daysOverdue: 2, incorrect: 3),
-    'b': review('b', incorrect: 2),
-    'c': review('c'),
+    for (var i = 0; i < count; i++)
+      'due$i': review('due$i', daysOverdue: daysOverdue),
   };
+
+  /// Enough to hold a 5-minute goal under its usual count, and few enough
+  /// for one round of practice to clear.
+  Map<String, CardSchedule> schedulesFor() => leftover(16);
+
+  const boosted = NewKanjiTomorrow(usual: 2, ifStopped: 1, ifPracticed: 2);
 
   Future<(ReviewController, MemoryProgressRepository)> open({
     Map<String, CardSchedule>? schedules,
-    List<String> fresh = const ['unlearned'],
+    List<String> fresh = const ['unlearned', 'n1', 'n2', 'n3', 'n4', 'n5'],
+    int? newKanjiPerDay = 3,
   }) async {
     final saved = schedules ?? schedulesFor();
     final progress = MemoryProgressRepository(
-      settings: const AppSettings(dailyStudyMinutes: 5, newKanjiPerDay: 3),
+      settings: AppSettings(
+        dailyStudyMinutes: 5,
+        newKanjiPerDay: newKanjiPerDay,
+      ),
       schedules: saved,
     );
     final deck = <KanjiCard>[
@@ -95,9 +105,9 @@ void main() {
       final offer = summary!.practice!;
 
       expect(summary.canContinue, isTrue);
-      expect(offer.cards.map((card) => card.id).toSet(), {'a', 'b', 'c'});
-      expect(offer.count, 3);
-      expect(offer.overdueCount, 1);
+      expect(offer.cards.map((card) => card.id).toSet(), {
+        for (var i = 0; i < 16; i++) 'due$i',
+      });
     });
 
     test('is absent when only new kanji remain', () async {
@@ -131,61 +141,116 @@ void main() {
       int minutes(int seconds) => PracticeOffer(
         cards: const [],
         estimated: Duration(seconds: seconds),
+        newKanji: boosted,
       ).minutes;
 
       expect([20, 89, 90, 200, 240].map(minutes), [1, 1, 2, 3, 4]);
     });
 
-    test('predicts recall with the estimator and scheduler', () async {
-      final (controller, progress) = await open();
-      final offer = (await good(controller))!.practice!;
-      const recall = RecallEstimator();
-      const engine = SrsEngine();
-      final later = current.add(const Duration(days: 1));
-      double at(CardSchedule schedule, DateTime when) =>
-          recall.probability(schedule: schedule, now: when, isNew: false);
+    test('says how many new kanji tomorrow gains', () async {
+      final (controller, _) = await open();
+      final newKanji = (await good(controller))!.practice!.newKanji;
 
-      var stopped = 0.0;
-      var practiced = 0.0;
-      for (final card in offer.cards) {
-        final schedule = progress.schedules[card.id]!;
-        final chance = at(schedule, current);
-        double after(ReviewResult result) => at(
-          engine.schedule(current: schedule, result: result, now: current),
-          later,
-        );
-        stopped += at(schedule, later);
-        practiced +=
-            chance * after(ReviewResult.good) +
-            (1 - chance) * after(ReviewResult.again);
-      }
-
-      expect(offer.recallIfStopped, closeTo(stopped / offer.count, 1e-9));
-      expect(offer.recallIfPracticed, closeTo(practiced / offer.count, 1e-9));
-      expect(offer.recallGainPoints, greaterThan(0));
-      expect(
-        offer.recallGainPoints,
-        offer.practicedPercent! - offer.stoppedPercent!,
-      );
+      expect(newKanji.usual, 3);
+      expect(newKanji.ifStopped, lessThan(3));
+      expect(newKanji.ifPracticed, 3);
+      expect(newKanji.practiceAddsKanji, isTrue);
     });
 
-    test('reports no gain under one point', () {
-      const offer = PracticeOffer(
-        cards: [],
-        estimated: Duration.zero,
-        recallIfStopped: 0.902,
-        recallIfPracticed: 0.904,
-      );
+    test('the boost is the gain as a share of the usual count', () {
+      int boost(int usual, int stopped, int practiced, [double share = 0]) =>
+          NewKanjiTomorrow(
+            usual: usual,
+            ifStopped: stopped,
+            ifPracticed: practiced,
+            catchUpShare: share,
+          ).boostPercent;
 
-      expect(offer.recallGainPoints, isNull);
+      expect(boost(2, 1, 2), 50);
+      expect(boost(2, 0, 2), 100);
+      expect(boost(5, 3, 5), 40);
+      expect(boost(2, 0, 0, 0.2), 20);
+      expect(boost(2, 0, 0, 0.001), 1);
+    });
+
+    test('follows the automatic count for the daily goal too', () async {
+      final (controller, _) = await open(newKanjiPerDay: null);
+      final newKanji = (await good(controller))!.practice!.newKanji;
+
+      expect(newKanji.usual, const AutoNewCardPolicy().startingTarget(5));
+      expect(newKanji.ifStopped, lessThan(newKanji.usual));
+      expect(newKanji.ifPracticed, greaterThan(newKanji.ifStopped));
+    });
+
+    test('matches the count tomorrow really brings', () async {
+      for (final practise in [false, true]) {
+        final (controller, progress) = await open(newKanjiPerDay: null);
+        final newKanji = (await good(controller))!.practice!.newKanji;
+        if (practise) {
+          await controller.continuePastAllotment();
+          while (await good(controller) == null) {}
+        }
+        controller.completeHeldSession();
+        progress.openSessionStudyDate = null;
+
+        final tomorrow = await DailyWorkloadService(
+          kanjiRepository: FakeKanjiRepository([
+            for (final id in progress.schedules.keys) testCard(id),
+            for (var i = 0; i < 6; i++) testCard('n$i'),
+          ]),
+          progressRepository: progress,
+        ).read(now: DateTime(2026, 9, 3, 4));
+        expect(
+          tomorrow.allocation.newCards,
+          practise ? newKanji.ifPracticed : newKanji.ifStopped,
+          reason: 'practise: $practise',
+        );
+      }
+    });
+
+    for (final count in [3, null]) {
+      final mode = count == null ? 'automatic' : 'fixed';
+
+      test('is absent with only a few reviews left ($mode)', () async {
+        final (controller, _) = await open(
+          schedules: leftover(3),
+          newKanjiPerDay: count,
+        );
+        final summary = await good(controller);
+
+        expect(summary!.canContinue, isFalse);
+        expect(summary.practice, isNull);
+      });
+
+      test('promises no gain one round cannot bring ($mode)', () async {
+        final (controller, _) = await open(
+          schedules: leftover(150),
+          newKanjiPerDay: count,
+        );
+        final newKanji = (await good(controller))!.practice!.newKanji;
+
+        expect(newKanji.ifStopped, 0);
+        expect(newKanji.practiceAddsKanji, isFalse);
+        expect(newKanji.boostPercent, inInclusiveRange(1, 99));
+      });
+
+      test('is absent when no new kanji are left ($mode)', () async {
+        final (controller, _) = await open(
+          fresh: const [],
+          newKanjiPerDay: count,
+        );
+        expect((await good(controller))!.practice, isNull);
+      });
+    }
+
+    test('is absent when the learner chose no new kanji', () async {
+      final (controller, _) = await open(newKanjiPerDay: 0);
+      expect((await good(controller))!.practice, isNull);
     });
   });
 
   group('after the time goal', () {
-    Map<String, CardSchedule> many() => {
-      'planned': review('planned'),
-      for (var i = 0; i < 40; i++) 'due$i': review('due$i'),
-    };
+    Map<String, CardSchedule> many() => leftover(100);
 
     test('still offers one goal of cards, and again after those', () async {
       final (controller, progress) = await open(schedules: many());
@@ -198,7 +263,7 @@ void main() {
       await controller.hydrate();
       final first = (await good(controller))!.practice!;
 
-      expect(first.count, inExclusiveRange(1, 40));
+      expect(first.count, inExclusiveRange(1, 100));
       expect(first.estimated, greaterThanOrEqualTo(const Duration(minutes: 5)));
       expect(first.estimated, lessThan(const Duration(minutes: 6)));
 
@@ -258,6 +323,7 @@ void main() {
             offer: PracticeOffer(
               cards: [testCard('a')],
               estimated: const Duration(seconds: 13),
+              newKanji: boosted,
             ),
             onOfferPracticeChanged: choices.add,
           ),
@@ -285,7 +351,7 @@ void main() {
 
       final shown = <String>[];
       SessionSummary? summary;
-      while (summary == null && shown.length < 8) {
+      while (summary == null && shown.length < 40) {
         shown.add(controller.current!.id);
         summary = await good(controller);
       }
@@ -298,7 +364,7 @@ void main() {
         'planned',
         ...shown,
       ]);
-      expect(progress.schedules['a']!.lastReviewedAt, current);
+      expect(progress.schedules['due0']!.lastReviewedAt, current);
       expect(progress.schedules.containsKey('unlearned'), isFalse);
       expect(progress.dailyNewKanji.count, daily);
     });
@@ -364,7 +430,7 @@ void main() {
 
     final cards = [for (var i = 0; i < 12; i++) testCard('k$i')];
 
-    testWidgets('shows the count, time and recall, and both choices', (
+    testWidgets('shows the count, time and boost, and both choices', (
       tester,
     ) async {
       final results = await pump(
@@ -372,24 +438,20 @@ void main() {
         PracticeOffer(
           cards: cards,
           estimated: const Duration(seconds: 220),
-          recallIfStopped: 0.82,
-          recallIfPracticed: 0.89,
+          newKanji: boosted,
         ),
       );
 
       expect(find.text('Keep going?'), findsOneWidget);
       expect(
         find.text(
-          'Do 12 more cards (about 4 minutes) for increased retention.',
+          'Do 12 more cards (about 4 minutes) to give tomorrow a boost.',
         ),
         findsOneWidget,
       );
-      expect(find.text('82%'), findsOneWidget);
-      expect(find.text('89%'), findsOneWidget);
-      expect(
-        find.text('Estimated recall of these cards tomorrow'),
-        findsOneWidget,
-      );
+      expect(find.text('+50%'), findsOneWidget);
+      expect(find.text('new kanji learning speed tomorrow'), findsOneWidget);
+      expect(find.text('stop now'), findsNothing);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.widgetWithText(PrimaryButton, 'Optional practice'));
@@ -405,24 +467,30 @@ void main() {
       expect(results, [true, false]);
     });
 
-    testWidgets('counts reviews cleared when there is no recall gain', (
-      tester,
-    ) async {
+    testWidgets('shows progress when one round is not enough', (tester) async {
       await pump(
         tester,
         PracticeOffer(
           cards: [cards.first],
           estimated: const Duration(seconds: 13),
-          recallIfStopped: 0.95,
-          recallIfPracticed: 0.95,
-          overdueCount: 1,
+          newKanji: const NewKanjiTomorrow(
+            usual: 2,
+            ifStopped: 0,
+            ifPracticed: 0,
+            catchUpShare: 0.2,
+          ),
         ),
       );
 
-      expect(find.text('Do 1 more card (about 1 minute).'), findsOneWidget);
-      expect(find.text('Clears 1 overdue review'), findsOneWidget);
-      expect(find.textContaining('%'), findsNothing);
-      expect(find.textContaining('Expected recall'), findsNothing);
+      expect(
+        find.text(
+          'Do 1 more card (about 1 minute) to make room for more new kanji.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('+20%'), findsOneWidget);
+      expect(find.text('progress toward more new kanji'), findsOneWidget);
+      expect(find.textContaining('tomorrow'), findsNothing);
     });
   });
 }

@@ -37,7 +37,7 @@ class _KeepGoingScreenState extends State<KeepGoingScreen> {
   Widget build(BuildContext context) {
     final offer = widget.offer;
     final theme = Theme.of(context);
-    final gain = offer.recallGainPoints;
+    final addsKanji = offer.newKanji.practiceAddsKanji;
     final count = offer.count;
     final minutes = offer.minutes;
     final quiet = theme.textTheme.bodyLarge?.copyWith(
@@ -73,19 +73,16 @@ class _KeepGoingScreenState extends State<KeepGoingScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        // Retention is only promised when it is predicted.
+                        // More kanji tomorrow is only promised when predicted.
                         Text(
-                          gain == null
-                              ? '$ask.'
-                              : '$ask for increased retention.',
+                          addsKanji
+                              ? '$ask to give tomorrow a boost.'
+                              : '$ask to make room for more new kanji.',
                           textAlign: TextAlign.center,
                           style: quiet,
                         ),
                         const SizedBox(height: 28),
-                        if (gain == null)
-                          _ReviewsCleared(offer: offer)
-                        else
-                          _RecallChange(offer: offer),
+                        _Boost(newKanji: offer.newKanji),
                       ],
                     ),
                   ),
@@ -137,103 +134,50 @@ class _KeepGoingScreenState extends State<KeepGoingScreen> {
   }
 }
 
-/// Predicted recall without and with the practice, as `82% → 89%`.
-class _RecallChange extends StatelessWidget {
-  const _RecallChange({required this.offer});
+/// What practice adds, as `+50%`. Only the gain is shown, so stopping never
+/// looks like a loss.
+class _Boost extends StatelessWidget {
+  const _Boost({required this.newKanji});
 
-  final PracticeOffer offer;
+  final NewKanjiTomorrow newKanji;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final caption = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.mutedText,
-      height: 1.35,
-    );
-
-    Widget figure(int percent, String label, Color? color) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$percent%',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontSize: 48,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -1.2,
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: color,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(label, style: caption),
-        ],
-      );
-    }
 
     return SoftCard(
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
-      child: Column(
-        children: [
-          Semantics(
-            label:
-                'Expected recall ${offer.stoppedPercent} percent if you stop, '
-                '${offer.practicedPercent} percent with practice',
-            excludeSemantics: true,
-            // Large text shrinks the pair instead of breaking it apart.
-            child: FittedBox(
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
+      child: MergeSemantics(
+        child: Column(
+          children: [
+            // Large text shrinks the figure instead of breaking it apart.
+            FittedBox(
               fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  figure(offer.stoppedPercent!, 'stop now', theme.mutedText),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
-                    child: Icon(Icons.arrow_forward, color: theme.mutedText),
-                  ),
-                  figure(
-                    offer.practicedPercent!,
-                    'with practice',
-                    theme.colorScheme.primary,
-                  ),
-                ],
+              child: Text(
+                '+${newKanji.boostPercent}%',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontSize: 56,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -1.2,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: theme.colorScheme.primary,
+                  height: 1,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 18),
-          Divider(height: 1, thickness: 1, color: theme.hairline),
-          const SizedBox(height: 14),
-          Text(
-            'Estimated recall of '
-            '${offer.count == 1 ? 'this card' : 'these cards'} tomorrow',
-            textAlign: TextAlign.center,
-            style: caption,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// What practice does when there is no recall gain of a point to show.
-class _ReviewsCleared extends StatelessWidget {
-  const _ReviewsCleared({required this.offer});
-
-  final PracticeOffer offer;
-
-  @override
-  Widget build(BuildContext context) {
-    final overdue = offer.overdueCount;
-    final cleared = overdue > 0 ? overdue : offer.count;
-    final kind = overdue > 0 ? 'overdue' : 'due';
-
-    return SoftCard(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-      child: Text(
-        'Clears $cleared $kind ${cleared == 1 ? 'review' : 'reviews'}',
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.titleLarge,
+            const SizedBox(height: 10),
+            Text(
+              newKanji.practiceAddsKanji
+                  ? 'new kanji learning speed tomorrow'
+                  : 'progress toward more new kanji',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.mutedText,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

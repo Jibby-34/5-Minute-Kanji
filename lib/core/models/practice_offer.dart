@@ -2,6 +2,45 @@ import 'dart:math' as math;
 
 import 'kanji_card.dart';
 
+/// How many new kanji the next study day is expected to bring.
+class NewKanjiTomorrow {
+  const NewKanjiTomorrow({
+    required this.usual,
+    required this.ifStopped,
+    required this.ifPracticed,
+    this.catchUpShare = 0,
+  });
+
+  /// The normal count for the learner's daily goal.
+  final int usual;
+
+  /// The count if nothing more is studied today.
+  final int ifStopped;
+
+  /// The count if the offered reviews are studied now.
+  final int ifPracticed;
+
+  /// One round of practice is enough to bring more new kanji tomorrow. With
+  /// a lot left to review, it can take several.
+  bool get practiceAddsKanji => ifPracticed > ifStopped;
+
+  /// Part of the overdue work holding new kanji back that the offered
+  /// reviews clear, `0.0`–`1.0`.
+  final double catchUpShare;
+
+  /// What practice adds, in whole percent and never below one.
+  ///
+  /// The extra new kanji as a share of [usual] when [practiceAddsKanji],
+  /// and otherwise [catchUpShare], which grows with every round. The two mean
+  /// different things, so the screen captions them differently.
+  int get boostPercent {
+    final share = practiceAddsKanji
+        ? (ifPracticed - ifStopped) / usual
+        : catchUpShare;
+    return math.max(1, (share * 100).round());
+  }
+}
+
 /// The optional extra reviews offered after a sitting.
 ///
 /// [cards] is the exact list studied if the learner keeps going, and every
@@ -10,9 +49,7 @@ class PracticeOffer {
   const PracticeOffer({
     required this.cards,
     required this.estimated,
-    this.recallIfStopped,
-    this.recallIfPracticed,
-    this.overdueCount = 0,
+    required this.newKanji,
   });
 
   final List<KanjiCard> cards;
@@ -20,36 +57,10 @@ class PracticeOffer {
   /// Sum of the per-card time estimates for [cards].
   final Duration estimated;
 
-  /// Average predicted recall of [cards] a day from now without practice,
-  /// `0.0`–`1.0`. Null when it could not be calculated.
-  final double? recallIfStopped;
-
-  /// The same average if [cards] are reviewed now.
-  final double? recallIfPracticed;
-
-  /// How many of [cards] were due before today.
-  final int overdueCount;
+  final NewKanjiTomorrow newKanji;
 
   int get count => cards.length;
 
   /// Whole minutes, never shown as zero.
   int get minutes => math.max(1, (estimated.inSeconds / 60).round());
-
-  int? get stoppedPercent => _percent(recallIfStopped);
-
-  int? get practicedPercent => _percent(recallIfPracticed);
-
-  /// Percentage-point gain between the two rounded figures, so the three
-  /// numbers on screen always add up. Null unless it is at least one point.
-  int? get recallGainPoints {
-    final before = stoppedPercent;
-    final after = practicedPercent;
-    if (before == null || after == null || after <= before) return null;
-    return after - before;
-  }
-
-  static int? _percent(double? value) {
-    if (value == null || !value.isFinite) return null;
-    return (value * 100).round();
-  }
 }

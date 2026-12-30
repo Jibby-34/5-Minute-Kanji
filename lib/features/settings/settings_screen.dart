@@ -649,7 +649,7 @@ class _PreferencesSection extends StatelessWidget {
           _SettingsRow(
             icon: Icons.add_task,
             label: 'Offer extra practice',
-            subtitle: 'Ask to keep going after a session',
+            subtitle: 'Ask when it can help you learn more new kanji',
             trailing: Switch.adaptive(
               value: controller.offerExtraPractice,
               onChanged: controller.setOfferExtraPractice,

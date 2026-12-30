@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import '../core/models/card_schedule.dart';
 import '../core/models/daily_session_plan.dart';
 import '../core/models/kanji_card.dart';
+import '../core/models/practice_offer.dart';
 import '../core/models/progress.dart';
+import '../core/models/review.dart';
 import '../core/models/start_of_day.dart';
 import '../core/models/study_allocation.dart';
 import '../core/models/study_day_type.dart';
@@ -371,8 +373,7 @@ class DailyWorkloadService {
         allowNew &&
         newCardTarget > 0 &&
         (settings.autoNewKanji || newCardTarget >= settings.newKanjiPerDay) &&
-        (await progressRepository.getStreak()).studyDays <=
-            extraNewStudyDays) {
+        (await progressRepository.getStreak()).studyDays <= extraNewStudyDays) {
       final extraLeft = newCardTarget + maxExtraNewPerDay - daily.count;
       final take = [extraNewPerSitting, extraLeft, freeLeft].reduce(math.min);
       if (take > 0) {
@@ -527,6 +528,111 @@ class DailyWorkloadService {
             schedules[card.id]?.state != CardLearningState.learning)
           card,
     ];
+  }
+
+  /// Tomorrow's new kanji with and without reviewing [practice] today.
+  ///
+  /// Null unless overdue reviews are high enough to hold tomorrow below the
+  /// usual count for the daily goal. A count kept low for another reason,
+  /// such as the end of the free trial, is not something practice can change.
+  /// Also null when [practice] would clear that work and still add nothing.
+  Future<NewKanjiTomorrow?> newKanjiTomorrow({
+    required DateTime now,
+    required List<KanjiCard> practice,
+  }) async {
+    if (!await _allowsNewKanji()) return null;
+    final settings = await progressRepository.getSettings();
+    final startOfDay = settings.startOfDay;
+    now = _onOpenSessionDay(now, startOfDay);
+    final tomorrow = startOfDay.startOfNextStudyDay(now);
+    final cards = await kanjiRepository.getAll();
+    final schedules = await progressRepository.getSchedules();
+    final estimator = await _estimator();
+
+    // Reviews left undone today are overdue by then.
+    int overdueWith(Map<String, CardSchedule> schedules) => newCardPolicy
+        .overdueReviewTime(
+          cards: cards,
+          schedules: schedules,
+          now: tomorrow,
+          startOfDay: startOfDay,
+          estimator: estimator,
+          selector: selector,
+        )
+        .inSeconds;
+    final tolerated =
+        settings.dailyStudyMinutes *
+        60 *
+        (settings.autoNewKanji
+            ? autoNewCards.config.toleratedBacklogRatio
+            : newCardPolicy.config.healthyBacklogRatio);
+    final overdue = overdueWith(schedules);
+    final excess = overdue - tolerated;
+    if (excess <= 0) return null;
+
+    final unencountered =
+        selector.countNew(cards: cards, schedules: schedules) -
+        _countReturning(cards, schedules);
+    final available = math.min(
+      unencountered,
+      curriculumAccess?.newKanjiLeft ?? unencountered,
+    );
+    final usual = math.min(
+      settings.customNewKanjiPerDay ??
+          autoNewCards.startingTarget(settings.dailyStudyMinutes),
+      available,
+    );
+    final stored = await progressRepository.getDailySessionPlan();
+    final rested =
+        _reinforcementRunBefore(stored, startOfDay.studyDate(tomorrow)) >=
+        dayPolicy.config.maxDaysInARow;
+
+    Future<int> countWith(Map<String, CardSchedule> schedules) async {
+      final dayType = dayPolicy.dayTypeForCards(
+        cards: cards,
+        schedules: schedules,
+        now: tomorrow,
+        startOfDay: startOfDay,
+        recall: scorer.recall,
+        dueCards: selector,
+      );
+      if (!rested && dayType == StudyDayType.reinforcement) return 0;
+      final target = await _freshTarget(
+        settings: settings,
+        cards: cards,
+        schedules: schedules,
+        now: tomorrow,
+        estimator: estimator,
+      );
+      return math.min(target, available);
+    }
+
+    final ifStopped = await countWith(schedules);
+    if (ifStopped >= usual) return null;
+
+    final studyDays = (await progressRepository.getStreak()).studyDays;
+    final practiced = Map.of(schedules);
+    for (final card in practice) {
+      final schedule = schedules[card.id];
+      if (schedule == null) continue;
+      practiced[card.id] = srsEngine.schedule(
+        current: schedule,
+        result: ReviewResult.good,
+        now: now,
+        studyDays: studyDays,
+      );
+    }
+    final ifPracticed = await countWith(practiced);
+    final catchUpShare = (overdue - overdueWith(practiced)) / excess;
+    if (ifPracticed <= ifStopped && (catchUpShare <= 0 || catchUpShare >= 1)) {
+      return null;
+    }
+    return NewKanjiTomorrow(
+      usual: usual,
+      ifStopped: ifStopped,
+      ifPracticed: ifPracticed,
+      catchUpShare: catchUpShare.clamp(0.0, 1.0),
+    );
   }
 
   /// [stored], or an empty plan when today's queue can no longer be studied.
@@ -697,6 +803,23 @@ class DailyWorkloadService {
         )) {
       return saved;
     }
+    return _freshTarget(
+      settings: settings,
+      cards: cards,
+      schedules: schedules,
+      now: now,
+      estimator: estimator,
+    );
+  }
+
+  /// The target for the study day holding [now], ignoring any saved plan.
+  Future<int> _freshTarget({
+    required AppSettings settings,
+    required List<KanjiCard> cards,
+    required Map<String, CardSchedule> schedules,
+    required DateTime now,
+    required CardTimeEstimator estimator,
+  }) async {
     if (settings.autoNewKanji) {
       return _autoTarget(
         schedules: schedules,

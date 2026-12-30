@@ -64,7 +64,7 @@ class SessionSummary {
   final int againCount;
   final DateTime? nextReviewAt;
 
-  /// The day's time goal is still ahead and another due card can be studied.
+  /// Extra reviews are offered, because they would help tomorrow's new kanji.
   final bool canContinue;
 
   /// The reviews offered when [canContinue] is true.

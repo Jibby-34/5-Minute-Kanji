@@ -117,6 +117,11 @@ void main() {
                         practice: PracticeOffer(
                           cards: [testCard('a')],
                           estimated: const Duration(seconds: 13),
+                          newKanji: const NewKanjiTomorrow(
+                            usual: 2,
+                            ifStopped: 1,
+                            ifPracticed: 2,
+                          ),
                         ),
                       ),
                     ),
