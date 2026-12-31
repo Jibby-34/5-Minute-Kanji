@@ -504,7 +504,7 @@ class _HomeMiddle extends StatelessWidget {
   }
 }
 
-/// What will be waiting on the next study day, as (count, noun) pairs.
+/// What the next study day's plan should hold, as (count, noun) pairs.
 /// Empty when nothing is.
 List<(int, String)> tomorrowItems({
   required int reviews,

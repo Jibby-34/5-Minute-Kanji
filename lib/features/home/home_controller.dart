@@ -72,7 +72,7 @@ class HomeController extends ChangeNotifier {
   /// Optional new kanji on offer now that today's work is finished.
   int extraNewCount = 0;
 
-  /// What will be ready on the next study day, once today is finished.
+  /// Estimated contents of the next study day's plan, once today is finished.
   int tomorrowReviews = 0;
   int tomorrowNew = 0;
   DateTime? nextReviewAt;

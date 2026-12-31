@@ -332,6 +332,34 @@ void main() {
       expect((await service.read(now: now)).newRemainingToday, 7);
     });
 
+    for (final fixed in [null, 3]) {
+      for (final scenario in AutoNewCardScenario.values) {
+        test('tomorrow previews its plan, not all that is due '
+            '(${scenario.name}, ${fixed ?? 'automatic'})', () async {
+          final (service, progress) = build(scenario.schedules(now));
+          if (fixed != null) {
+            progress.settings = progress.settings.copyWith(
+              newKanjiPerDay: fixed,
+            );
+          }
+          await service.read(now: now);
+          progress.dailySessionPlan = progress.dailySessionPlan.copyWith(
+            completed: true,
+          );
+          final today = await service.read(now: now);
+          final tomorrow = await service.read(
+            now: StartOfDay.defaults.startOfNextStudyDay(now),
+          );
+
+          expect(today.tomorrowReviews, tomorrow.allocation.reviewCards);
+          expect(today.tomorrowNew, tomorrow.allocation.newCards);
+          if (scenario == AutoNewCardScenario.largeBacklog) {
+            expect(today.tomorrowReviews, lessThan(tomorrow.dueCount));
+          }
+        });
+      }
+    }
+
     test('tomorrow is forecast once today is done', () async {
       final (service, progress) = build(
         AutoNewCardScenario.placed.schedules(now),

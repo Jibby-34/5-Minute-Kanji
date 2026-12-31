@@ -87,8 +87,9 @@ class DailyWorkload {
   /// The user finished today's recommended sitting.
   final bool recommendedComplete;
 
-  /// Reviews and new kanji that will be ready on the next study day. Set only
-  /// once [recommendedComplete].
+  /// Reviews and new kanji the next study day's sitting is expected to hold,
+  /// not everything that will be due. An estimate: more study today, a changed
+  /// setting or a missed day alters it. Set only once [recommendedComplete].
   final int tomorrowReviews;
   final int tomorrowNew;
 
@@ -388,32 +389,47 @@ class DailyWorkloadService {
       }
     }
 
+    var tomorrowReviews = 0;
     var tomorrowNew = 0;
-    if (complete && allowNew) {
-      tomorrowNew = [
-        settings.autoNewKanji
-            ? await _autoTarget(
-                schedules: schedules,
-                settings: settings,
-                now: dayBoundary.startOfNextStudyDay(now),
-                estimator: estimator,
-              )
-            : settings.newKanjiPerDay,
-        unencountered - returning,
-        freeLeft,
-      ].reduce(math.min);
+    if (complete) {
+      final tomorrow = dayBoundary.startOfNextStudyDay(now);
+      final newCards = allowNew
+          ? await _newKanjiOn(
+              tomorrow,
+              settings: settings,
+              cards: cards,
+              schedules: schedules,
+              estimator: estimator,
+              stored: stored,
+              available: math.min(unencountered - returning, freeLeft),
+            )
+          : 0;
+      final preview = planner
+          .plan(
+            candidates: _candidates(
+              cards: cards,
+              schedules: schedules,
+              now: tomorrow,
+              startOfDay: dayBoundary,
+              maxNewCards: newCards,
+              compareNewCards: compareNewCards,
+              estimator: estimator,
+            ),
+            budget: Duration(minutes: settings.dailyStudyMinutes),
+            maxNewCards: newCards,
+            compareNewCards: compareNewCards,
+          )
+          .selected;
+      // Kanji back from a rest are not new, so they count with the reviews.
+      tomorrowNew = preview
+          .where((candidate) => candidate.isNew && !candidate.mustInclude)
+          .length;
+      tomorrowReviews = preview.length - tomorrowNew;
     }
 
     return DailyWorkload(
       extraNewCards: extraNew,
-      tomorrowReviews: complete
-          ? selector.countDue(
-              cards: cards,
-              schedules: schedules,
-              now: dayBoundary.startOfNextStudyDay(now),
-              startOfDay: dayBoundary,
-            )
-          : 0,
+      tomorrowReviews: tomorrowReviews,
       tomorrowNew: tomorrowNew,
       dueCount: due,
       newRemainingToday: remainingNew,
@@ -583,29 +599,15 @@ class DailyWorkloadService {
       available,
     );
     final stored = await progressRepository.getDailySessionPlan();
-    final rested =
-        _reinforcementRunBefore(stored, startOfDay.studyDate(tomorrow)) >=
-        dayPolicy.config.maxDaysInARow;
-
-    Future<int> countWith(Map<String, CardSchedule> schedules) async {
-      final dayType = dayPolicy.dayTypeForCards(
-        cards: cards,
-        schedules: schedules,
-        now: tomorrow,
-        startOfDay: startOfDay,
-        recall: scorer.recall,
-        dueCards: selector,
-      );
-      if (!rested && dayType == StudyDayType.reinforcement) return 0;
-      final target = await _freshTarget(
-        settings: settings,
-        cards: cards,
-        schedules: schedules,
-        now: tomorrow,
-        estimator: estimator,
-      );
-      return math.min(target, available);
-    }
+    Future<int> countWith(Map<String, CardSchedule> schedules) => _newKanjiOn(
+      tomorrow,
+      settings: settings,
+      cards: cards,
+      schedules: schedules,
+      estimator: estimator,
+      stored: stored,
+      available: available,
+    );
 
     final ifStopped = await countWith(schedules);
     if (ifStopped >= usual) return null;
@@ -633,6 +635,41 @@ class DailyWorkloadService {
       ifPracticed: ifPracticed,
       catchUpShare: catchUpShare.clamp(0.0, 1.0),
     );
+  }
+
+  /// New kanji expected on the later study day that starts at [dayStart], if
+  /// nothing else were studied before it. Zero on a Reinforcement Day, and
+  /// never more than [available].
+  Future<int> _newKanjiOn(
+    DateTime dayStart, {
+    required AppSettings settings,
+    required List<KanjiCard> cards,
+    required Map<String, CardSchedule> schedules,
+    required CardTimeEstimator estimator,
+    required DailySessionPlan stored,
+    required int available,
+  }) async {
+    final startOfDay = settings.startOfDay;
+    final rested =
+        _reinforcementRunBefore(stored, startOfDay.studyDate(dayStart)) >=
+        dayPolicy.config.maxDaysInARow;
+    final dayType = dayPolicy.dayTypeForCards(
+      cards: cards,
+      schedules: schedules,
+      now: dayStart,
+      startOfDay: startOfDay,
+      recall: scorer.recall,
+      dueCards: selector,
+    );
+    if (!rested && dayType == StudyDayType.reinforcement) return 0;
+    final target = await _freshTarget(
+      settings: settings,
+      cards: cards,
+      schedules: schedules,
+      now: dayStart,
+      estimator: estimator,
+    );
+    return math.min(target, available);
   }
 
   /// [stored], or an empty plan when today's queue can no longer be studied.
